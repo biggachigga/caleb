@@ -117,15 +117,20 @@ export class FirestoreStorage {
 
   async getCropAdvisoriesByUser(userId: string): Promise<CropAdvisory[]> {
     try {
+      // Simple query without orderBy to avoid index requirement
       const q = query(
         collection(db, COLLECTIONS.cropAdvisories),
-        where("userId", "==", userId),
-        orderBy("createdAt", "desc")
+        where("userId", "==", userId)
       );
       
       const querySnapshot = await getDocs(q);
-      return querySnapshot.docs.map(doc => 
+      const advisories = querySnapshot.docs.map(doc => 
         convertTimestamp({ id: doc.id, ...doc.data() }) as CropAdvisory
+      );
+      
+      // Sort in memory by createdAt (newest first)
+      return advisories.sort((a, b) => 
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
       );
     } catch (error) {
       console.error('Error getting crop advisories:', error);
@@ -157,15 +162,20 @@ export class FirestoreStorage {
 
   async getPestDetectionsByUser(userId: string): Promise<PestDetection[]> {
     try {
+      // Simple query without orderBy to avoid index requirement
       const q = query(
         collection(db, COLLECTIONS.pestDetections),
-        where("userId", "==", userId),
-        orderBy("createdAt", "desc")
+        where("userId", "==", userId)
       );
       
       const querySnapshot = await getDocs(q);
-      return querySnapshot.docs.map(doc => 
+      const detections = querySnapshot.docs.map(doc => 
         convertTimestamp({ id: doc.id, ...doc.data() }) as PestDetection
+      );
+      
+      // Sort in memory by createdAt (newest first)
+      return detections.sort((a, b) => 
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
       );
     } catch (error) {
       console.error('Error getting pest detections:', error);
@@ -197,15 +207,20 @@ export class FirestoreStorage {
 
   async getExpensesByUser(userId: string): Promise<Expense[]> {
     try {
+      // Simple query without orderBy to avoid index requirement
       const q = query(
         collection(db, COLLECTIONS.expenses),
-        where("userId", "==", userId),
-        orderBy("createdAt", "desc")
+        where("userId", "==", userId)
       );
       
       const querySnapshot = await getDocs(q);
-      return querySnapshot.docs.map(doc => 
+      const expenses = querySnapshot.docs.map(doc => 
         convertTimestamp({ id: doc.id, ...doc.data() }) as Expense
+      );
+      
+      // Sort in memory by createdAt (newest first)
+      return expenses.sort((a, b) => 
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
       );
     } catch (error) {
       console.error('Error getting expenses:', error);
