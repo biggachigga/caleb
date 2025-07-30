@@ -52,7 +52,8 @@ function App() {
     
     if (savedMode) {
       setUserMode(savedMode);
-    } else if (!hasVisited) {
+    } else {
+      // Always show mode selection for first-time users after accepting terms
       setShowModeSelection(true);
     }
   };
