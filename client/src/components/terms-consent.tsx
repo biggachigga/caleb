@@ -27,8 +27,8 @@ export default function TermsConsent({ onAccept }: TermsConsentProps) {
           <p className="text-sm opacity-90">Please review and accept our terms to continue</p>
         </CardHeader>
         
-        <CardContent className="flex-1 overflow-hidden p-6">
-          <ScrollArea className="h-[400px] w-full pr-4">
+        <CardContent className="flex-1 p-6 flex flex-col">
+          <ScrollArea className="h-[300px] w-full pr-4 flex-shrink-0">
             <div className="space-y-6">
               {/* Terms of Service */}
               <div className="space-y-3">
@@ -93,14 +93,14 @@ export default function TermsConsent({ onAccept }: TermsConsentProps) {
           </ScrollArea>
           
           {/* Consent Checkboxes */}
-          <div className="mt-6 space-y-4">
+          <div className="mt-4 space-y-3 flex-shrink-0">
             <div className="flex items-start space-x-3">
               <Checkbox 
                 id="terms" 
                 checked={acceptedTerms}
                 onCheckedChange={(checked) => setAcceptedTerms(checked as boolean)}
               />
-              <label htmlFor="terms" className="text-sm text-gray-700 leading-relaxed">
+              <label htmlFor="terms" className="text-sm text-gray-700 leading-relaxed cursor-pointer">
                 I have read and agree to the <strong>Terms of Service</strong>
               </label>
             </div>
@@ -111,7 +111,7 @@ export default function TermsConsent({ onAccept }: TermsConsentProps) {
                 checked={acceptedPrivacy}
                 onCheckedChange={(checked) => setAcceptedPrivacy(checked as boolean)}
               />
-              <label htmlFor="privacy" className="text-sm text-gray-700 leading-relaxed">
+              <label htmlFor="privacy" className="text-sm text-gray-700 leading-relaxed cursor-pointer">
                 I have read and agree to the <strong>Privacy Policy</strong>
               </label>
             </div>
@@ -122,25 +122,25 @@ export default function TermsConsent({ onAccept }: TermsConsentProps) {
                 checked={acceptedDataUse}
                 onCheckedChange={(checked) => setAcceptedDataUse(checked as boolean)}
               />
-              <label htmlFor="data" className="text-sm text-gray-700 leading-relaxed">
+              <label htmlFor="data" className="text-sm text-gray-700 leading-relaxed cursor-pointer">
                 I consent to <strong>AI processing</strong> of my agricultural data and images for generating personalized recommendations
               </label>
             </div>
           </div>
           
           {/* Action Buttons */}
-          <div className="mt-6 flex gap-3">
+          <div className="mt-4 flex gap-3 flex-shrink-0">
             <Button
               onClick={onAccept}
               disabled={!canProceed}
-              className="flex-1 bg-primary hover:bg-secondary text-white"
+              className="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold py-3"
             >
-              Accept & Continue
+              {canProceed ? "Accept & Continue" : "Please accept all terms"}
             </Button>
             <Button
               onClick={() => window.location.reload()}
               variant="outline"
-              className="px-6"
+              className="px-6 py-3"
             >
               Decline
             </Button>
