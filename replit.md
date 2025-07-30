@@ -1,0 +1,158 @@
+# AgroAI - Agricultural Intelligence Platform
+
+## Overview
+
+AgroAI is a minimal agricultural intelligence platform that provides AI-powered crop advisory services, pest detection capabilities, and expense tracking for both commercial farmers and home gardeners. The application uses modern web technologies to deliver personalized agricultural insights through a mobile-first interface.
+
+**Key Philosophy**: This is a simplified, minimal version focused on core AI-driven farming assistance without overwhelming complexity.
+
+## User Preferences
+
+- **Communication style**: Simple, everyday language
+- **App complexity**: Minimal and streamlined - keep features simple and focused
+- **Target users**: Both commercial farmers and regular home gardeners/people
+- **Core features**: AI crop advisor, pest detection, expense tracking
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Styling**: Tailwind CSS with Shadcn/ui component library
+- **Routing**: Wouter for lightweight client-side routing
+- **State Management**: TanStack Query (React Query) for server state management
+- **Build Tool**: Vite for development and production builds
+- **Mobile-First Design**: Responsive layout with bottom navigation for mobile users
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ES modules
+- **API Design**: RESTful API endpoints
+- **Development**: Hot reload with Vite integration in development mode
+- **Error Handling**: Centralized error handling middleware
+
+### Data Storage Solutions
+- **Database**: PostgreSQL (configured for use with Neon Database)
+- **ORM**: Drizzle ORM for type-safe database operations
+- **Schema**: Shared schema definitions between client and server
+- **Storage Strategy**: In-memory storage implementation with interface for easy database migration
+
+### Authentication and Authorization
+- **Current State**: No authentication system implemented
+- **User Identification**: Simple user ID system for demo purposes
+- **Session Management**: Ready for implementation with connect-pg-simple for PostgreSQL sessions
+
+## Key Components
+
+### 1. Crop Advisory System
+- **Purpose**: Provides AI-powered farming recommendations
+- **Features**: 
+  - Crop type selection and soil analysis
+  - Field/garden size considerations
+  - Location-based advice
+  - Different recommendations for commercial vs. home farming
+- **AI Integration**: OpenAI GPT-4o for generating personalized advice
+
+### 2. Pest Detection Service
+- **Purpose**: Analyzes uploaded images to identify pests and diseases
+- **Features**:
+  - Camera capture with fallback to file upload
+  - Image analysis using AI vision models
+  - Treatment recommendations with severity levels
+  - Confidence scoring for detections
+- **File Handling**: Multer for image upload processing (10MB limit)
+
+### 3. Expense Tracking Module
+- **Purpose**: Budget management for agricultural expenses
+- **Features**:
+  - Categorized expense tracking (seeds, fertilizer, tools, etc.)
+  - Monthly expense analysis
+  - AI-powered budget insights and recommendations
+  - Priority-based recommendations
+
+### 4. User Mode System
+- **Purpose**: Personalizes experience based on farming type
+- **Modes**: 
+  - Commercial Farm: Large-scale operations, field measurements in acres
+  - Home Garden: Small-scale gardening for regular people, plot measurements in descriptive terms
+- **Persistence**: LocalStorage for user preference retention
+- **User Request**: Added home garden option for regular people, not just commercial farmers
+
+## Data Flow
+
+### 1. Crop Advisory Flow
+1. User selects farming mode (commercial/home)
+2. Form collects crop type, soil type, and size information
+3. Data sent to `/api/crop-advisory` endpoint
+4. OpenAI service generates personalized recommendations
+5. Response stored and displayed to user
+
+### 2. Pest Detection Flow
+1. User captures image via camera or uploads file
+2. Image sent to `/api/pest-detection` endpoint via FormData
+3. AI service analyzes image for pest/disease identification
+4. Results include detection, confidence, treatment, and severity
+5. Results stored and displayed with actionable recommendations
+
+### 3. Expense Management Flow
+1. User inputs expense details (category, amount, description)
+2. Data sent to `/api/expenses` endpoint
+3. Monthly aggregation and analysis performed
+4. AI generates budget insights and recommendations
+5. Visual representation of spending patterns
+
+## External Dependencies
+
+### AI Services
+- **OpenAI GPT-4o**: Primary AI model for text generation and analysis
+- **Purpose**: Crop advisory, pest identification, and budget insights
+- **Configuration**: Supports both OPENAI_API_KEY and VITE_OPENAI_API_KEY environment variables
+
+### Database Services
+- **Neon Database**: Serverless PostgreSQL provider
+- **Connection**: Uses DATABASE_URL environment variable
+- **Features**: Automatic scaling and connection pooling
+
+### Development Tools
+- **Replit Integration**: Special handling for Replit development environment
+- **Cartographer Plugin**: Development-only code mapping for Replit
+- **Runtime Error Overlay**: Enhanced error reporting in development
+
+### UI Libraries
+- **Radix UI**: Accessible component primitives
+- **Lucide React**: Icon library for consistent iconography
+- **React Hook Form**: Form handling with validation
+- **Date-fns**: Date manipulation utilities
+
+## Deployment Strategy
+
+### Development Environment
+- **Start Command**: `npm run dev` - Runs TypeScript server with hot reload
+- **Build Process**: Vite builds client, esbuild bundles server
+- **Environment**: NODE_ENV=development enables development features
+
+### Production Environment
+- **Build Command**: `npm run build` - Creates optimized client and server bundles
+- **Start Command**: `npm start` - Runs production server from dist directory
+- **Output**: Client built to `dist/public`, server to `dist/index.js`
+
+### Database Management
+- **Migrations**: Drizzle-kit for schema migrations
+- **Push Command**: `npm run db:push` - Applies schema changes
+- **Schema Location**: `./shared/schema.ts` for shared type definitions
+
+### Environment Configuration
+- **Required Variables**: DATABASE_URL, OPENAI_API_KEY
+- **Optional Variables**: VITE_OPENAI_API_KEY (for client-side access)
+- **Development**: Supports both server and client environment variable patterns
+
+The application is designed for easy deployment on platforms like Replit, with special considerations for their development environment while maintaining compatibility with standard Node.js hosting platforms.
+
+## Recent Changes (July 30, 2025)
+
+- ✅ Added home garden option for regular people alongside commercial farming
+- ✅ Configured minimal app structure with AI crop advisor, pest detection, and expense tracking
+- ✅ Set up OpenAI integration for all AI-powered features
+- ✅ Fixed TypeScript compilation errors in storage and routes
+- ✅ Implemented mobile-first design with bottom navigation
+- ✅ Added user mode selection (commercial vs home garden)
+- ✅ Created minimal, streamlined interface as requested

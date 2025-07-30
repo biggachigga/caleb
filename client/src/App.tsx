@@ -1,0 +1,61 @@
+import { Switch, Route } from "wouter";
+import { queryClient } from "./lib/queryClient";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { useState, useEffect } from "react";
+import NotFound from "@/pages/not-found";
+import Home from "@/pages/home";
+import PestDetection from "@/pages/pest-detection";
+import ExpenseTracker from "@/pages/expense-tracker";
+import ModeSelection from "@/components/mode-selection";
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Home} />
+      <Route path="/pest-detection" component={PestDetection} />
+      <Route path="/expenses" component={ExpenseTracker} />
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function App() {
+  const [userMode, setUserMode] = useState<'commercial' | 'home' | null>(null);
+  const [showModeSelection, setShowModeSelection] = useState(false);
+
+  useEffect(() => {
+    const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
+    const hasVisited = localStorage.getItem('agroai_visited');
+    
+    if (savedMode) {
+      setUserMode(savedMode);
+    } else if (!hasVisited) {
+      setShowModeSelection(true);
+    }
+  }, []);
+
+  const handleModeSelect = (mode: 'commercial' | 'home') => {
+    setUserMode(mode);
+    setShowModeSelection(false);
+    localStorage.setItem('agroai_mode', mode);
+    localStorage.setItem('agroai_visited', 'true');
+  };
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <div className="min-h-screen bg-earth-light">
+          <Toaster />
+          {showModeSelection && (
+            <ModeSelection onModeSelect={handleModeSelect} />
+          )}
+          <Router />
+        </div>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;
