@@ -31,7 +31,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const advisory = await storage.createCropAdvisory({
         ...validatedData,
         recommendation
-      });
+      } as any);
 
       res.json(advisory);
     } catch (error) {

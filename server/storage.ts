@@ -6,8 +6,14 @@ import {
   type PestDetection,
   type InsertPestDetection,
   type Expense,
-  type InsertExpense
+  type InsertExpense,
+  users,
+  cropAdvisories,
+  pestDetections,
+  expenses
 } from "@shared/schema";
+import { db } from "./db";
+import { eq, and } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -17,7 +23,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   
   // Crop advisory methods
-  createCropAdvisory(advisory: InsertCropAdvisory): Promise<CropAdvisory>;
+  createCropAdvisory(advisory: InsertCropAdvisory & { recommendation: string }): Promise<CropAdvisory>;
   getCropAdvisoriesByUser(userId: string): Promise<CropAdvisory[]>;
   
   // Pest detection methods
@@ -30,109 +36,82 @@ export interface IStorage {
   getExpensesByUserAndMonth(userId: string, month: number, year: number): Promise<Expense[]>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private cropAdvisories: Map<string, CropAdvisory>;
-  private pestDetections: Map<string, PestDetection>;
-  private expenses: Map<string, Expense>;
-
-  constructor() {
-    this.users = new Map();
-    this.cropAdvisories = new Map();
-    this.pestDetections = new Map();
-    this.expenses = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { 
-      ...insertUser, 
-      id,
-      userType: insertUser.userType || 'commercial',
-      createdAt: new Date()
-    };
-    this.users.set(id, user);
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
     return user;
   }
 
-  async createCropAdvisory(insertAdvisory: InsertCropAdvisory): Promise<CropAdvisory> {
-    const id = randomUUID();
-    const advisory: CropAdvisory = {
-      ...insertAdvisory,
-      id,
-      userId: insertAdvisory.userId || null,
-      soilType: insertAdvisory.soilType || null,
-      fieldSize: insertAdvisory.fieldSize || null,
-      gardenSize: insertAdvisory.gardenSize || null,
-      conditions: insertAdvisory.conditions || null,
-      createdAt: new Date()
-    };
-    this.cropAdvisories.set(id, advisory);
+  async createCropAdvisory(insertAdvisory: InsertCropAdvisory & { recommendation: string }): Promise<CropAdvisory> {
+    const [advisory] = await db
+      .insert(cropAdvisories)
+      .values(insertAdvisory)
+      .returning();
     return advisory;
   }
 
   async getCropAdvisoriesByUser(userId: string): Promise<CropAdvisory[]> {
-    return Array.from(this.cropAdvisories.values()).filter(
-      (advisory) => advisory.userId === userId
-    );
+    return await db
+      .select()
+      .from(cropAdvisories)
+      .where(eq(cropAdvisories.userId, userId));
   }
 
   async createPestDetection(insertDetection: InsertPestDetection): Promise<PestDetection> {
-    const id = randomUUID();
-    const detection: PestDetection = {
-      ...insertDetection,
-      id,
-      userId: insertDetection.userId || null,
-      imageUrl: insertDetection.imageUrl || null,
-      treatment: insertDetection.treatment || null,
-      createdAt: new Date()
-    };
-    this.pestDetections.set(id, detection);
+    const [detection] = await db
+      .insert(pestDetections)
+      .values(insertDetection)
+      .returning();
     return detection;
   }
 
   async getPestDetectionsByUser(userId: string): Promise<PestDetection[]> {
-    return Array.from(this.pestDetections.values()).filter(
-      (detection) => detection.userId === userId
-    );
+    return await db
+      .select()
+      .from(pestDetections)
+      .where(eq(pestDetections.userId, userId));
   }
 
   async createExpense(insertExpense: InsertExpense): Promise<Expense> {
-    const id = randomUUID();
-    const expense: Expense = {
-      ...insertExpense,
-      id,
-      userId: insertExpense.userId || null,
-      description: insertExpense.description || null,
-      createdAt: new Date()
-    };
-    this.expenses.set(id, expense);
+    const [expense] = await db
+      .insert(expenses)
+      .values(insertExpense)
+      .returning();
     return expense;
   }
 
   async getExpensesByUser(userId: string): Promise<Expense[]> {
-    return Array.from(this.expenses.values()).filter(
-      (expense) => expense.userId === userId
-    );
+    return await db
+      .select()
+      .from(expenses)
+      .where(eq(expenses.userId, userId));
   }
 
   async getExpensesByUserAndMonth(userId: string, month: number, year: number): Promise<Expense[]> {
-    return Array.from(this.expenses.values()).filter((expense) => {
-      if (expense.userId !== userId || !expense.createdAt) return false;
+    const allExpenses = await db
+      .select()
+      .from(expenses)
+      .where(eq(expenses.userId, userId));
+    
+    return allExpenses.filter((expense) => {
+      if (!expense.createdAt) return false;
       const expenseDate = new Date(expense.createdAt);
       return expenseDate.getMonth() === month && expenseDate.getFullYear() === year;
     });
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

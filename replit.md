@@ -31,10 +31,10 @@ AgroAI is a minimal agricultural intelligence platform that provides AI-powered 
 - **Error Handling**: Centralized error handling middleware
 
 ### Data Storage Solutions
-- **Database**: PostgreSQL (configured for use with Neon Database)
+- **Database**: PostgreSQL with Neon Database (actively connected)
 - **ORM**: Drizzle ORM for type-safe database operations
 - **Schema**: Shared schema definitions between client and server
-- **Storage Strategy**: In-memory storage implementation with interface for easy database migration
+- **Storage Strategy**: DatabaseStorage implementation with PostgreSQL persistence
 
 ### Authentication and Authorization
 - **Current State**: No authentication system implemented
@@ -158,3 +158,5 @@ The application is designed for easy deployment on platforms like Replit, with s
 - ✅ Created minimal, streamlined interface as requested
 - ✅ Added terms of service and consent form for user registration/signup
 - ✅ Implemented privacy policy and data usage consent for AI processing
+- ✅ Migrated from in-memory storage to PostgreSQL database
+- ✅ Set up database schema with Drizzle ORM and proper relations
