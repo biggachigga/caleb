@@ -51,9 +51,9 @@ export async function getCropAdvice(request: CropAdvisoryRequest): Promise<strin
     });
 
     return response.choices[0].message.content || "Unable to generate advice at this time.";
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error getting crop advice:", error);
-    throw new Error("Failed to generate crop advice. Please check your API configuration.");
+    throw error;
   }
 }
 

@@ -54,9 +54,9 @@ export const insertUserSchema = z.object({
 export const insertCropAdvisorySchema = z.object({
   userId: z.string().optional(),
   cropType: z.string().min(1),
-  soilType: z.string().optional(),
-  fieldSize: z.number().optional(),
-  gardenSize: z.string().optional(),
+  soilType: z.union([z.string(), z.null()]).optional(),
+  fieldSize: z.union([z.number(), z.null()]).optional(),
+  gardenSize: z.union([z.string(), z.null()]).optional(),
   conditions: z.any().optional(),
 });
 

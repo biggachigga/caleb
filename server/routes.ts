@@ -42,8 +42,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } as any);
 
       res.json(advisory);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Crop advisory error:", error);
+      
+      // Handle OpenAI quota exceeded with demo response
+      if (error.status === 429 || error.code === 'insufficient_quota') {
+        const demoAdvice = `Demo Response for ${req.body.cropType || 'your crop'}:
+
+Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key recommendations:
+
+🌱 **Planting**: Plant ${req.body.cropType || 'crops'} in well-draining soil with 6-8 hours of sunlight daily.
+
+💧 **Watering**: Water deeply 2-3 times per week, keeping soil consistently moist but not waterlogged.
+
+🌿 **Fertilizing**: Use balanced fertilizer (10-10-10) every 4-6 weeks during growing season.
+
+🐛 **Pest Control**: Watch for common pests and diseases. Regular inspection helps catch issues early.
+
+📅 **Timing**: ${req.body.gardenSize ? 'For home gardens, plant after last frost date in your area.' : 'For commercial farming, plan planting based on local climate zones.'}
+
+*Note: This is a demo response. For personalized AI advice, please add OpenAI credits to your account.*`;
+
+        // Save demo advisory to database
+        try {
+          const advisory = await storage.createCropAdvisory({
+            ...req.body,
+            recommendation: demoAdvice
+          });
+          return res.json(advisory);
+        } catch (dbError) {
+          console.error("Database error:", dbError);
+        }
+      }
+      
       res.status(500).json({ 
         message: error instanceof Error ? error.message : "Failed to generate crop advice" 
       });
@@ -170,7 +201,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             },
             product_data: {
               name: 'AgroAI Premium',
-            },
+            } as any,
           },
         }],
         payment_behavior: 'default_incomplete',
