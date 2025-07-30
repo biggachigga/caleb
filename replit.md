@@ -31,10 +31,10 @@ AgroAI is a minimal agricultural intelligence platform that provides AI-powered 
 - **Error Handling**: Centralized error handling middleware
 
 ### Data Storage Solutions
-- **Database**: PostgreSQL with Neon Database (actively connected)
-- **ORM**: Drizzle ORM for type-safe database operations
-- **Schema**: Shared schema definitions between client and server
-- **Storage Strategy**: DatabaseStorage implementation with PostgreSQL persistence
+- **Database**: Firebase Firestore (NoSQL cloud database)
+- **Schema**: TypeScript interfaces with Zod validation
+- **Storage Strategy**: Firestore collections with real-time capabilities
+- **Authentication**: Firebase configuration integrated
 
 ### Authentication and Authorization
 - **Current State**: No authentication system implemented
@@ -158,8 +158,8 @@ The application is designed for easy deployment on platforms like Replit, with s
 - ✅ Created minimal, streamlined interface as requested
 - ✅ Added terms of service and consent form for user registration/signup
 - ✅ Implemented privacy policy and data usage consent for AI processing
-- ✅ Migrated from in-memory storage to PostgreSQL database
-- ✅ Set up database schema with Drizzle ORM and proper relations
+- ✅ Migrated from PostgreSQL to Firebase Firestore for better scalability
+- ✅ Set up Firestore collections with TypeScript interfaces and validation
 - ✅ Added subscription page with Stripe integration for premium features
 - ✅ Configured premium tiers with advanced AI analysis and priority processing
 - ✅ Updated terms and privacy policy with US data storage disclosures for Canadian compliance

@@ -1,0 +1,230 @@
+import { 
+  collection, 
+  doc, 
+  addDoc, 
+  getDoc, 
+  getDocs, 
+  query, 
+  where, 
+  orderBy,
+  Timestamp 
+} from "firebase/firestore";
+import { db } from "@shared/firebase-config";
+import { 
+  User, 
+  CropAdvisory, 
+  PestDetection, 
+  Expense,
+  InsertUser,
+  InsertCropAdvisory,
+  InsertPestDetection,
+  InsertExpense
+} from "@shared/schema";
+
+// Collection names
+const COLLECTIONS = {
+  users: 'users',
+  cropAdvisories: 'cropAdvisories',
+  pestDetections: 'pestDetections',
+  expenses: 'expenses'
+};
+
+// Helper function to convert Firestore timestamp to Date
+const convertTimestamp = (data: any) => {
+  if (data.createdAt && data.createdAt.toDate) {
+    data.createdAt = data.createdAt.toDate();
+  }
+  return data;
+};
+
+export class FirestoreStorage {
+  // User methods
+  async getUser(id: string): Promise<User | undefined> {
+    try {
+      const userDoc = await getDoc(doc(db, COLLECTIONS.users, id));
+      if (userDoc.exists()) {
+        return convertTimestamp({ id: userDoc.id, ...userDoc.data() }) as User;
+      }
+      return undefined;
+    } catch (error) {
+      console.error('Error getting user:', error);
+      return undefined;
+    }
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    try {
+      const q = query(
+        collection(db, COLLECTIONS.users), 
+        where("username", "==", username)
+      );
+      const querySnapshot = await getDocs(q);
+      
+      if (!querySnapshot.empty) {
+        const userDoc = querySnapshot.docs[0];
+        return convertTimestamp({ id: userDoc.id, ...userDoc.data() }) as User;
+      }
+      return undefined;
+    } catch (error) {
+      console.error('Error getting user by username:', error);
+      return undefined;
+    }
+  }
+
+  async createUser(user: InsertUser): Promise<User> {
+    try {
+      const userData = {
+        ...user,
+        subscriptionStatus: 'free' as const,
+        createdAt: Timestamp.now()
+      };
+      
+      const docRef = await addDoc(collection(db, COLLECTIONS.users), userData);
+      const newUser = {
+        id: docRef.id,
+        ...userData,
+        createdAt: userData.createdAt.toDate()
+      } as User;
+      
+      return newUser;
+    } catch (error) {
+      console.error('Error creating user:', error);
+      throw error;
+    }
+  }
+
+  // Crop advisory methods
+  async createCropAdvisory(advisory: InsertCropAdvisory & { recommendation: string }): Promise<CropAdvisory> {
+    try {
+      const advisoryData = {
+        ...advisory,
+        createdAt: Timestamp.now()
+      };
+      
+      const docRef = await addDoc(collection(db, COLLECTIONS.cropAdvisories), advisoryData);
+      const newAdvisory = {
+        id: docRef.id,
+        ...advisoryData,
+        createdAt: advisoryData.createdAt.toDate()
+      } as CropAdvisory;
+      
+      return newAdvisory;
+    } catch (error) {
+      console.error('Error creating crop advisory:', error);
+      throw error;
+    }
+  }
+
+  async getCropAdvisoriesByUser(userId: string): Promise<CropAdvisory[]> {
+    try {
+      const q = query(
+        collection(db, COLLECTIONS.cropAdvisories),
+        where("userId", "==", userId),
+        orderBy("createdAt", "desc")
+      );
+      
+      const querySnapshot = await getDocs(q);
+      return querySnapshot.docs.map(doc => 
+        convertTimestamp({ id: doc.id, ...doc.data() }) as CropAdvisory
+      );
+    } catch (error) {
+      console.error('Error getting crop advisories:', error);
+      return [];
+    }
+  }
+
+  // Pest detection methods
+  async createPestDetection(detection: InsertPestDetection): Promise<PestDetection> {
+    try {
+      const detectionData = {
+        ...detection,
+        createdAt: Timestamp.now()
+      };
+      
+      const docRef = await addDoc(collection(db, COLLECTIONS.pestDetections), detectionData);
+      const newDetection = {
+        id: docRef.id,
+        ...detectionData,
+        createdAt: detectionData.createdAt.toDate()
+      } as PestDetection;
+      
+      return newDetection;
+    } catch (error) {
+      console.error('Error creating pest detection:', error);
+      throw error;
+    }
+  }
+
+  async getPestDetectionsByUser(userId: string): Promise<PestDetection[]> {
+    try {
+      const q = query(
+        collection(db, COLLECTIONS.pestDetections),
+        where("userId", "==", userId),
+        orderBy("createdAt", "desc")
+      );
+      
+      const querySnapshot = await getDocs(q);
+      return querySnapshot.docs.map(doc => 
+        convertTimestamp({ id: doc.id, ...doc.data() }) as PestDetection
+      );
+    } catch (error) {
+      console.error('Error getting pest detections:', error);
+      return [];
+    }
+  }
+
+  // Expense methods
+  async createExpense(expense: InsertExpense): Promise<Expense> {
+    try {
+      const expenseData = {
+        ...expense,
+        createdAt: Timestamp.now()
+      };
+      
+      const docRef = await addDoc(collection(db, COLLECTIONS.expenses), expenseData);
+      const newExpense = {
+        id: docRef.id,
+        ...expenseData,
+        createdAt: expenseData.createdAt.toDate()
+      } as Expense;
+      
+      return newExpense;
+    } catch (error) {
+      console.error('Error creating expense:', error);
+      throw error;
+    }
+  }
+
+  async getExpensesByUser(userId: string): Promise<Expense[]> {
+    try {
+      const q = query(
+        collection(db, COLLECTIONS.expenses),
+        where("userId", "==", userId),
+        orderBy("createdAt", "desc")
+      );
+      
+      const querySnapshot = await getDocs(q);
+      return querySnapshot.docs.map(doc => 
+        convertTimestamp({ id: doc.id, ...doc.data() }) as Expense
+      );
+    } catch (error) {
+      console.error('Error getting expenses:', error);
+      return [];
+    }
+  }
+
+  async getExpensesByUserAndMonth(userId: string, month: number, year: number): Promise<Expense[]> {
+    try {
+      const allExpenses = await this.getExpensesByUser(userId);
+      
+      return allExpenses.filter((expense) => {
+        if (!expense.createdAt) return false;
+        const expenseDate = new Date(expense.createdAt);
+        return expenseDate.getMonth() === month && expenseDate.getFullYear() === year;
+      });
+    } catch (error) {
+      console.error('Error getting monthly expenses:', error);
+      return [];
+    }
+  }
+}

@@ -74,11 +74,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Save detection result
       const detection = await storage.createPestDetection({
-        userId: req.body.userId || null,
-        imageUrl: null, // Not storing actual image in demo
+        userId: req.body.userId || undefined,
+        imagePath: undefined, // Not storing actual image in demo
         detection: analysis.detection,
         confidence: analysis.confidence / 100, // Convert to decimal
-        treatment: analysis.treatment
+        treatment: analysis.treatment,
+        severity: analysis.severity
       });
 
       res.json({
@@ -169,7 +170,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
             },
             product_data: {
               name: 'AgroAI Premium',
-              description: 'Advanced AI farming features and analytics',
             },
           },
         }],

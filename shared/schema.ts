@@ -1,77 +1,83 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, real, timestamp, json } from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
-  userType: text("user_type").notNull().default("commercial"), // 'commercial' or 'home'
-  stripeCustomerId: text("stripe_customer_id"),
-  stripeSubscriptionId: text("stripe_subscription_id"),
-  subscriptionStatus: text("subscription_status").default("free"), // 'free', 'active', 'canceled'
-  createdAt: timestamp("created_at").defaultNow(),
+// Firebase Firestore schema definitions
+export interface User {
+  id: string;
+  username: string;
+  password: string;
+  userType: 'commercial' | 'home';
+  stripeCustomerId?: string;
+  stripeSubscriptionId?: string;
+  subscriptionStatus: 'free' | 'active' | 'canceled';
+  createdAt: Date;
+}
+
+export interface CropAdvisory {
+  id: string;
+  userId?: string; // Optional for demo purposes
+  cropType: string;
+  soilType?: string;
+  fieldSize?: number; // For commercial farming (acres)
+  gardenSize?: string; // For home gardening (descriptive)
+  conditions?: any; // Weather, location, etc.
+  recommendation: string;
+  createdAt: Date;
+}
+
+export interface PestDetection {
+  id: string;
+  userId?: string; // Optional for demo purposes
+  imagePath?: string;
+  detection: string;
+  confidence: number;
+  treatment: string;
+  severity: string;
+  createdAt: Date;
+}
+
+export interface Expense {
+  id: string;
+  userId: string;
+  category: string;
+  amount: number;
+  description?: string;
+  createdAt: Date;
+}
+
+// Zod schemas for validation
+export const insertUserSchema = z.object({
+  username: z.string().min(1),
+  password: z.string().min(1),
+  userType: z.enum(['commercial', 'home']).default('commercial'),
 });
 
-export const cropAdvisories = pgTable("crop_advisories", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").references(() => users.id),
-  cropType: text("crop_type").notNull(),
-  soilType: text("soil_type"),
-  fieldSize: real("field_size"),
-  gardenSize: text("garden_size"), // For home gardens
-  conditions: json("conditions"), // Weather and other conditions
-  recommendation: text("recommendation").notNull(),
-  createdAt: timestamp("created_at").defaultNow(),
+export const insertCropAdvisorySchema = z.object({
+  userId: z.string().optional(),
+  cropType: z.string().min(1),
+  soilType: z.string().optional(),
+  fieldSize: z.number().optional(),
+  gardenSize: z.string().optional(),
+  conditions: z.any().optional(),
 });
 
-export const pestDetections = pgTable("pest_detections", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").references(() => users.id),
-  imageUrl: text("image_url"),
-  detection: text("detection").notNull(),
-  confidence: real("confidence").notNull(),
-  treatment: text("treatment"),
-  createdAt: timestamp("created_at").defaultNow(),
+export const insertPestDetectionSchema = z.object({
+  userId: z.string().optional(),
+  imagePath: z.string().optional(),
+  detection: z.string().min(1),
+  confidence: z.number(),
+  treatment: z.string().min(1),
+  severity: z.string().min(1),
 });
 
-export const expenses = pgTable("expenses", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").references(() => users.id),
-  category: text("category").notNull(), // seeds, fertilizer, tools, etc.
-  amount: real("amount").notNull(),
-  description: text("description"),
-  createdAt: timestamp("created_At").defaultNow(),
+export const insertExpenseSchema = z.object({
+  userId: z.string().min(1),
+  category: z.string().min(1),
+  amount: z.number(),
+  description: z.string().optional(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
-  userType: true,
-});
-
-export const insertCropAdvisorySchema = createInsertSchema(cropAdvisories).omit({
-  id: true,
-  createdAt: true,
-  recommendation: true,
-});
-
-export const insertPestDetectionSchema = createInsertSchema(pestDetections).omit({
-  id: true,
-  createdAt: true,
-});
-
-export const insertExpenseSchema = createInsertSchema(expenses).omit({
-  id: true,
-  createdAt: true,
-});
-
+// Type definitions for inserts
 export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
 export type InsertCropAdvisory = z.infer<typeof insertCropAdvisorySchema>;
-export type CropAdvisory = typeof cropAdvisories.$inferSelect;
 export type InsertPestDetection = z.infer<typeof insertPestDetectionSchema>;
-export type PestDetection = typeof pestDetections.$inferSelect;
 export type InsertExpense = z.infer<typeof insertExpenseSchema>;
-export type Expense = typeof expenses.$inferSelect;
