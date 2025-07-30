@@ -162,3 +162,5 @@ The application is designed for easy deployment on platforms like Replit, with s
 - ✅ Set up database schema with Drizzle ORM and proper relations
 - ✅ Added subscription page with Stripe integration for premium features
 - ✅ Configured premium tiers with advanced AI analysis and priority processing
+- ✅ Updated terms and privacy policy with US data storage disclosures for Canadian compliance
+- ✅ Fixed terms consent navigation flow to properly progress to home page

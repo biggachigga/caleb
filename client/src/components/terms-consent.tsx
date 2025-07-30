@@ -66,10 +66,16 @@ export default function TermsConsent({ onAccept }: TermsConsentProps) {
                     <strong>How We Use Your Data:</strong> Your information is used to generate AI recommendations, improve our service, and provide agricultural insights. We do not sell your personal data to third parties.
                   </p>
                   <p>
-                    <strong>Data Storage:</strong> Your data is securely stored and processed using industry-standard security measures. Images uploaded for pest detection are analyzed but not permanently stored.
+                    <strong>Data Storage and Location:</strong> Your data is securely stored and processed using industry-standard security measures on servers located in the United States. By using our service, you consent to the transfer and storage of your personal information in the US. Images uploaded for pest detection are analyzed but not permanently stored.
                   </p>
                   <p>
-                    <strong>Your Rights:</strong> You can request access to, correction of, or deletion of your personal data at any time by contacting our support team.
+                    <strong>Cross-Border Data Transfer:</strong> For users in Canada and other jurisdictions, please note that your personal information may be transferred to, stored, and processed in the United States where our service providers are located. The US may have different privacy laws than your home country. We ensure appropriate safeguards are in place to protect your information during such transfers.
+                  </p>
+                  <p>
+                    <strong>Your Rights:</strong> You can request access to, correction of, or deletion of your personal data at any time by contacting our support team. Canadian residents have additional rights under applicable privacy legislation including the right to withdraw consent and file complaints with privacy authorities.
+                  </p>
+                  <p>
+                    <strong>Data Retention:</strong> We retain your personal information only as long as necessary to provide our services and comply with legal obligations. You may request deletion of your data at any time, subject to legal retention requirements.
                   </p>
                 </div>
               </div>
@@ -79,13 +85,16 @@ export default function TermsConsent({ onAccept }: TermsConsentProps) {
                 <h3 className="text-lg font-semibold">AI & Data Processing</h3>
                 <div className="text-sm text-gray-700 space-y-3">
                   <p>
-                    <strong>AI Processing:</strong> By using AgroAI, you consent to having your agricultural data processed by AI systems (including OpenAI services) to generate personalized recommendations.
+                    <strong>AI Processing:</strong> By using AgroAI, you consent to having your agricultural data processed by AI systems (including OpenAI services) to generate personalized recommendations. These AI services may process your data on servers located in the United States.
                   </p>
                   <p>
-                    <strong>Image Analysis:</strong> Photos you upload for pest detection will be analyzed by AI vision models. Images are processed securely and not stored permanently.
+                    <strong>Image Analysis:</strong> Photos you upload for pest detection will be analyzed by AI vision models located in the US. Images are processed securely and not stored permanently by our service, though they may be temporarily processed by third-party AI providers.
                   </p>
                   <p>
-                    <strong>Data Improvement:</strong> Anonymized usage data may be used to improve our AI models and service quality, helping provide better recommendations for all users.
+                    <strong>Data Improvement:</strong> Anonymized usage data may be used to improve our AI models and service quality, helping provide better recommendations for all users. This processing may occur in the United States.
+                  </p>
+                  <p>
+                    <strong>International Data Transfers:</strong> You acknowledge and consent that your personal information, including agricultural data and images, may be transferred to and processed in the United States by us and our service providers, including AI processing services.
                   </p>
                 </div>
               </div>
@@ -123,7 +132,7 @@ export default function TermsConsent({ onAccept }: TermsConsentProps) {
                 onCheckedChange={(checked) => setAcceptedDataUse(checked as boolean)}
               />
               <label htmlFor="data" className="text-sm text-gray-700 leading-relaxed cursor-pointer">
-                I consent to <strong>AI processing</strong> of my agricultural data and images for generating personalized recommendations
+                I consent to <strong>AI processing</strong> of my agricultural data and images, including <strong>transfer to and storage in the United States</strong>, for generating personalized recommendations
               </label>
             </div>
           </div>
