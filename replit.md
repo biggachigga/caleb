@@ -156,3 +156,5 @@ The application is designed for easy deployment on platforms like Replit, with s
 - ✅ Implemented mobile-first design with bottom navigation
 - ✅ Added user mode selection (commercial vs home garden)
 - ✅ Created minimal, streamlined interface as requested
+- ✅ Added terms of service and consent form for user registration/signup
+- ✅ Implemented privacy policy and data usage consent for AI processing

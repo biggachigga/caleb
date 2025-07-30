@@ -51,6 +51,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export const insertCropAdvisorySchema = createInsertSchema(cropAdvisories).omit({
   id: true,
   createdAt: true,
+  recommendation: true,
 });
 
 export const insertPestDetectionSchema = createInsertSchema(pestDetections).omit({

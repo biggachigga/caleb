@@ -9,6 +9,7 @@ import Home from "@/pages/home";
 import PestDetection from "@/pages/pest-detection";
 import ExpenseTracker from "@/pages/expense-tracker";
 import ModeSelection from "@/components/mode-selection";
+import TermsConsent from "@/components/terms-consent";
 
 function Router() {
   return (
@@ -24,8 +25,26 @@ function Router() {
 function App() {
   const [userMode, setUserMode] = useState<'commercial' | 'home' | null>(null);
   const [showModeSelection, setShowModeSelection] = useState(false);
+  const [showTermsConsent, setShowTermsConsent] = useState(false);
 
   useEffect(() => {
+    const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
+    const hasAcceptedTerms = localStorage.getItem('agroai_terms_accepted');
+    const hasVisited = localStorage.getItem('agroai_visited');
+    
+    if (!hasAcceptedTerms) {
+      setShowTermsConsent(true);
+    } else if (savedMode) {
+      setUserMode(savedMode);
+    } else if (!hasVisited) {
+      setShowModeSelection(true);
+    }
+  }, []);
+
+  const handleTermsAccept = () => {
+    setShowTermsConsent(false);
+    localStorage.setItem('agroai_terms_accepted', 'true');
+    
     const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
     const hasVisited = localStorage.getItem('agroai_visited');
     
@@ -34,7 +53,7 @@ function App() {
     } else if (!hasVisited) {
       setShowModeSelection(true);
     }
-  }, []);
+  };
 
   const handleModeSelect = (mode: 'commercial' | 'home') => {
     setUserMode(mode);
@@ -48,6 +67,9 @@ function App() {
       <TooltipProvider>
         <div className="min-h-screen bg-earth-light">
           <Toaster />
+          {showTermsConsent && (
+            <TermsConsent onAccept={handleTermsAccept} />
+          )}
           {showModeSelection && (
             <ModeSelection onModeSelect={handleModeSelect} />
           )}

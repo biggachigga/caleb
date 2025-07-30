@@ -1,0 +1,152 @@
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Shield, FileText, Eye } from "lucide-react";
+
+interface TermsConsentProps {
+  onAccept: () => void;
+}
+
+export default function TermsConsent({ onAccept }: TermsConsentProps) {
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
+  const [acceptedDataUse, setAcceptedDataUse] = useState(false);
+
+  const canProceed = acceptedTerms && acceptedPrivacy && acceptedDataUse;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+      <Card className="w-full max-w-2xl max-h-[90vh] flex flex-col">
+        <CardHeader className="earth-gradient text-white">
+          <CardTitle className="flex items-center gap-2">
+            <Shield className="w-6 h-6" />
+            Welcome to AgroAI
+          </CardTitle>
+          <p className="text-sm opacity-90">Please review and accept our terms to continue</p>
+        </CardHeader>
+        
+        <CardContent className="flex-1 overflow-hidden p-6">
+          <ScrollArea className="h-[400px] w-full pr-4">
+            <div className="space-y-6">
+              {/* Terms of Service */}
+              <div className="space-y-3">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <FileText className="w-5 h-5" />
+                  Terms of Service
+                </h3>
+                <div className="text-sm text-gray-700 space-y-3">
+                  <p>
+                    <strong>1. Service Description:</strong> AgroAI provides AI-powered agricultural assistance including crop advisory, pest detection, and expense tracking. Our recommendations are for informational purposes and should not replace professional agricultural consultation.
+                  </p>
+                  <p>
+                    <strong>2. User Responsibilities:</strong> You are responsible for providing accurate information and using our service appropriately. Always verify AI recommendations with local agricultural experts when making important farming decisions.
+                  </p>
+                  <p>
+                    <strong>3. Limitation of Liability:</strong> AgroAI is not liable for crop losses, financial decisions, or other outcomes based on our AI recommendations. Use this service as a supplementary tool only.
+                  </p>
+                  <p>
+                    <strong>4. Service Availability:</strong> We strive to maintain service availability but cannot guarantee uninterrupted access. Features may be updated or modified without prior notice.
+                  </p>
+                </div>
+              </div>
+
+              {/* Privacy Policy */}
+              <div className="space-y-3">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <Eye className="w-5 h-5" />
+                  Privacy Policy
+                </h3>
+                <div className="text-sm text-gray-700 space-y-3">
+                  <p>
+                    <strong>Information We Collect:</strong> We collect information you provide including crop types, farm/garden details, images for pest detection, and expense data to provide personalized recommendations.
+                  </p>
+                  <p>
+                    <strong>How We Use Your Data:</strong> Your information is used to generate AI recommendations, improve our service, and provide agricultural insights. We do not sell your personal data to third parties.
+                  </p>
+                  <p>
+                    <strong>Data Storage:</strong> Your data is securely stored and processed using industry-standard security measures. Images uploaded for pest detection are analyzed but not permanently stored.
+                  </p>
+                  <p>
+                    <strong>Your Rights:</strong> You can request access to, correction of, or deletion of your personal data at any time by contacting our support team.
+                  </p>
+                </div>
+              </div>
+
+              {/* Data Usage Consent */}
+              <div className="space-y-3">
+                <h3 className="text-lg font-semibold">AI & Data Processing</h3>
+                <div className="text-sm text-gray-700 space-y-3">
+                  <p>
+                    <strong>AI Processing:</strong> By using AgroAI, you consent to having your agricultural data processed by AI systems (including OpenAI services) to generate personalized recommendations.
+                  </p>
+                  <p>
+                    <strong>Image Analysis:</strong> Photos you upload for pest detection will be analyzed by AI vision models. Images are processed securely and not stored permanently.
+                  </p>
+                  <p>
+                    <strong>Data Improvement:</strong> Anonymized usage data may be used to improve our AI models and service quality, helping provide better recommendations for all users.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </ScrollArea>
+          
+          {/* Consent Checkboxes */}
+          <div className="mt-6 space-y-4">
+            <div className="flex items-start space-x-3">
+              <Checkbox 
+                id="terms" 
+                checked={acceptedTerms}
+                onCheckedChange={(checked) => setAcceptedTerms(checked as boolean)}
+              />
+              <label htmlFor="terms" className="text-sm text-gray-700 leading-relaxed">
+                I have read and agree to the <strong>Terms of Service</strong>
+              </label>
+            </div>
+            
+            <div className="flex items-start space-x-3">
+              <Checkbox 
+                id="privacy" 
+                checked={acceptedPrivacy}
+                onCheckedChange={(checked) => setAcceptedPrivacy(checked as boolean)}
+              />
+              <label htmlFor="privacy" className="text-sm text-gray-700 leading-relaxed">
+                I have read and agree to the <strong>Privacy Policy</strong>
+              </label>
+            </div>
+            
+            <div className="flex items-start space-x-3">
+              <Checkbox 
+                id="data" 
+                checked={acceptedDataUse}
+                onCheckedChange={(checked) => setAcceptedDataUse(checked as boolean)}
+              />
+              <label htmlFor="data" className="text-sm text-gray-700 leading-relaxed">
+                I consent to <strong>AI processing</strong> of my agricultural data and images for generating personalized recommendations
+              </label>
+            </div>
+          </div>
+          
+          {/* Action Buttons */}
+          <div className="mt-6 flex gap-3">
+            <Button
+              onClick={onAccept}
+              disabled={!canProceed}
+              className="flex-1 bg-primary hover:bg-secondary text-white"
+            >
+              Accept & Continue
+            </Button>
+            <Button
+              onClick={() => window.location.reload()}
+              variant="outline"
+              className="px-6"
+            >
+              Decline
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
