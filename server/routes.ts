@@ -4,10 +4,18 @@ import { storage } from "./storage";
 import { getCropAdvice, analyzePestImage, generateBudgetInsights } from "./services/openai";
 import { insertCropAdvisorySchema, insertPestDetectionSchema, insertExpenseSchema } from "@shared/schema";
 import multer from "multer";
+import Stripe from "stripe";
 
 const upload = multer({ 
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 } // 10MB limit
+});
+
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2025-07-30.basil",
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -135,6 +143,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Budget insights error:", error);
       res.status(500).json({ message: "Failed to generate insights" });
+    }
+  });
+
+  // Subscription endpoint
+  app.post('/api/create-subscription', async (req, res) => {
+    try {
+      const { userId } = req.body;
+      
+      // For demo purposes, create a test subscription
+      // In production, you'd get user details from the database
+      const customer = await stripe.customers.create({
+        email: 'demo@agroai.com',
+        name: 'Demo User',
+      });
+
+      const subscription = await stripe.subscriptions.create({
+        customer: customer.id,
+        items: [{
+          price_data: {
+            currency: 'usd',
+            unit_amount: 1999, // $19.99 in cents
+            recurring: {
+              interval: 'month',
+            },
+            product_data: {
+              name: 'AgroAI Premium',
+              description: 'Advanced AI farming features and analytics',
+            },
+          },
+        }],
+        payment_behavior: 'default_incomplete',
+        payment_settings: { save_default_payment_method: 'on_subscription' },
+        expand: ['latest_invoice.payment_intent'],
+      });
+
+      const invoice = subscription.latest_invoice as any;
+      const paymentIntent = invoice?.payment_intent;
+
+      res.send({
+        subscriptionId: subscription.id,
+        clientSecret: paymentIntent?.client_secret,
+      });
+    } catch (error: any) {
+      console.error('Subscription error:', error);
+      return res.status(400).send({ error: { message: error.message } });
     }
   });
 

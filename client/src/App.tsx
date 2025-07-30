@@ -8,6 +8,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import PestDetection from "@/pages/pest-detection";
 import ExpenseTracker from "@/pages/expense-tracker";
+import SubscriptionPage from "@/pages/subscription";
 import ModeSelection from "@/components/mode-selection";
 import TermsConsent from "@/components/terms-consent";
 
@@ -17,6 +18,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/pest-detection" component={PestDetection} />
       <Route path="/expenses" component={ExpenseTracker} />
+      <Route path="/subscription" component={SubscriptionPage} />
       <Route component={NotFound} />
     </Switch>
   );

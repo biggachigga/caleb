@@ -8,6 +8,9 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
   userType: text("user_type").notNull().default("commercial"), // 'commercial' or 'home'
+  stripeCustomerId: text("stripe_customer_id"),
+  stripeSubscriptionId: text("stripe_subscription_id"),
+  subscriptionStatus: text("subscription_status").default("free"), // 'free', 'active', 'canceled'
   createdAt: timestamp("created_at").defaultNow(),
 });
 
