@@ -462,7 +462,24 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
       }
       
       // Check if code is expired
-      if (discountCode.expiresAt && new Date() > discountCode.expiresAt) {
+      const now = new Date();
+      let isExpired = false;
+      
+      if (discountCode.expiresAt) {
+        try {
+          const expiryDate = discountCode.expiresAt instanceof Date 
+            ? discountCode.expiresAt 
+            : new Date(discountCode.expiresAt);
+          
+          if (!isNaN(expiryDate.getTime())) {
+            isExpired = now > expiryDate;
+          }
+        } catch (error) {
+          console.warn('Invalid expiry date format:', discountCode.expiresAt);
+        }
+      }
+      
+      if (isExpired) {
         return res.status(400).json({ message: "Discount code has expired" });
       }
       
@@ -480,7 +497,8 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
         code: discountCode.code,
         discountPercent: discountCode.discountPercent,
         discountAmount: discountCode.discountAmount,
-        description: discountCode.description
+        description: discountCode.description,
+        valid: true
       });
     } catch (error: any) {
       console.error("Validate discount code error:", error);
@@ -491,15 +509,28 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
   // Create discount code endpoint (admin only)
   app.post("/api/discount-codes", async (req, res) => {
     try {
-      const validatedData = insertDiscountCodeSchema.parse(req.body);
+      // Simplified validation - just require the basic fields
+      const { code, discountPercent, description, expiresAt, usageLimit, userId } = req.body;
+      
+      if (!code || !discountPercent || !description) {
+        return res.status(400).json({ message: "Code, discount percent, and description are required" });
+      }
       
       // Check if code already exists
-      const existingCode = await storage.getDiscountCodeByCode(validatedData.code);
+      const existingCode = await storage.getDiscountCodeByCode(code);
       if (existingCode) {
         return res.status(400).json({ message: "Discount code already exists" });
       }
       
-      const discountCode = await storage.createDiscountCode(validatedData);
+      const discountCode = await storage.createDiscountCode({
+        code: code.toUpperCase(),
+        discountPercent: Number(discountPercent),
+        description,
+        expiresAt: expiresAt ? new Date(expiresAt) : undefined,
+        usageLimit: usageLimit ? Number(usageLimit) : undefined,
+        userId: userId || undefined
+      });
+      
       res.json(discountCode);
     } catch (error: any) {
       console.error("Create discount code error:", error);

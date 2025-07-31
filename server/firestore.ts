@@ -42,6 +42,9 @@ const convertTimestamp = (data: any) => {
   if (data.createdAt && data.createdAt.toDate) {
     data.createdAt = data.createdAt.toDate();
   }
+  if (data.expiresAt && data.expiresAt.toDate) {
+    data.expiresAt = data.expiresAt.toDate();
+  }
   return data;
 };
 
@@ -336,17 +339,31 @@ export class FirestoreStorage {
   // Discount code methods
   async createDiscountCode(code: any): Promise<DiscountCode> {
     try {
+      // Clean the data to remove undefined values (Firestore doesn't accept them)
+      const cleanedCode = { ...code };
+      Object.keys(cleanedCode).forEach(key => {
+        if (cleanedCode[key] === undefined) {
+          delete cleanedCode[key];
+        }
+      });
+      
       const codeData = {
-        ...code,
+        ...cleanedCode,
         currentUses: 0,
         createdAt: Timestamp.now()
       };
+      
+      // Convert expiresAt to Firestore timestamp if it exists
+      if (code.expiresAt) {
+        codeData.expiresAt = Timestamp.fromDate(new Date(code.expiresAt));
+      }
       
       const docRef = await addDoc(collection(db, COLLECTIONS.discountCodes), codeData);
       const newCode = {
         id: docRef.id,
         ...codeData,
-        createdAt: codeData.createdAt.toDate()
+        createdAt: codeData.createdAt.toDate(),
+        expiresAt: codeData.expiresAt ? codeData.expiresAt.toDate() : undefined
       } as DiscountCode;
       
       return newCode;

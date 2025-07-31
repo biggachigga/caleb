@@ -78,11 +78,10 @@ export interface DiscountCode {
   code: string;
   discountPercent: number;
   discountAmount?: number;
-  validFrom: Date;
-  validUntil: Date;
-  maxUses: number;
+  expiresAt?: Date;
+  usageLimit?: number;
   currentUses: number;
-  isActive: boolean;
+  userId?: string;
   description: string;
   createdAt: Date;
 }
@@ -136,20 +135,11 @@ export const insertDiscountCodeSchema = z.object({
   code: z.string().min(1),
   discountPercent: z.number().min(0).max(100),
   discountAmount: z.number().optional(),
-  validFrom: z.date(),
-  validUntil: z.date(),
-  maxUses: z.number().min(1),
+  expiresAt: z.string().optional().transform(str => str ? new Date(str) : undefined),
+  usageLimit: z.number().min(1).optional(),
+  userId: z.string().optional(),
   description: z.string().min(1),
-  isActive: z.boolean().default(true),
 });
-
-export type InsertDiscountCode = z.infer<typeof insertDiscountCodeSchema>;
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type InsertCropAdvisory = z.infer<typeof insertCropAdvisorySchema>;
-export type InsertPestDetection = z.infer<typeof insertPestDetectionSchema>;
-export type InsertExpense = z.infer<typeof insertExpenseSchema>;
-export type InsertMarketplaceItem = z.infer<typeof insertMarketplaceItemSchema>;
-export type InsertFinancialPlan = z.infer<typeof insertFinancialPlanSchema>;
 
 export const insertFinancialPlanSchema = z.object({
   userId: z.string().min(1),
@@ -169,3 +159,4 @@ export type InsertPestDetection = z.infer<typeof insertPestDetectionSchema>;
 export type InsertExpense = z.infer<typeof insertExpenseSchema>;
 export type InsertMarketplaceItem = z.infer<typeof insertMarketplaceItemSchema>;
 export type InsertFinancialPlan = z.infer<typeof insertFinancialPlanSchema>;
+export type InsertDiscountCode = z.infer<typeof insertDiscountCodeSchema>;
