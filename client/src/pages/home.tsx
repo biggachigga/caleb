@@ -208,6 +208,28 @@ export default function HomePage() {
             </Card>
 
             <Card 
+              className="cursor-pointer hover:shadow-xl transition-all border-2 border-sky-300 hover:border-sky-400"
+              onClick={() => setLocation('/weather-analysis')}
+            >
+              <CardHeader className="bg-gradient-to-r from-sky-600 to-sky-700 text-white">
+                <CardTitle className="flex items-center gap-3">
+                  <div className="bg-white/20 p-2 rounded-lg">
+                    <CloudRain className="w-5 h-5" />
+                  </div>
+                  Weather Analysis
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-5">
+                <p className="text-gray-700 mb-4 font-medium">
+                  🌤️ AI analyzes weather patterns for evidence-based crop insights
+                </p>
+                <Button className="w-full bg-sky-600 hover:bg-sky-700 text-white font-medium py-3">
+                  Analyze Weather
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card 
               className="cursor-pointer hover:shadow-xl transition-all border-2 border-emerald-300 hover:border-emerald-400"
               onClick={() => setLocation('/marketplace')}
             >

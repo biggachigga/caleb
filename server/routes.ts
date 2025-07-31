@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { getCropAdvice, analyzePestImage, generateBudgetInsights } from "./services/deepseek";
 import { getFinancialAdvice } from "./services/financial-advisor";
+import { analyzeWeatherForCrops } from "./services/weather-analysis";
 // import { getCropChatResponse } from "./services/crop-chat";
 import { requireAgroIntelMembership, isVerifiedAgroIntelUser, getUserById, registerUser } from "./auth";
 import { insertCropAdvisorySchema, insertPestDetectionSchema, insertExpenseSchema, insertMarketplaceItemSchema, insertFinancialPlanSchema } from "@shared/schema";
@@ -355,6 +356,28 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
       };
 
       res.json({ advice: fallbackAdvice });
+    }
+  });
+
+  // Weather Analysis endpoint
+  app.post("/api/weather-analysis", async (req, res) => {
+    try {
+      const { cropType, location, userType } = req.body;
+      
+      if (!cropType) {
+        return res.status(400).json({ message: "Crop type is required" });
+      }
+
+      const analysis = await analyzeWeatherForCrops(
+        cropType,
+        location || "General Region",
+        userType || 'commercial'
+      );
+      
+      res.json({ analysis });
+    } catch (error: any) {
+      console.error("Weather analysis error:", error);
+      res.status(500).json({ message: "Error analyzing weather: " + error.message });
     }
   });
 
