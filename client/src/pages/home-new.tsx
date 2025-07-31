@@ -126,41 +126,18 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Quick Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div className="bg-white rounded-2xl p-6 shadow-lg border border-green-100 text-center">
-            <div className="text-3xl font-bold text-green-600 mb-2">24/7</div>
-            <div className="text-sm text-gray-600">AI Support</div>
-          </div>
-          <div className="bg-white rounded-2xl p-6 shadow-lg border border-blue-100 text-center">
-            <div className="text-3xl font-bold text-blue-600 mb-2">Fast</div>
-            <div className="text-sm text-gray-600">Pest Detection</div>
-          </div>
-          <div className="bg-white rounded-2xl p-6 shadow-lg border border-purple-100 text-center">
-            <div className="text-3xl font-bold text-purple-600 mb-2">Smart</div>
-            <div className="text-sm text-gray-600">Budget Tools</div>
-          </div>
-          <div className="bg-white rounded-2xl p-6 shadow-lg border border-orange-100 text-center">
-            <div className="text-3xl font-bold text-orange-600 mb-2">Live</div>
-            <div className="text-sm text-gray-600">Weather Data</div>
-          </div>
-        </div>
+
 
         {/* Main Feature Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 mb-8">
           {/* AI Crop Expert */}
           <Card className="group hover:shadow-2xl transition-all duration-300 overflow-hidden border-0 shadow-lg">
             <div className="bg-gradient-to-br from-green-500 to-emerald-600 p-8 text-white relative">
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center justify-center mb-6">
                 <MessageCircle className="w-10 h-10" />
-                {!currentUser?.subscription?.isPremium && (
-                  <Badge className="bg-yellow-400 text-yellow-900 font-semibold px-3 py-1">
-                    Premium
-                  </Badge>
-                )}
               </div>
-              <h3 className="text-2xl font-bold mb-3">AI Crop Expert</h3>
-              <p className="text-green-100">Chat with our farming AI for personalized advice</p>
+              <h3 className="text-2xl font-bold mb-3 text-center">AI Crop Expert</h3>
+              <p className="text-green-100 text-center">Chat with our farming AI for personalized advice</p>
               <div className="absolute top-4 right-16 w-20 h-20 bg-white/10 rounded-full blur-xl"></div>
             </div>
             <CardContent className="p-8">
@@ -176,14 +153,11 @@ export default function HomePage() {
           {/* Pest Detection */}
           <Card className="group hover:shadow-2xl transition-all duration-300 overflow-hidden border-0 shadow-lg">
             <div className="bg-gradient-to-br from-red-500 to-rose-600 p-8 text-white relative">
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center justify-center mb-6">
                 <Bug className="w-10 h-10" />
-                <Badge className="bg-white/20 text-white font-semibold px-3 py-1">
-                  AI Vision
-                </Badge>
               </div>
-              <h3 className="text-2xl font-bold mb-3">Plant Health Scanner</h3>
-              <p className="text-red-100">Instant pest and disease detection</p>
+              <h3 className="text-2xl font-bold mb-3 text-center">Plant Health Scanner</h3>
+              <p className="text-red-100 text-center">Instant pest and disease detection</p>
               <div className="absolute top-4 right-16 w-20 h-20 bg-white/10 rounded-full blur-xl"></div>
             </div>
             <CardContent className="p-8">
@@ -199,14 +173,11 @@ export default function HomePage() {
           {/* Expense Tracker */}
           <Card className="group hover:shadow-2xl transition-all duration-300 overflow-hidden border-0 shadow-lg">
             <div className="bg-gradient-to-br from-amber-500 to-orange-600 p-8 text-white relative">
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center justify-center mb-6">
                 <DollarSign className="w-10 h-10" />
-                <Badge className="bg-white/20 text-white font-semibold px-3 py-1">
-                  Smart
-                </Badge>
               </div>
-              <h3 className="text-2xl font-bold mb-3">Budget Tracker</h3>
-              <p className="text-amber-100">Track expenses and get insights</p>
+              <h3 className="text-2xl font-bold mb-3 text-center">Budget Tracker</h3>
+              <p className="text-amber-100 text-center">Track expenses and get insights</p>
               <div className="absolute top-4 right-16 w-20 h-20 bg-white/10 rounded-full blur-xl"></div>
             </div>
             <CardContent className="p-8">
