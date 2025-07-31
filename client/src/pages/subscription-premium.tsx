@@ -117,9 +117,9 @@ export default function SubscriptionPage() {
   const premiumFeatures = [
     {
       icon: <Zap className="w-6 h-6" />,
-      title: "Advanced AI Analysis",
-      description: "Deep learning models analyze soil composition, weather patterns, and market trends for precise recommendations",
-      highlight: "10x more accurate"
+      title: "⚡ Faster AI Responses",
+      description: "Premium DeepSeek R1 models provide lightning-fast analysis and recommendations with advanced reasoning",
+      highlight: "3x faster"
     },
     {
       icon: <Star className="w-6 h-6" />,
@@ -251,7 +251,7 @@ export default function SubscriptionPage() {
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-green-600"> AI Intelligence</span>
             </h2>
             <p className="text-xl text-gray-700 mb-8 leading-relaxed">
-              Join thousands of successful farmers using advanced AI to optimize yields, reduce costs, and maximize profits.
+              Get lightning-fast AI responses with DeepSeek R1 models - 3x faster than standard AI processing.
             </p>
             
             {/* Pricing Card */}

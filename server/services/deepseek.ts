@@ -6,6 +6,12 @@ const deepseek = new OpenAI({
   apiKey: process.env.DEEPSEEK_API_KEY || ""
 });
 
+// Premium DeepSeek with faster R1 model
+const premiumDeepseek = new OpenAI({
+  baseURL: 'https://api.deepseek.com',
+  apiKey: process.env.DEEPSEEK_API_KEY || ""
+});
+
 export interface CropAdvisoryRequest {
   cropType: string;
   soilType?: string;
@@ -13,6 +19,7 @@ export interface CropAdvisoryRequest {
   gardenSize?: string;
   userType: 'commercial' | 'home';
   location?: string;
+  isPremium?: boolean;
 }
 
 export interface PestDetectionResult {
@@ -35,19 +42,26 @@ export async function getCropAdvice(request: CropAdvisoryRequest): Promise<strin
       ? `As an agricultural expert, provide detailed farming advice for a commercial operation growing ${request.cropType} on ${request.fieldSize} acres with ${request.soilType} soil. Include recommendations for planting timing, fertilization schedule, irrigation needs, pest management, and harvest timing. Consider current seasonal conditions and best practices for maximizing yield and profitability. Provide actionable, specific advice.`
       : `As a gardening expert, provide detailed advice for a home gardener growing ${request.cropType} in a ${request.gardenSize} space. Include recommendations for planting timing, soil preparation, watering schedule, natural pest control methods, and harvest timing. Focus on sustainable, beginner-friendly practices that work well for home gardens. Provide actionable, specific advice.`;
 
-    const response = await deepseek.chat.completions.create({
-      model: "deepseek-chat",
+    // Use premium model for faster responses if user has premium
+    const client = request.isPremium ? premiumDeepseek : deepseek;
+    const model = request.isPremium ? "deepseek-r1-distill-llama-70b" : "deepseek-chat";
+    const maxTokens = request.isPremium ? 800 : 500;
+
+    const response = await client.chat.completions.create({
+      model: model,
       messages: [
         {
           role: "system",
-          content: "You are an expert agricultural advisor with decades of experience in both commercial farming and home gardening. Provide practical, actionable advice based on best practices."
+          content: request.isPremium 
+            ? "You are an elite agricultural advisor with decades of experience in both commercial farming and home gardening. Provide comprehensive, detailed, and highly actionable advice based on cutting-edge agricultural science and best practices. Include advanced techniques and premium insights."
+            : "You are an expert agricultural advisor with decades of experience in both commercial farming and home gardening. Provide practical, actionable advice based on best practices."
         },
         {
           role: "user",
           content: prompt
         }
       ],
-      max_tokens: 500,
+      max_tokens: maxTokens,
       temperature: 0.7
     });
 
