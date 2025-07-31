@@ -199,7 +199,7 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
         items: [{
           price_data: {
             currency: 'usd',
-            unit_amount: 1999, // $19.99 in cents
+            unit_amount: 1500, // $15.00 in cents
             recurring: {
               interval: 'month',
             },

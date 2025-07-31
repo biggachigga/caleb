@@ -8,7 +8,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import PestDetection from "@/pages/pest-detection";
 import ExpenseTracker from "@/pages/expense-tracker";
-import SubscriptionPage from "@/pages/subscription";
+import SubscriptionPage from "@/pages/subscription-premium";
 import Marketplace from "@/pages/marketplace";
 import FinancialAdvisor from "@/pages/financial-advisor";
 import CropAdvisor from "@/pages/crop-advisor";

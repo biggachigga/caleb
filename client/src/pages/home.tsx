@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Tractor, Home, Sprout, DollarSign, CloudRain, AlertTriangle, Plus, TrendingUp } from "lucide-react";
+import { Tractor, Home, Sprout, DollarSign, CloudRain, AlertTriangle, Plus, TrendingUp, Crown } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
 import CropAdvisoryForm from "@/components/crop-advisor-form";
 import { useLocation } from "wouter";
@@ -119,6 +119,35 @@ export default function HomePage() {
           <CropAdvisoryForm userMode={userMode} />
           
           {/* Quick Action Cards */}
+          {/* Premium Upgrade Banner */}
+          <Card className="border-4 border-gradient-to-r from-emerald-400 to-green-400 shadow-2xl mb-6 overflow-hidden">
+            <div className="bg-gradient-to-r from-emerald-500 to-green-500 p-1">
+              <div className="bg-gradient-to-br from-emerald-50 to-green-50 p-6 rounded-lg">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="bg-gradient-to-r from-emerald-500 to-green-500 p-3 rounded-full">
+                      <Crown className="w-8 h-8 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-2xl font-bold text-emerald-800 mb-1">
+                        🎉 Get AgroIntel Premium
+                      </h3>
+                      <p className="text-emerald-700 font-medium">
+                        14-day FREE trial • Advanced AI • $15/month after trial
+                      </p>
+                    </div>
+                  </div>
+                  <Button 
+                    onClick={() => setLocation('/subscription')}
+                    className="bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-bold px-6 py-3 text-lg shadow-xl transform hover:scale-105 transition-all duration-300"
+                  >
+                    Start FREE Trial
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </Card>
+
           <div className="grid grid-cols-1 gap-4">
             <Card 
               className="cursor-pointer hover:shadow-xl transition-all border-2 border-green-300 hover:border-green-400"
