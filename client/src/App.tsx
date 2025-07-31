@@ -27,7 +27,9 @@ function Router() {
       <Route path="/marketplace" component={Marketplace} />
       <Route path="/financial-advisor" component={FinancialAdvisor} />
       <Route path="/crop-advisor" component={CropAdvisor} />
-      <Route path="/farm-selection" component={FarmTypeSelection} />
+      <Route path="/farm-selection">
+        {() => <FarmTypeSelection onSelect={() => {}} />}
+      </Route>
 
       <Route component={NotFound} />
     </Switch>
