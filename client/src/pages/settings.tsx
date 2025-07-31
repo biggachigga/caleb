@@ -69,17 +69,22 @@ export default function SettingsPage() {
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back
               </Button>
-              <div className="flex items-center space-x-3">
-                <div className="bg-white/20 p-2 rounded-full">
-                  <Settings className="w-6 h-6" />
+              <div className="flex items-center space-x-4">
+                <div className="relative">
+                  <div className="bg-gradient-to-br from-white/30 to-white/10 p-3 rounded-xl glass-card shadow-lg border border-white/20">
+                    <User className="w-7 h-7 text-white drop-shadow-lg" />
+                  </div>
+                  {currentUser?.subscription?.isPremium && (
+                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></div>
+                  )}
                 </div>
                 <div>
-                  <h1 className="text-2xl font-bold">User Profile</h1>
-                  <p className="text-green-100 text-sm">Manage your account and preferences</p>
+                  <h1 className="text-2xl font-bold text-white drop-shadow-lg">User Profile</h1>
+                  <p className="text-green-100 text-sm font-medium">Manage your account and preferences</p>
                   {currentUser?.subscription?.isPremium && (
                     <div className="flex items-center gap-2 mt-2">
-                      <Crown className="w-4 h-4 text-yellow-300" />
-                      <span className="text-xs text-yellow-300 font-medium">Premium Member</span>
+                      <Crown className="w-4 h-4 text-yellow-300 animate-pulse" />
+                      <span className="text-xs text-yellow-300 font-semibold">Premium Member</span>
                     </div>
                   )}
                 </div>

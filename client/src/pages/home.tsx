@@ -68,17 +68,25 @@ export default function HomePage() {
       <header className="premium-gradient text-white shadow-xl sticky top-0 z-50 premium-shadow">
         <div className="container mx-auto px-4 py-5">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="bg-white/20 p-2 rounded-lg glass-card floating-element">
-                <Tractor className="w-7 h-7" />
+            <div className="flex items-center space-x-4">
+              <div className="relative">
+                <div className="bg-gradient-to-br from-white/30 to-white/10 p-3 rounded-xl glass-card floating-element shadow-lg border border-white/20">
+                  <Tractor className="w-8 h-8 text-white drop-shadow-lg" />
+                </div>
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></div>
               </div>
               <div>
-                <h1 className="text-2xl font-bold tracking-wide">AgroIntel</h1>
-                <p className="text-green-100 text-sm">Smart Farming Intelligence</p>
+                <h1 className="text-3xl font-bold tracking-wide text-white drop-shadow-lg">
+                  <span className="bg-gradient-to-r from-white to-green-100 bg-clip-text text-transparent">
+                    Agro
+                  </span>
+                  <span className="text-yellow-300">Intel</span>
+                </h1>
+                <p className="text-green-100 text-sm font-medium">Smart Farming Intelligence</p>
                 {currentUser?.subscription?.isPremium && (
                   <div className="flex items-center gap-2 mt-1">
-                    <Crown className="w-4 h-4 text-yellow-300" />
-                    <span className="text-xs text-yellow-300 font-medium">Premium Member</span>
+                    <Crown className="w-4 h-4 text-yellow-300 animate-pulse" />
+                    <span className="text-xs text-yellow-300 font-semibold">Premium Member</span>
                   </div>
                 )}
               </div>
