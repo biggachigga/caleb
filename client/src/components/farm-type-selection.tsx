@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Tractor, Home, Wheat, Apple, Bird, Leaf, Sprout, Fish, Building, TreePine, Mountain, Milk, Grape } from "lucide-react";
+import { Tractor, Home, Wheat, Apple, Bird, Leaf, Sprout, Fish, Building, TreePine, Mountain, Milk, Grape, Carrot, Flower2, House } from "lucide-react";
 
-type FarmType = 'crop' | 'livestock' | 'dairy' | 'orchard' | 'vineyard' | 'aquaculture' | 'greenhouse' | 'mixed' | 'organic' | 'permaculture' | 'ranch' | 'home' | 'house';
+type FarmType = 'grain-crop' | 'vegetable-crop' | 'fruit-crop' | 'specialty-crop' | 'livestock' | 'dairy' | 'orchard' | 'vineyard' | 'aquaculture' | 'greenhouse' | 'mixed' | 'organic' | 'permaculture' | 'ranch' | 'home' | 'household';
 
 interface FarmTypeSelectionProps {
   onSelect: (type: FarmType) => void;
@@ -14,11 +14,32 @@ export default function FarmTypeSelection({ onSelect }: FarmTypeSelectionProps) 
 
   const commercialFarmTypes = [
     {
-      type: 'crop' as FarmType,
+      type: 'grain-crop' as FarmType,
       icon: <Wheat className="w-8 h-8" />,
-      title: "Crop Farm",
-      description: "Grain, vegetables, and row crops",
-      examples: "Corn, soybeans, wheat, vegetables"
+      title: "Grain Crops",
+      description: "Cereal grains and commodity crops",
+      examples: "Corn, wheat, soybeans, rice, barley"
+    },
+    {
+      type: 'vegetable-crop' as FarmType,
+      icon: <Carrot className="w-8 h-8" />,
+      title: "Vegetable Crops",
+      description: "Fresh market vegetables",
+      examples: "Tomatoes, lettuce, carrots, peppers"
+    },
+    {
+      type: 'fruit-crop' as FarmType,
+      icon: <Apple className="w-8 h-8" />,
+      title: "Fruit Crops",
+      description: "Berry farms and fruit production",
+      examples: "Strawberries, blueberries, melons"
+    },
+    {
+      type: 'specialty-crop' as FarmType,
+      icon: <Flower2 className="w-8 h-8" />,
+      title: "Specialty Crops",
+      description: "Herbs, flowers, and niche crops",
+      examples: "Herbs, flowers, medicinal plants"
     },
     {
       type: 'livestock' as FarmType,
@@ -117,7 +138,7 @@ export default function FarmTypeSelection({ onSelect }: FarmTypeSelectionProps) 
 
         {/* Commercial Farms */}
         <div className="mb-12">
-          <h2 className="text-2xl font-bold text-green-700 mb-6 text-center">Commercial Farms</h2>
+          <h2 className="text-2xl font-bold text-green-700 mb-6 text-center">Commercial Farming Operations</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {commercialFarmTypes.map((farm) => (
               <Card 
@@ -182,21 +203,21 @@ export default function FarmTypeSelection({ onSelect }: FarmTypeSelectionProps) 
 
             <Card 
               className={`cursor-pointer transition-all duration-300 border-2 hover:shadow-xl transform hover:-translate-y-1 ${
-                selectedType === 'house' 
+                selectedType === 'household' 
                   ? 'border-pink-500 bg-pink-50 shadow-lg' 
                   : 'border-gray-200 hover:border-pink-300'
               }`}
-              onClick={() => handleSelect('house')}
+              onClick={() => handleSelect('household')}
             >
               <CardHeader className="text-center">
                 <div className={`mx-auto p-4 rounded-full mb-4 ${
-                  selectedType === 'house' 
+                  selectedType === 'household' 
                     ? 'bg-pink-500 text-white' 
                     : 'bg-pink-100 text-pink-600'
                 }`}>
-                  <Home className="w-8 h-8" />
+                  <House className="w-8 h-8" />
                 </div>
-                <CardTitle className="text-xl text-pink-800">House Plants</CardTitle>
+                <CardTitle className="text-xl text-pink-800">Household Plants</CardTitle>
               </CardHeader>
               <CardContent className="text-center">
                 <p className="text-gray-700 mb-3 font-medium">

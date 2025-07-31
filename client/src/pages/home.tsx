@@ -7,26 +7,36 @@ import CropAdvisoryForm from "@/components/crop-advisor-form";
 import { useLocation } from "wouter";
 
 export default function HomePage() {
-  const [farmType, setFarmType] = useState<'crop' | 'livestock' | 'orchard' | 'mixed' | 'organic' | 'home'>('crop');
+  const [farmType, setFarmType] = useState<'grain-crop' | 'vegetable-crop' | 'fruit-crop' | 'specialty-crop' | 'livestock' | 'dairy' | 'orchard' | 'vineyard' | 'aquaculture' | 'greenhouse' | 'mixed' | 'organic' | 'permaculture' | 'ranch' | 'home' | 'household'>('grain-crop');
   const [, setLocation] = useLocation();
 
   useEffect(() => {
-    const savedType = localStorage.getItem('agroai_farm_type') as 'crop' | 'livestock' | 'orchard' | 'mixed' | 'organic' | 'home' | null;
+    const savedType = localStorage.getItem('agroai_farm_type') as 'grain-crop' | 'vegetable-crop' | 'fruit-crop' | 'specialty-crop' | 'livestock' | 'dairy' | 'orchard' | 'vineyard' | 'aquaculture' | 'greenhouse' | 'mixed' | 'organic' | 'permaculture' | 'ranch' | 'home' | 'household' | null;
     if (savedType) {
       setFarmType(savedType);
     }
   }, []);
 
-  const isCommercial = farmType !== 'home';
+  const isCommercial = farmType !== 'home' && farmType !== 'household';
   
   const getFarmTitle = () => {
     switch (farmType) {
-      case 'crop': return 'Crop Farm Dashboard';
+      case 'grain-crop': return 'Grain Crop Farm Dashboard';
+      case 'vegetable-crop': return 'Vegetable Farm Dashboard';
+      case 'fruit-crop': return 'Fruit Farm Dashboard';
+      case 'specialty-crop': return 'Specialty Crop Dashboard';
       case 'livestock': return 'Livestock Farm Dashboard';
+      case 'dairy': return 'Dairy Farm Dashboard';
       case 'orchard': return 'Orchard Management';
+      case 'vineyard': return 'Vineyard Management';
+      case 'aquaculture': return 'Aquaculture Dashboard';
+      case 'greenhouse': return 'Greenhouse Management';
+      case 'ranch': return 'Ranch Management';
       case 'mixed': return 'Mixed Farm Dashboard';
       case 'organic': return 'Organic Farm Dashboard';
+      case 'permaculture': return 'Permaculture Dashboard';
       case 'home': return 'Garden Management Hub';
+      case 'household': return 'Household Plants Hub';
       default: return 'Farm Dashboard';
     }
   };
@@ -50,12 +60,22 @@ export default function HomePage() {
               <div className="bg-amber-500/90 px-4 py-2 rounded-full text-sm flex items-center shadow-lg">
                 {isCommercial ? <Tractor className="w-4 h-4 mr-2" /> : <Home className="w-4 h-4 mr-2" />}
                 <span className="font-medium">
-                  {farmType === 'crop' && 'Crop Farm'}
+                  {farmType === 'grain-crop' && 'Grain Crops'}
+                  {farmType === 'vegetable-crop' && 'Vegetables'}
+                  {farmType === 'fruit-crop' && 'Fruit Crops'}
+                  {farmType === 'specialty-crop' && 'Specialty Crops'}
                   {farmType === 'livestock' && 'Livestock Farm'}
-                  {farmType === 'orchard' && 'Orchard/Vineyard'}
+                  {farmType === 'dairy' && 'Dairy Farm'}
+                  {farmType === 'orchard' && 'Orchard'}
+                  {farmType === 'vineyard' && 'Vineyard'}
+                  {farmType === 'aquaculture' && 'Aquaculture'}
+                  {farmType === 'greenhouse' && 'Greenhouse'}
+                  {farmType === 'ranch' && 'Ranch'}
                   {farmType === 'mixed' && 'Mixed Farm'}
                   {farmType === 'organic' && 'Organic Farm'}
+                  {farmType === 'permaculture' && 'Permaculture'}
                   {farmType === 'home' && 'Home Garden'}
+                  {farmType === 'household' && 'House Plants'}
                 </span>
               </div>
             </div>

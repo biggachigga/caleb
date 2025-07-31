@@ -193,3 +193,7 @@ The application is designed for easy deployment on platforms like Replit, with s
 - ✅ Enhanced premium model to use deepseek-r1-distill-llama-70b for faster responses
 - ✅ Added seller profile pictures to marketplace with gradient circles showing initials
 - ✅ Cleaned up dashboard design with reduced spacing and more compact layout
+- ✅ Expanded crop farm options into specialized categories: grain crops, vegetable crops, fruit crops, specialty crops
+- ✅ Added household plants option alongside home gardening for comprehensive indoor growing support
+- ✅ Enhanced farm type selection with detailed descriptions and examples for each category
+- ✅ Updated home dashboard to support all new farm types with personalized titles and navigation
