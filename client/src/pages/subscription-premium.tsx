@@ -31,28 +31,64 @@ const SubscribeForm = ({ onSuccess }: { onSuccess: () => void }) => {
 
     setIsLoading(true);
 
-    const { error } = await stripe.confirmPayment({
-      elements,
-      confirmParams: {
-        return_url: window.location.origin + '/subscription?success=true',
-      },
-    });
+    try {
+      // Check if this is a trial setup or regular payment
+      const isTrialSetup = sessionStorage.getItem('isTrialSetup') === 'true';
+      
+      if (isTrialSetup) {
+        // For trial setup, confirm the setup intent
+        const { error } = await stripe.confirmSetup({
+          elements,
+          confirmParams: {
+            return_url: window.location.origin + '/subscription?success=true',
+          },
+        });
 
-    if (error) {
+        if (error) {
+          toast({
+            title: "Setup Failed",
+            description: error.message,
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Welcome to AgroIntel Premium!",
+            description: "Your 2-week free trial has started.",
+          });
+          onSuccess();
+        }
+      } else {
+        // For regular payment, confirm the payment
+        const { error } = await stripe.confirmPayment({
+          elements,
+          confirmParams: {
+            return_url: window.location.origin + '/subscription?success=true',
+          },
+        });
+
+        if (error) {
+          toast({
+            title: "Payment Failed",
+            description: error.message,
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Welcome to AgroIntel Premium!",
+            description: "Your subscription is now active.",
+          });
+          onSuccess();
+        }
+      }
+    } catch (error: any) {
       toast({
-        title: "Payment Failed",
-        description: error.message,
+        title: "Error",
+        description: "Something went wrong. Please try again.",
         variant: "destructive",
       });
+    } finally {
       setIsLoading(false);
-    } else {
-      // Success is handled by the return_url
-      toast({
-        title: "Welcome to AgroIntel Premium!",
-        description: "Your 2-week free trial has started.",
-      });
-      onSuccess();
-    };
+    }
   };
 
   return (
@@ -103,7 +139,15 @@ export default function SubscriptionPage() {
       }
 
       const data = await response.json();
+      console.log('Subscription response:', data);
+      
+      if (!data.clientSecret) {
+        throw new Error('No client secret received from server');
+      }
+      
       setClientSecret(data.clientSecret);
+      // Store trial setup info for payment form
+      sessionStorage.setItem('isTrialSetup', data.isTrialSetup ? 'true' : 'false');
       setShowPayment(true);
     } catch (error) {
       toast({

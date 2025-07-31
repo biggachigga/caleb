@@ -218,15 +218,36 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
         payment_behavior: 'default_incomplete',
         payment_settings: { save_default_payment_method: 'on_subscription' },
         expand: ['latest_invoice.payment_intent'],
+        trial_period_days: 14, // 2-week free trial
       });
 
       const invoice = subscription.latest_invoice as any;
       const paymentIntent = invoice?.payment_intent;
 
-      res.send({
-        subscriptionId: subscription.id,
-        clientSecret: paymentIntent?.client_secret,
-      });
+      console.log('Subscription created:', subscription.id);
+      console.log('Payment Intent:', paymentIntent?.id);
+      console.log('Client Secret:', paymentIntent?.client_secret);
+
+      if (!paymentIntent?.client_secret) {
+        // If no payment intent (due to trial), create a setup intent for future payments
+        const setupIntent = await stripe.setupIntents.create({
+          customer: customer.id,
+          payment_method_types: ['card'],
+          usage: 'off_session',
+        });
+
+        res.send({
+          subscriptionId: subscription.id,
+          clientSecret: setupIntent.client_secret,
+          isTrialSetup: true,
+        });
+      } else {
+        res.send({
+          subscriptionId: subscription.id,
+          clientSecret: paymentIntent.client_secret,
+          isTrialSetup: false,
+        });
+      }
     } catch (error: any) {
       console.error('Subscription error:', error);
       return res.status(400).send({ error: { message: error.message } });
