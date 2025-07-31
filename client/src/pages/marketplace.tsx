@@ -52,8 +52,9 @@ export default function Marketplace() {
   }, []);
 
   // Fetch marketplace items
-  const { data: items = [] } = useQuery<MarketplaceItem[]>({
+  const { data: items = [], error, isLoading } = useQuery<MarketplaceItem[]>({
     queryKey: ['/api/marketplace'],
+    retry: false,
   });
 
   // Add item mutation
@@ -139,26 +140,28 @@ export default function Marketplace() {
   const filteredItems = items.filter(item => {
     const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          item.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = !categoryFilter || item.category === categoryFilter;
+    const matchesCategory = !categoryFilter || categoryFilter === 'all' || item.category === categoryFilter;
     return matchesSearch && matchesCategory;
   });
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 to-amber-50">
       {/* Header */}
-      <header className="bg-gradient-to-r from-green-600 to-emerald-700 text-white shadow-lg sticky top-0 z-40">
-        <div className="container mx-auto px-4 py-4">
+      <header className="bg-gradient-to-r from-green-700 to-green-800 text-white shadow-xl sticky top-0 z-40">
+        <div className="container mx-auto px-4 py-5">
           <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-xl font-bold flex items-center gap-2">
-                <ShoppingCart className="w-5 h-5" />
-                Equipment Marketplace
-              </h1>
-              <p className="text-sm opacity-90">Buy, sell & trade farming equipment</p>
+            <div className="flex items-center gap-3">
+              <div className="bg-white/20 p-2 rounded-lg">
+                <Tractor className="w-6 h-6" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold">AgroIntel Marketplace</h1>
+                <p className="text-green-100 text-sm">🔒 Exclusive to AgroIntel app users</p>
+              </div>
             </div>
             <Button
               onClick={() => setShowForm(!showForm)}
-              className="bg-white text-green-600 hover:bg-gray-100"
+              className="bg-amber-500 hover:bg-amber-600 text-white font-medium"
               size="sm"
             >
               <Plus className="w-4 h-4 mr-2" />
@@ -170,6 +173,55 @@ export default function Marketplace() {
 
       {/* Main Content */}
       <main className="container mx-auto px-4 py-6 pb-24">
+        
+        {/* Exclusive Access Notice */}
+        <div className="mb-6">
+          <Card className="border-2 border-green-200 bg-green-50">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <div className="bg-green-100 p-2 rounded-lg">
+                  <Tractor className="w-5 h-5 text-green-700" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-green-800">🌾 Exclusive AgroIntel Community</h3>
+                  <p className="text-green-700 text-sm">
+                    This marketplace is only for verified AgroIntel app users. Connect with fellow farmers and gardeners you can trust.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Error handling for access denied */}
+        {error && (
+          <Card className="border-2 border-red-200 bg-red-50 mb-6">
+            <CardContent className="p-6 text-center">
+              <div className="flex flex-col items-center gap-4">
+                <div className="bg-red-100 p-3 rounded-full">
+                  <ShoppingCart className="w-8 h-8 text-red-600" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-red-800 mb-2">Marketplace Access Required</h3>
+                  <p className="text-red-700 mb-4">
+                    This marketplace is exclusive to verified AgroIntel app users only. 
+                    Join our farming community to buy, sell and trade with trusted members.
+                  </p>
+                  <p className="text-sm text-red-600">
+                    You're currently using a demo account. Full marketplace access available to registered users.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {isLoading && (
+          <div className="flex justify-center items-center py-12">
+            <Loader2 className="w-8 h-8 animate-spin text-green-600" />
+            <span className="ml-2 text-gray-600">Loading marketplace...</span>
+          </div>
+        )}
         {/* Search and Filter */}
         <div className="flex flex-col md:flex-row gap-4 mb-6">
           <div className="flex-1 relative">
@@ -187,7 +239,7 @@ export default function Marketplace() {
               <SelectValue placeholder="All Categories" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Categories</SelectItem>
+              <SelectItem value="all">All Categories</SelectItem>
               {categories.map(cat => (
                 <SelectItem key={cat.value} value={cat.value}>
                   {cat.label}
@@ -343,67 +395,88 @@ export default function Marketplace() {
         )}
 
         {/* Marketplace Items */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredItems.length === 0 ? (
-            <div className="col-span-full text-center py-12">
-              <Tractor className="w-16 h-16 mx-auto text-gray-300 mb-4" />
-              <h3 className="text-lg font-semibold text-gray-600 mb-2">No equipment found</h3>
-              <p className="text-gray-500 mb-4">
-                {searchTerm || categoryFilter ? 'Try adjusting your search criteria' : 'Be the first to list equipment!'}
-              </p>
-              {!showForm && (
-                <Button onClick={() => setShowForm(true)} className="bg-green-600 hover:bg-green-700">
-                  <Plus className="w-4 h-4 mr-2" />
-                  List First Item
-                </Button>
-              )}
-            </div>
-          ) : (
-            filteredItems.map((item) => (
-              <Card key={item.id} className="hover:shadow-lg transition-shadow">
-                <CardContent className="p-4">
-                  <div className="flex justify-between items-start mb-3">
-                    <h3 className="font-semibold text-lg line-clamp-2">{item.title}</h3>
-                    <Badge variant={item.type === 'sell' ? 'default' : 'secondary'}>
-                      {item.type === 'sell' ? 'For Sale' : 'For Trade'}
-                    </Badge>
+        {!error && !isLoading && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredItems.length === 0 ? (
+              <div className="col-span-full text-center py-12">
+                <div className="flex flex-col items-center gap-4">
+                  <div className="bg-green-100 p-6 rounded-full">
+                    <Tractor className="w-16 h-16 text-green-600" />
                   </div>
-                  
-                  {item.price > 0 && (
-                    <div className="flex items-center text-2xl font-bold text-green-600 mb-2">
-                      <DollarSign className="w-5 h-5" />
-                      {item.price.toFixed(2)}
-                    </div>
-                  )}
-                  
-                  <div className="space-y-2 mb-4">
-                    <div className="text-sm text-gray-600 capitalize">
-                      <strong>Condition:</strong> {item.condition.replace('-', ' ')}
-                    </div>
-                    <div className="flex items-center text-sm text-gray-600">
-                      <MapPin className="w-4 h-4 mr-1" />
-                      {item.location}
-                    </div>
-                    <div className="flex items-center text-sm text-gray-600">
-                      <Calendar className="w-4 h-4 mr-1" />
-                      {new Date(item.createdAt).toLocaleDateString()}
-                    </div>
-                  </div>
-                  
-                  {item.description && (
-                    <p className="text-sm text-gray-700 mb-4 line-clamp-3">
-                      {item.description}
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-800 mb-2">No Equipment Found</h3>
+                    <p className="text-gray-600 mb-4">
+                      {searchTerm || (categoryFilter && categoryFilter !== 'all')
+                        ? "Try adjusting your search filters"
+                        : "Be the first to list equipment in the AgroIntel marketplace!"
+                      }
                     </p>
-                  )}
-                  
-                  <Button className="w-full" variant="outline">
-                    Contact Seller
-                  </Button>
-                </CardContent>
-              </Card>
-            ))
-          )}
-        </div>
+                    {!showForm && (
+                      <Button onClick={() => setShowForm(true)} className="bg-green-600 hover:bg-green-700 text-white font-medium">
+                        <Plus className="w-5 h-5 mr-2" />
+                        List First Item
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              filteredItems.map((item) => (
+                <Card key={item.id} className="hover:shadow-xl transition-all border-2 border-gray-200 hover:border-green-300">
+                  <CardContent className="p-0">
+                    <div className="bg-gradient-to-br from-green-100 to-amber-100 h-48 flex items-center justify-center">
+                      <div className="text-center">
+                        <Tractor className="w-16 h-16 text-green-600 mx-auto mb-2" />
+                        <p className="text-green-700 font-medium">Equipment Photo</p>
+                      </div>
+                    </div>
+                    <div className="p-5">
+                      <div className="flex justify-between items-start mb-3">
+                        <h3 className="font-bold text-lg line-clamp-2 text-gray-800">{item.title}</h3>
+                        <Badge variant="secondary" className="ml-2 bg-green-100 text-green-800">
+                          {item.condition.replace('-', ' ')}
+                        </Badge>
+                      </div>
+                      
+                      {item.price > 0 && (
+                        <div className="flex items-center text-2xl font-bold text-green-700 mb-3">
+                          <DollarSign className="w-6 h-6" />
+                          {item.price.toLocaleString()}
+                        </div>
+                      )}
+                      
+                      <div className="space-y-2 mb-4">
+                        <div className="flex items-center text-sm text-gray-600">
+                          <MapPin className="w-4 h-4 mr-2" />
+                          {item.location}
+                        </div>
+                        <div className="flex items-center text-sm text-gray-600">
+                          <Calendar className="w-4 h-4 mr-2" />
+                          {new Date(item.createdAt).toLocaleDateString()}
+                        </div>
+                      </div>
+                      
+                      {item.description && (
+                        <p className="text-gray-600 text-sm mb-4 line-clamp-3">
+                          {item.description}
+                        </p>
+                      )}
+                      
+                      <div className="flex items-center justify-between">
+                        <Badge variant={item.type === 'sell' ? 'default' : 'outline'} className="bg-amber-100 text-amber-800 border-amber-300">
+                          {item.type === 'sell' ? 'For Sale' : 'For Trade'}
+                        </Badge>
+                        <Button className="bg-green-600 hover:bg-green-700 text-white font-medium">
+                          Contact Seller
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+        )}
       </main>
 
       <BottomNavigation />

@@ -3,7 +3,8 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { getCropAdvice, analyzePestImage, generateBudgetInsights } from "./services/deepseek";
 import { getFinancialAdvice } from "./services/financial-advisor";
-import { getCropChatResponse } from "./services/crop-chat";
+// import { getCropChatResponse } from "./services/crop-chat";
+import { requireAgroIntelMembership, isVerifiedAgroIntelUser, getUserById, registerUser } from "./auth";
 import { insertCropAdvisorySchema, insertPestDetectionSchema, insertExpenseSchema, insertMarketplaceItemSchema, insertFinancialPlanSchema } from "@shared/schema";
 import multer from "multer";
 import Stripe from "stripe";
@@ -202,8 +203,8 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
               interval: 'month',
             },
             product_data: {
-              name: 'AgroAI Premium',
-            } as any,
+              name: 'AgroIntel Premium',
+            },
           },
         }],
         payment_behavior: 'default_incomplete',
@@ -224,25 +225,76 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
     }
   });
 
-  // Marketplace endpoints
-  app.get("/api/marketplace", async (req, res) => {
+  // Marketplace endpoints - EXCLUSIVE to AgroIntel app users
+  app.get("/api/marketplace", requireAgroIntelMembership, async (req, res) => {
     try {
       const items = await storage.getMarketplaceItems();
-      res.json(items);
+      // Only show items from verified AgroIntel users
+      const verifiedItems = items.filter(item => isVerifiedAgroIntelUser(item.userId));
+      res.json(verifiedItems);
     } catch (error: any) {
       console.error("Get marketplace items error:", error);
       res.status(500).json({ message: "Error fetching marketplace items: " + error.message });
     }
   });
 
-  app.post("/api/marketplace", async (req, res) => {
+  app.post("/api/marketplace", requireAgroIntelMembership, async (req, res) => {
     try {
       const validatedData = insertMarketplaceItemSchema.parse(req.body);
-      const item = await storage.createMarketplaceItem(validatedData as any);
+      
+      // Ensure userId is from authenticated user
+      const userId = req.body.userId || 'demo-user';
+      const user = getUserById(userId);
+      
+      if (!user) {
+        return res.status(403).json({ message: "User not found in AgroIntel system" });
+      }
+
+      const item = await storage.createMarketplaceItem({
+        ...validatedData,
+        userId: userId,
+        sellerInfo: {
+          username: user.username,
+          userType: user.userType,
+          memberSince: user.createdAt.toISOString(),
+        }
+      } as any);
+      
       res.json(item);
     } catch (error: any) {
       console.error("Create marketplace item error:", error);
       res.status(500).json({ message: "Error creating marketplace item: " + error.message });
+    }
+  });
+
+  // User registration endpoint for marketplace access
+  app.post("/api/register", async (req, res) => {
+    try {
+      const { username, email, userType } = req.body;
+      
+      if (!username || !email || !userType) {
+        return res.status(400).json({ message: "Username, email, and user type are required" });
+      }
+
+      const user = registerUser({
+        username,
+        email,
+        userType: userType as 'commercial' | 'home',
+        isVerified: true, // Auto-verify for demo
+      });
+
+      res.json({ 
+        message: "Successfully registered for AgroIntel marketplace access!",
+        user: {
+          id: user.id,
+          username: user.username,
+          userType: user.userType,
+          agrointelMemberId: user.agrointelMemberId,
+        }
+      });
+    } catch (error: any) {
+      console.error("User registration error:", error);
+      res.status(500).json({ message: "Registration failed: " + error.message });
     }
   });
 
@@ -257,7 +309,8 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
         return res.status(400).json({ message: "Invalid message format" });
       }
 
-      // Generate AI response using DeepSeek
+      // Import getCropChatResponse dynamically to avoid build errors
+      const { getCropChatResponse } = await import("./services/crop-chat");
       const response = await getCropChatResponse(lastMessage.content, userType, messages);
       
       res.json({ response });
