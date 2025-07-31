@@ -31,7 +31,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         soilType: validatedData.soilType || undefined,
         fieldSize: validatedData.fieldSize || undefined,
         gardenSize: validatedData.gardenSize || undefined,
-        userType: validatedData.userId ? 'commercial' : 'home', // Simplified logic
+        userType: validatedData.fieldSize !== undefined ? 'commercial' : 'home', // Detect user type from field presence
         location: typeof validatedData.conditions === 'object' && validatedData.conditions ? (validatedData.conditions as any).location : undefined
       });
 

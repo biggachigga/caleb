@@ -19,6 +19,9 @@ export default function CropAdvisoryForm({ userMode }: CropAdvisoryFormProps) {
     soilType: "",
     fieldSize: "",
     gardenSize: "",
+    customCropType: "",
+    customSoilType: "",
+    customGardenSize: "",
   });
   const [recommendation, setRecommendation] = useState<string | null>(null);
   const { toast } = useToast();
@@ -48,11 +51,11 @@ export default function CropAdvisoryForm({ userMode }: CropAdvisoryFormProps) {
     e.preventDefault();
     
     const payload = {
-      cropType: formData.cropType,
-      soilType: userMode === 'commercial' ? formData.soilType : null,
+      cropType: formData.cropType === 'other' ? formData.customCropType : formData.cropType,
+      soilType: userMode === 'commercial' ? (formData.soilType === 'other' ? formData.customSoilType : formData.soilType) : null,
       fieldSize: userMode === 'commercial' ? parseFloat(formData.fieldSize) : null,
-      gardenSize: userMode === 'home' ? formData.gardenSize : null,
-      userId: null, // Simplified for demo
+      gardenSize: userMode === 'home' ? (formData.gardenSize === 'other' ? formData.customGardenSize : formData.gardenSize) : null,
+      userId: `demo-user-${Date.now()}`, // Generate unique demo user ID
       conditions: { userMode }
     };
 
@@ -66,6 +69,7 @@ export default function CropAdvisoryForm({ userMode }: CropAdvisoryFormProps) {
         { value: "soybeans", label: "Soybeans" },
         { value: "cotton", label: "Cotton" },
         { value: "rice", label: "Rice" },
+        { value: "other", label: "Other" },
       ]
     : [
         { value: "tomatoes", label: "Tomatoes" },
@@ -73,6 +77,7 @@ export default function CropAdvisoryForm({ userMode }: CropAdvisoryFormProps) {
         { value: "carrots", label: "Carrots" },
         { value: "peppers", label: "Peppers" },
         { value: "herbs", label: "Herbs" },
+        { value: "other", label: "Other" },
       ];
 
   return (
@@ -104,6 +109,13 @@ export default function CropAdvisoryForm({ userMode }: CropAdvisoryFormProps) {
                   ))}
                 </SelectContent>
               </Select>
+              {formData.cropType === 'other' && (
+                <Input
+                  placeholder={`Enter custom ${userMode === 'commercial' ? 'crop' : 'plant'} type...`}
+                  value={formData.customCropType}
+                  onChange={(e) => setFormData(prev => ({ ...prev, customCropType: e.target.value }))}
+                />
+              )}
             </div>
             
             {userMode === 'commercial' ? (
@@ -119,8 +131,16 @@ export default function CropAdvisoryForm({ userMode }: CropAdvisoryFormProps) {
                       <SelectItem value="loam">Loam</SelectItem>
                       <SelectItem value="sandy">Sandy</SelectItem>
                       <SelectItem value="silt">Silt</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
                     </SelectContent>
                   </Select>
+                  {formData.soilType === 'other' && (
+                    <Input
+                      placeholder="Enter custom soil type..."
+                      value={formData.customSoilType}
+                      onChange={(e) => setFormData(prev => ({ ...prev, customSoilType: e.target.value }))}
+                    />
+                  )}
                 </div>
                 
                 <div className="space-y-2">
@@ -145,15 +165,23 @@ export default function CropAdvisoryForm({ userMode }: CropAdvisoryFormProps) {
                     <SelectItem value="medium">Medium (100-500 sq ft)</SelectItem>
                     <SelectItem value="large">Large (500+ sq ft)</SelectItem>
                     <SelectItem value="containers">Container Garden</SelectItem>
+                    <SelectItem value="other">Other</SelectItem>
                   </SelectContent>
                 </Select>
+                {formData.gardenSize === 'other' && (
+                  <Input
+                    placeholder="Describe your garden size..."
+                    value={formData.customGardenSize}
+                    onChange={(e) => setFormData(prev => ({ ...prev, customGardenSize: e.target.value }))}
+                  />
+                )}
               </div>
             )}
           </div>
           
           <Button
             type="submit"
-            disabled={!formData.cropType || advisoryMutation.isPending}
+            disabled={!formData.cropType || (formData.cropType === 'other' && !formData.customCropType) || advisoryMutation.isPending}
             className="w-full bg-primary hover:bg-secondary text-white"
           >
             {advisoryMutation.isPending ? (

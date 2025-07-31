@@ -32,6 +32,7 @@ export default function ExpenseTracker() {
     category: "",
     amount: "",
     description: "",
+    customCategory: "",
   });
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -59,7 +60,7 @@ export default function ExpenseTracker() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/expenses'] });
-      setFormData({ category: "", amount: "", description: "" });
+      setFormData({ category: "", amount: "", description: "", customCategory: "" });
       toast({
         title: "Expense Added",
         description: "Your expense has been logged successfully.",
@@ -95,7 +96,7 @@ export default function ExpenseTracker() {
     }
 
     addExpenseMutation.mutate({
-      category: formData.category,
+      category: formData.category === 'other' ? formData.customCategory : formData.category,
       amount: parseFloat(formData.amount),
       description: formData.description || null,
       userId: 'demo-user',
@@ -136,6 +137,7 @@ export default function ExpenseTracker() {
         { value: "labor", label: "Labor" },
         { value: "pesticides", label: "Pesticides" },
         { value: "maintenance", label: "Maintenance" },
+        { value: "other", label: "Other" },
       ]
     : [
         { value: "seeds", label: "Seeds & Plants" },
@@ -144,6 +146,7 @@ export default function ExpenseTracker() {
         { value: "soil", label: "Soil & Compost" },
         { value: "containers", label: "Containers" },
         { value: "irrigation", label: "Watering Supplies" },
+        { value: "other", label: "Other" },
       ];
 
   return (
@@ -215,6 +218,13 @@ export default function ExpenseTracker() {
                       ))}
                     </SelectContent>
                   </Select>
+                  {formData.category === 'other' && (
+                    <Input
+                      placeholder="Enter custom category..."
+                      value={formData.customCategory}
+                      onChange={(e) => setFormData(prev => ({ ...prev, customCategory: e.target.value }))}
+                    />
+                  )}
                 </div>
                 
                 <div className="space-y-2">
