@@ -44,15 +44,15 @@ const SubscribeForm = ({ onSuccess }: { onSuccess: () => void }) => {
         description: error.message,
         variant: "destructive",
       });
+      setIsLoading(false);
     } else {
+      // Success is handled by the return_url
       toast({
         title: "Welcome to AgroIntel Premium!",
         description: "Your 2-week free trial has started.",
       });
       onSuccess();
-    }
-    
-    setIsLoading(false);
+    };
   };
 
   return (

@@ -19,7 +19,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2023-10-16",
+  apiVersion: "2025-07-30.basil",
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -194,20 +194,26 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
         name: 'Demo User',
       });
 
+      // Create a product first
+      const product = await stripe.products.create({
+        name: 'AgroIntel Premium',
+        description: 'Premium agricultural AI features with advanced insights'
+      });
+
+      // Create a price for the product
+      const price = await stripe.prices.create({
+        currency: 'usd',
+        unit_amount: 1500, // $15.00 in cents
+        recurring: {
+          interval: 'month',
+        },
+        product: product.id,
+      });
+
       const subscription = await stripe.subscriptions.create({
         customer: customer.id,
         items: [{
-          price_data: {
-            currency: 'usd',
-            unit_amount: 1500, // $15.00 in cents
-            recurring: {
-              interval: 'month',
-            },
-            product_data: {
-              name: 'AgroIntel Premium',
-              description: 'Premium agricultural AI features'
-            } as any,
-          },
+          price: price.id,
         }],
         payment_behavior: 'default_incomplete',
         payment_settings: { save_default_payment_method: 'on_subscription' },

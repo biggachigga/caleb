@@ -45,15 +45,15 @@ const SubscribeForm = ({ onSuccess }: { onSuccess: () => void }) => {
         description: error.message,
         variant: "destructive",
       });
+      setIsLoading(false);
     } else {
+      // Success is handled by the return_url
       toast({
         title: "Payment Successful",
-        description: "Welcome to AgroAI Premium!",
+        description: "Welcome to AgroIntel Premium!",
       });
       onSuccess();
     }
-    
-    setIsLoading(false);
   };
 
   return (
@@ -76,6 +76,22 @@ export default function SubscriptionPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { currentUser, subscribeToPremium } = useUserPreferences();
+
+  // Check for success parameter in URL
+  useState(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('success') === 'true') {
+      subscribeToPremium();
+      toast({
+        title: "Welcome to Premium!",
+        description: "Your subscription is now active. Enjoy all premium features!",
+        duration: 5000,
+      });
+      // Clean up URL
+      window.history.replaceState({}, document.title, '/subscription');
+      setTimeout(() => setLocation('/'), 2000);
+    }
+  });
 
   const handleTestSubscribe = () => {
     subscribeToPremium();
