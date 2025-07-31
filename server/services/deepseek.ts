@@ -1,20 +1,22 @@
 import OpenAI from "openai";
 
-// Using DeepSeek API v2 with OpenAI-compatible interface
+// Using OpenRouter API with multiple model options
 const deepseek = new OpenAI({
-  baseURL: 'https://api.deepseek.com/v1',
-  apiKey: process.env.DEEPSEEK_API_KEY || "",
+  baseURL: 'https://openrouter.ai/api/v1',
+  apiKey: process.env.OPENROUTER_API_KEY || process.env.DEEPSEEK_API_KEY || "",
   defaultHeaders: {
-    'User-Agent': 'AgroIntel/1.0'
+    'HTTP-Referer': 'https://agrointel.app',
+    'X-Title': 'AgroIntel'
   }
 });
 
-// Premium DeepSeek with faster R1 model
+// Premium with faster models via OpenRouter
 const premiumDeepseek = new OpenAI({
-  baseURL: 'https://api.deepseek.com/v1',
-  apiKey: process.env.DEEPSEEK_API_KEY || "",
+  baseURL: 'https://openrouter.ai/api/v1',
+  apiKey: process.env.OPENROUTER_API_KEY || process.env.DEEPSEEK_API_KEY || "",
   defaultHeaders: {
-    'User-Agent': 'AgroIntel/1.0'
+    'HTTP-Referer': 'https://agrointel.app',
+    'X-Title': 'AgroIntel'
   }
 });
 
@@ -50,7 +52,7 @@ export async function getCropAdvice(request: CropAdvisoryRequest): Promise<strin
 
     // Use premium model for faster responses if user has premium
     const client = request.isPremium ? premiumDeepseek : deepseek;
-    const model = request.isPremium ? "deepseek-r1" : "deepseek-chat";
+    const model = request.isPremium ? "deepseek/deepseek-r1" : "deepseek/deepseek-chat";
     const maxTokens = request.isPremium ? 1000 : 600;
 
     const response = await client.chat.completions.create({
@@ -73,7 +75,7 @@ export async function getCropAdvice(request: CropAdvisoryRequest): Promise<strin
 
     return response.choices[0].message.content || "Unable to generate advice at this time.";
   } catch (error: any) {
-    console.error("DeepSeek crop advice error:", error);
+    console.error("AI crop advice error:", error);
     
     // Provide fallback demo response with DeepSeek branding
     return `Demo Response for ${request.cropType} (DeepSeek AI):
@@ -90,14 +92,14 @@ Based on your ${request.userType === 'commercial' ? 'commercial farm' : 'home ga
 
 📅 **Timing**: ${request.userType === 'commercial' ? 'Plan planting schedule based on local growing zones and market demand.' : 'For home gardens, plant after last frost date in your area.'}
 
-*Note: This is a demo response. DeepSeek AI is now configured and ready to provide personalized agricultural advice.*`;
+*Note: This is a demo response. AI service is now configured via OpenRouter and ready to provide personalized agricultural advice.*`;
   }
 }
 
 export async function analyzePestImage(base64Image: string, isPremium: boolean = false): Promise<PestDetectionResult> {
   try {
     const client = isPremium ? premiumDeepseek : deepseek;
-    const model = isPremium ? "deepseek-r1" : "deepseek-chat";
+    const model = isPremium ? "deepseek/deepseek-r1" : "deepseek/deepseek-chat";
     
     const response = await client.chat.completions.create({
       model: model,
@@ -135,8 +137,8 @@ export async function analyzePestImage(base64Image: string, isPremium: boolean =
       severity: ['low', 'medium', 'high'].includes(result.severity) ? result.severity : 'medium'
     };
   } catch (error) {
-    console.error("DeepSeek pest analysis error:", error);
-    throw new Error("Failed to analyze image with DeepSeek AI. Please ensure the image is clear and try again.");
+    console.error("AI pest analysis error:", error);
+    throw new Error("Failed to analyze image with AI service. Please ensure the image is clear and try again.");
   }
 }
 
@@ -144,7 +146,7 @@ export async function generateBudgetInsights(expenses: Array<{category: string, 
   try {
     const expenseData = expenses.map(e => `${e.category}: $${e.amount}`).join(', ');
     const client = isPremium ? premiumDeepseek : deepseek;
-    const model = isPremium ? "deepseek-r1" : "deepseek-chat";
+    const model = isPremium ? "deepseek/deepseek-r1" : "deepseek/deepseek-chat";
     
     const response = await client.chat.completions.create({
       model: model,
