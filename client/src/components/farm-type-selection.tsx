@@ -2,15 +2,17 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tractor, Home, Wheat, Apple, Bird, Leaf, Sprout, Fish, Building, TreePine, Mountain, Milk, Grape, Carrot, Flower2, House } from "lucide-react";
+import { useLocation } from "wouter";
 
 type FarmType = 'grain-crop' | 'vegetable-crop' | 'fruit-crop' | 'specialty-crop' | 'livestock' | 'dairy' | 'orchard' | 'vineyard' | 'aquaculture' | 'greenhouse' | 'mixed' | 'organic' | 'permaculture' | 'ranch' | 'home' | 'household';
 
 interface FarmTypeSelectionProps {
-  onSelect: (type: FarmType) => void;
+  onSelect?: (type: FarmType) => void;
 }
 
 export default function FarmTypeSelection({ onSelect }: FarmTypeSelectionProps) {
   const [selectedType, setSelectedType] = useState<FarmType | null>(null);
+  const [, setLocation] = useLocation();
 
   const commercialFarmTypes = [
     {
@@ -234,7 +236,12 @@ export default function FarmTypeSelection({ onSelect }: FarmTypeSelectionProps) 
         {selectedType && (
           <div className="text-center">
             <Button 
-              onClick={() => window.location.href = '/'}
+              onClick={() => {
+                if (onSelect) {
+                  onSelect(selectedType);
+                }
+                setLocation('/');
+              }}
               className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold px-8 py-3 text-lg"
             >
               Continue to Dashboard
