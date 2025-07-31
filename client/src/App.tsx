@@ -50,59 +50,68 @@ function App() {
 
     const hasAcceptedTerms = localStorage.getItem('agroai_terms_accepted');
     const isLoggedIn = localStorage.getItem('agroai_logged_in');
-    const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
-    const hasVisited = localStorage.getItem('agroai_visited');
+    const isFirstTime = !localStorage.getItem('agroai_app_opened');
     
+    // Mark that the app has been opened at least once
+    if (isFirstTime) {
+      localStorage.setItem('agroai_app_opened', 'true');
+    }
+
+    // Force first-time users through complete flow: Terms → Authentication → Farm Selection
     if (!hasAcceptedTerms) {
       setShowTermsConsent(true);
+      setShowAuth(false);
+      setShowModeSelection(false);
+      setUserMode(null);
     } else if (!isLoggedIn || !currentUser) {
+      setShowTermsConsent(false);
       setShowAuth(true);
-    } else if (savedMode) {
-      setUserMode(savedMode);
-    } else if (!hasVisited) {
-      setShowModeSelection(true);
+      setShowModeSelection(false);
+      setUserMode(null);
+    } else {
+      // User is authenticated - check if they need farm selection
+      const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
+      if (!savedMode) {
+        setShowTermsConsent(false);
+        setShowAuth(false);
+        setShowModeSelection(true);
+        setUserMode(null);
+      } else {
+        // User is fully set up - show main app
+        setShowTermsConsent(false);
+        setShowAuth(false);
+        setShowModeSelection(false);
+        setUserMode(savedMode);
+      }
     }
   }, [isLoading, currentUser]);
 
   const handleTermsAccept = () => {
-    setShowTermsConsent(false);
     localStorage.setItem('agroai_terms_accepted', 'true');
-    
-    const isLoggedIn = localStorage.getItem('agroai_logged_in');
-    if (!isLoggedIn || !currentUser) {
-      setShowAuth(true);
-    } else {
-      const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
-      if (savedMode) {
-        setUserMode(savedMode);
-      } else {
-        setShowModeSelection(true);
-      }
-    }
+    setShowTermsConsent(false);
+    // Always require authentication after terms for first-time users
+    setShowAuth(true);
   };
 
   const handleAuthSuccess = (userData: any) => {
     setShowAuth(false);
     
-    // Set farm mode based on user's farm type preference
-    const farmTypeToMode = (farmType: string) => {
-      if (farmType === 'home-garden' || farmType === 'household-plants') {
-        return 'home';
-      }
-      return 'commercial';
-    };
-
-    const mode = farmTypeToMode(userData.farmType || userData.preferences?.farmType);
-    setUserMode(mode);
-    localStorage.setItem('agroai_mode', mode);
-    localStorage.setItem('agroai_visited', 'true');
+    // Check if user already has a farm type preference
+    const existingMode = localStorage.getItem('agroai_mode');
+    if (existingMode) {
+      // Returning user - go straight to app
+      setUserMode(existingMode as 'commercial' | 'home');
+    } else {
+      // New user - show farm type selection
+      setShowModeSelection(true);
+    }
   };
 
   const handleModeSelect = (mode: 'commercial' | 'home') => {
     setUserMode(mode);
     setShowModeSelection(false);
     localStorage.setItem('agroai_mode', mode);
-    localStorage.setItem('agroai_visited', 'true');
+    localStorage.setItem('agroai_onboarding_complete', 'true');
   };
 
   return (

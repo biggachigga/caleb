@@ -197,6 +197,10 @@ export function useUserPreferences() {
     setCurrentUser(null);
     localStorage.removeItem('agroai_current_user');
     localStorage.removeItem('agroai_logged_in');
+    localStorage.removeItem('agroai_mode');
+    localStorage.removeItem('agroai_onboarding_complete');
+    // Force page reload to restart onboarding flow
+    window.location.reload();
   }, []);
 
   return {

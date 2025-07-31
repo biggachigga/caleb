@@ -15,7 +15,7 @@ interface AuthScreenProps {
 }
 
 export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
-  const [activeTab, setActiveTab] = useState("login");
+  const [activeTab, setActiveTab] = useState("signup");
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
@@ -170,8 +170,8 @@ export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
         <CardContent className="p-8">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-6">
-              <TabsTrigger value="login">Sign In</TabsTrigger>
               <TabsTrigger value="signup">Create Account</TabsTrigger>
+              <TabsTrigger value="login">Sign In</TabsTrigger>
             </TabsList>
             
             <TabsContent value="login" className="space-y-6">
@@ -225,8 +225,13 @@ export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
             
             <TabsContent value="signup" className="space-y-6">
               <div className="text-center mb-6">
-                <h3 className="text-2xl font-bold text-gray-800">Join AgroIntel</h3>
-                <p className="text-gray-600">Create your personalized farming account</p>
+                <h3 className="text-2xl font-bold text-gray-800">Welcome to AgroIntel!</h3>
+                <p className="text-gray-600">Create your account to get started with smart farming</p>
+                <div className="bg-green-50 p-3 rounded-lg mt-4 border border-green-200">
+                  <p className="text-sm text-green-700 font-medium">
+                    🚀 First time here? Sign up to access AI-powered crop advice, pest detection, and farming tools!
+                  </p>
+                </div>
               </div>
               
               <form onSubmit={handleSignup} className="space-y-4">

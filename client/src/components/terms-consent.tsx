@@ -22,9 +22,9 @@ export default function TermsConsent({ onAccept }: TermsConsentProps) {
         <CardHeader className="earth-gradient text-white">
           <CardTitle className="flex items-center gap-2">
             <Shield className="w-6 h-6" />
-            Welcome to AgroAI
+            Welcome to AgroIntel
           </CardTitle>
-          <p className="text-sm opacity-90">Please review and accept our terms to continue</p>
+          <p className="text-sm opacity-90">First time here? Please review and accept our terms to create your account</p>
         </CardHeader>
         
         <CardContent className="flex-1 p-6 flex flex-col">
@@ -38,13 +38,13 @@ export default function TermsConsent({ onAccept }: TermsConsentProps) {
                 </h3>
                 <div className="text-sm text-gray-700 space-y-3">
                   <p>
-                    <strong>1. Service Description:</strong> AgroAI provides AI-powered agricultural assistance including crop advisory, pest detection, and expense tracking. Our recommendations are for informational purposes and should not replace professional agricultural consultation.
+                    <strong>1. Service Description:</strong> AgroIntel provides AI-powered agricultural assistance including crop advisory, pest detection, and expense tracking. Our recommendations are for informational purposes and should not replace professional agricultural consultation.
                   </p>
                   <p>
                     <strong>2. User Responsibilities:</strong> You are responsible for providing accurate information and using our service appropriately. Always verify AI recommendations with local agricultural experts when making important farming decisions.
                   </p>
                   <p>
-                    <strong>3. Limitation of Liability:</strong> AgroAI is not liable for crop losses, financial decisions, or other outcomes based on our AI recommendations. Use this service as a supplementary tool only.
+                    <strong>3. Limitation of Liability:</strong> AgroIntel is not liable for crop losses, financial decisions, or other outcomes based on our AI recommendations. Use this service as a supplementary tool only.
                   </p>
                   <p>
                     <strong>4. Service Availability:</strong> We strive to maintain service availability but cannot guarantee uninterrupted access. Features may be updated or modified without prior notice.
