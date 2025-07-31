@@ -84,19 +84,6 @@ export default function HomePage() {
               </div>
             </div>
             <div className="flex items-center space-x-4">
-              {/* User Profile */}
-              {currentUser && (
-                <div className="flex items-center space-x-3">
-                  <div className="text-right">
-                    <p className="text-sm font-medium">{currentUser.firstName} {currentUser.lastName}</p>
-                    <p className="text-xs text-green-200">{currentUser.location}</p>
-                  </div>
-                  <div className="bg-white/20 p-2 rounded-full">
-                    <User className="w-5 h-5" />
-                  </div>
-                </div>
-              )}
-              
               <div className="bg-amber-500/90 px-4 py-2 rounded-full text-sm flex items-center shadow-lg">
                 {isCommercial ? <Tractor className="w-4 h-4 mr-2" /> : <Home className="w-4 h-4 mr-2" />}
                 <span className="font-medium">
@@ -127,13 +114,16 @@ export default function HomePage() {
                 Change Type
               </Button>
               
-              <Button 
-                onClick={() => setLocation('/settings')}
-                className="bg-white/20 hover:bg-white/30 text-white border border-white/30 px-3 py-2 text-sm"
-              >
-                <User className="w-4 h-4 mr-2" />
-                Profile
-              </Button>
+              {/* Combined User Profile Button */}
+              {currentUser && (
+                <Button 
+                  onClick={() => setLocation('/settings')}
+                  className="bg-white/20 hover:bg-white/30 text-white border border-white/30 px-3 py-2 text-sm flex items-center gap-2"
+                >
+                  <User className="w-4 h-4" />
+                  <span className="font-medium">{currentUser.firstName} {currentUser.lastName}</span>
+                </Button>
+              )}
             </div>
           </div>
         </div>

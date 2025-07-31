@@ -74,8 +74,14 @@ export default function SettingsPage() {
                   <Settings className="w-6 h-6" />
                 </div>
                 <div>
-                  <h1 className="text-2xl font-bold">Settings</h1>
+                  <h1 className="text-2xl font-bold">User Profile</h1>
                   <p className="text-green-100 text-sm">Manage your account and preferences</p>
+                  {currentUser?.subscription?.isPremium && (
+                    <div className="flex items-center gap-2 mt-2">
+                      <Crown className="w-4 h-4 text-yellow-300" />
+                      <span className="text-xs text-yellow-300 font-medium">Premium Member</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
