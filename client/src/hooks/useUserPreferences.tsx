@@ -26,6 +26,12 @@ interface CurrentUser {
   preferences: UserPreferences;
   learningProfile: UserPreferences['learningProfile'];
   activityHistory: UserPreferences['activityHistory'];
+  subscription?: {
+    isPremium: boolean;
+    plan?: string;
+    startDate?: string;
+    expiryDate?: string;
+  };
 }
 
 export function useUserPreferences() {
@@ -142,6 +148,54 @@ export function useUserPreferences() {
     }
   }, [currentUser]);
 
+  const createUser = useCallback((userData: any) => {
+    const newUser: CurrentUser = {
+      id: Date.now().toString(),
+      firstName: userData.firstName,
+      lastName: userData.lastName,
+      email: userData.email,
+      location: userData.location,
+      preferences: {
+        farmType: userData.farmType,
+        experience: userData.experience,
+        interests: userData.interests || [],
+        goals: userData.goals || '',
+        learningProfile: {
+          topicsViewed: [],
+          featuresUsed: [],
+          preferences: []
+        },
+        activityHistory: []
+      },
+      learningProfile: {
+        topicsViewed: [],
+        featuresUsed: [],
+        preferences: []
+      },
+      activityHistory: []
+    };
+
+    setCurrentUser(newUser);
+    localStorage.setItem('agroai_current_user', JSON.stringify(newUser));
+    localStorage.setItem('agroai_logged_in', 'true');
+    
+    return newUser;
+  }, []);
+
+  const authenticateUser = useCallback((email: string, password: string) => {
+    // Simple authentication - in a real app, this would verify against a backend
+    const userData = localStorage.getItem('agroai_current_user');
+    if (userData) {
+      const user = JSON.parse(userData);
+      if (user.email === email) {
+        setCurrentUser(user);
+        localStorage.setItem('agroai_logged_in', 'true');
+        return user;
+      }
+    }
+    return null;
+  }, []);
+
   const getPersonalizedRecommendations = useCallback(() => {
     if (!currentUser) return [];
 
@@ -193,6 +247,23 @@ export function useUserPreferences() {
     return recommendations.slice(0, 3); // Return top 3 recommendations
   }, [currentUser]);
 
+  const subscribeToPremium = useCallback(() => {
+    if (!currentUser) return;
+    
+    const updatedUser = {
+      ...currentUser,
+      subscription: {
+        isPremium: true,
+        plan: 'premium',
+        startDate: new Date().toISOString(),
+        expiryDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString() // 1 year
+      }
+    };
+    
+    setCurrentUser(updatedUser);
+    localStorage.setItem('agroai_current_user', JSON.stringify(updatedUser));
+  }, [currentUser]);
+
   const logout = useCallback(() => {
     setCurrentUser(null);
     localStorage.removeItem('agroai_current_user');
@@ -207,8 +278,11 @@ export function useUserPreferences() {
     currentUser,
     isLoading,
     updateUserPreferences,
+    createUser,
+    authenticateUser,
     trackActivity,
     getPersonalizedRecommendations,
+    subscribeToPremium,
     logout,
     isAuthenticated: !!currentUser
   };

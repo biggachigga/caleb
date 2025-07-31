@@ -1,13 +1,19 @@
 import { useLocation } from "wouter";
 import { Home, Camera, BarChart3, Crown, Settings } from "lucide-react";
+import { useUserPreferences } from "@/hooks/useUserPreferences";
 
 export default function BottomNavigation() {
   const [location, setLocation] = useLocation();
+  const { currentUser } = useUserPreferences();
+  
+  const isPremium = currentUser?.subscription?.isPremium;
 
   const navItems = [
     { path: "/", icon: Home, label: "Home" },
     { path: "/pest-detection", icon: Camera, label: "Scan" },
     { path: "/expenses", icon: BarChart3, label: "Expenses" },
+    // Only show premium button if user is not already subscribed
+    ...(isPremium ? [] : [{ path: "/subscription", icon: Crown, label: "Premium" }]),
     { path: "/settings", icon: Settings, label: "Settings" },
   ];
 

@@ -63,18 +63,24 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-amber-50">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-blue-50">
       {/* Header */}
-      <header className="bg-gradient-to-r from-green-700 to-green-800 text-white shadow-xl sticky top-0 z-50">
+      <header className="premium-gradient text-white shadow-xl sticky top-0 z-50 premium-shadow">
         <div className="container mx-auto px-4 py-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="bg-white/20 p-2 rounded-lg">
+              <div className="bg-white/20 p-2 rounded-lg glass-card floating-element">
                 <Tractor className="w-7 h-7" />
               </div>
               <div>
                 <h1 className="text-2xl font-bold tracking-wide">AgroIntel</h1>
                 <p className="text-green-100 text-sm">Smart Farming Intelligence</p>
+                {currentUser?.subscription?.isPremium && (
+                  <div className="flex items-center gap-2 mt-1">
+                    <Crown className="w-4 h-4 text-yellow-300" />
+                    <span className="text-xs text-yellow-300 font-medium">Premium Member</span>
+                  </div>
+                )}
               </div>
             </div>
             <div className="flex items-center space-x-4">

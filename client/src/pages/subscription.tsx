@@ -8,6 +8,7 @@ import { Check, Star, Zap, Crown, ArrowLeft } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import { useUserPreferences } from "@/hooks/useUserPreferences";
 
 // Make sure to call `loadStripe` outside of a component's render to avoid
 // recreating the `Stripe` object on every render.
@@ -74,6 +75,17 @@ export default function SubscriptionPage() {
   const [clientSecret, setClientSecret] = useState("");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { currentUser, subscribeToPremium } = useUserPreferences();
+
+  const handleTestSubscribe = () => {
+    subscribeToPremium();
+    toast({
+      title: "Welcome to Premium!",
+      description: "You now have access to all premium features.",
+      duration: 3000,
+    });
+    setTimeout(() => setLocation('/'), 1000);
+  };
 
   const handleUpgrade = async () => {
     try {
@@ -269,10 +281,10 @@ export default function SubscriptionPage() {
                 ))}
               </ul>
               <Button 
-                onClick={handleUpgrade}
-                className="w-full bg-primary hover:bg-secondary text-white"
+                onClick={handleTestSubscribe}
+                className="w-full premium-button text-white"
               >
-                Upgrade to Premium
+                Upgrade to Premium (Demo)
               </Button>
             </CardContent>
           </Card>
