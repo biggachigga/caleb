@@ -189,5 +189,7 @@ The application is designed for easy deployment on platforms like Replit, with s
 - ✅ Regular users get standard DeepSeek, premium users get faster R1 models
 - ✅ Premium upgrade banner highlights faster AI responses and advanced processing
 - ✅ Updated DeepSeek API to use v1 endpoint with enhanced configuration
+- ✅ Migrated to DEEPSEEK1 API key with improved model access and performance
+- ✅ Enhanced premium model to use deepseek-r1-distill-llama-70b for faster responses
 - ✅ Added seller profile pictures to marketplace with gradient circles showing initials
 - ✅ Cleaned up dashboard design with reduced spacing and more compact layout

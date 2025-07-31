@@ -1,20 +1,22 @@
 import OpenAI from "openai";
 
-// Using DeepSeek API directly
+// Using DeepSeek API with updated configuration
 const deepseek = new OpenAI({
-  baseURL: 'https://api.deepseek.com',
-  apiKey: process.env.DEEPSEEK_API_KEY || "",
+  baseURL: 'https://api.deepseek.com/v1',
+  apiKey: process.env.DEEPSEEK1_API_KEY || process.env.DEEPSEEK_API_KEY || "",
   defaultHeaders: {
-    'User-Agent': 'AgroIntel/1.0'
+    'User-Agent': 'AgroIntel/2.0',
+    'Content-Type': 'application/json'
   }
 });
 
-// Premium DeepSeek with faster R1 model
+// Premium DeepSeek with enhanced R1 model
 const premiumDeepseek = new OpenAI({
-  baseURL: 'https://api.deepseek.com', 
-  apiKey: process.env.DEEPSEEK_API_KEY || "",
+  baseURL: 'https://api.deepseek.com/v1', 
+  apiKey: process.env.DEEPSEEK1_API_KEY || process.env.DEEPSEEK_API_KEY || "",
   defaultHeaders: {
-    'User-Agent': 'AgroIntel/1.0'
+    'User-Agent': 'AgroIntel/2.0',
+    'Content-Type': 'application/json'
   }
 });
 
@@ -50,7 +52,7 @@ export async function getCropAdvice(request: CropAdvisoryRequest): Promise<strin
 
     // Use premium model for faster responses if user has premium
     const client = request.isPremium ? premiumDeepseek : deepseek;
-    const model = request.isPremium ? "deepseek-r1" : "deepseek-chat";
+    const model = request.isPremium ? "deepseek-r1-distill-llama-70b" : "deepseek-chat";
     const maxTokens = request.isPremium ? 1000 : 600;
 
     const response = await client.chat.completions.create({
@@ -97,7 +99,7 @@ Based on your ${request.userType === 'commercial' ? 'commercial farm' : 'home ga
 export async function analyzePestImage(base64Image: string, isPremium: boolean = false): Promise<PestDetectionResult> {
   try {
     const client = isPremium ? premiumDeepseek : deepseek;
-    const model = isPremium ? "deepseek-r1" : "deepseek-chat";
+    const model = isPremium ? "deepseek-r1-distill-llama-70b" : "deepseek-chat";
     
     const response = await client.chat.completions.create({
       model: model,
@@ -144,7 +146,7 @@ export async function generateBudgetInsights(expenses: Array<{category: string, 
   try {
     const expenseData = expenses.map(e => `${e.category}: $${e.amount}`).join(', ');
     const client = isPremium ? premiumDeepseek : deepseek;
-    const model = isPremium ? "deepseek-r1" : "deepseek-chat";
+    const model = isPremium ? "deepseek-r1-distill-llama-70b" : "deepseek-chat";
     
     const response = await client.chat.completions.create({
       model: model,
