@@ -161,9 +161,9 @@ export default function SubscriptionPage() {
   const premiumFeatures = [
     {
       icon: <Zap className="w-6 h-6" />,
-      title: "⚡ Faster AI Responses",
-      description: "Premium DeepSeek R1 models provide lightning-fast analysis and recommendations with advanced reasoning",
-      highlight: "3x faster"
+      title: "⚡ Lightning Fast AI",
+      description: "Premium DeepSeek R1 models deliver ultra-fast responses with advanced reasoning capabilities",
+      highlight: "5x faster"
     },
     {
       icon: <Star className="w-6 h-6" />,

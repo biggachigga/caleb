@@ -29,14 +29,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertCropAdvisorySchema.parse(req.body);
       
-      // Get AI recommendation
+      // Check if user has premium subscription
+      const isPremium = req.body.isPremium || false;
+      
+      // Get AI recommendation with premium model if available
       const recommendation = await getCropAdvice({
         cropType: validatedData.cropType,
         soilType: validatedData.soilType || undefined,
         fieldSize: validatedData.fieldSize || undefined,
         gardenSize: validatedData.gardenSize || undefined,
         userType: validatedData.fieldSize !== undefined ? 'commercial' : 'home', // Detect user type from field presence
-        location: typeof validatedData.conditions === 'object' && validatedData.conditions ? (validatedData.conditions as any).location : undefined
+        location: typeof validatedData.conditions === 'object' && validatedData.conditions ? (validatedData.conditions as any).location : undefined,
+        isPremium: isPremium
       });
 
       // Save to storage
@@ -104,8 +108,11 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
 
       const base64Image = req.file.buffer.toString('base64');
       
-      // Analyze image with AI
-      const analysis = await analyzePestImage(base64Image);
+      // Check if user has premium subscription
+      const isPremium = req.body.isPremium === 'true' || false;
+      
+      // Analyze image with AI (premium gets faster DeepSeek R1 model)
+      const analysis = await analyzePestImage(base64Image, isPremium);
       
       // Save detection result
       const detection = await storage.createPestDetection({
@@ -173,8 +180,9 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
   // Budget insights endpoint
   app.post("/api/budget-insights", async (req, res) => {
     try {
-      const { expenses } = req.body;
-      const insights = await generateBudgetInsights(expenses);
+      const { expenses, isPremium } = req.body;
+      // Premium users get faster insights with DeepSeek R1 model
+      const insights = await generateBudgetInsights(expenses, isPremium || false);
       res.json({ insights });
     } catch (error) {
       console.error("Budget insights error:", error);
@@ -353,8 +361,11 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
     try {
       const validatedData = insertFinancialPlanSchema.parse(req.body);
       
-      // Get AI financial advice
-      const advice = await getFinancialAdvice(validatedData);
+      // Check if user has premium subscription
+      const isPremium = req.body.isPremium || false;
+      
+      // Get AI financial advice (premium gets faster DeepSeek R1 model)
+      const advice = await getFinancialAdvice(validatedData, isPremium);
       
       // Save financial plan with advice
       const plan = await storage.createFinancialPlan({
@@ -395,10 +406,14 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
         return res.status(400).json({ message: "Crop type is required" });
       }
 
+      // Check if user has premium subscription
+      const isPremium = req.body.isPremium || false;
+      
       const analysis = await analyzeWeatherForCrops(
         cropType,
         location || "General Region",
-        userType || 'commercial'
+        userType || 'commercial',
+        isPremium
       );
       
       res.json({ analysis });

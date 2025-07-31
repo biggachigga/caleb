@@ -1,5 +1,8 @@
 // Import the chat completion function from the deepseek service
-async function getChatCompletion(messages: Array<{role: string, content: string}>): Promise<string> {
+async function getChatCompletion(messages: Array<{role: string, content: string}>, isPremium: boolean = false): Promise<string> {
+  const model = isPremium ? 'deepseek-r1' : 'deepseek-chat';
+  const maxTokens = isPremium ? 2500 : 2000;
+  
   const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -7,10 +10,10 @@ async function getChatCompletion(messages: Array<{role: string, content: string}
       'Authorization': `Bearer ${process.env.DEEPSEEK_API_KEY}`,
     },
     body: JSON.stringify({
-      model: 'deepseek-chat',
+      model: model,
       messages: messages,
       temperature: 0.7,
-      max_tokens: 2000,
+      max_tokens: maxTokens,
     }),
   });
 
@@ -47,7 +50,7 @@ interface FinancialAdvice {
   priority: 'low' | 'medium' | 'high';
 }
 
-export async function getFinancialAdvice(plan: FinancialPlan): Promise<FinancialAdvice> {
+export async function getFinancialAdvice(plan: FinancialPlan, isPremium: boolean = false): Promise<FinancialAdvice> {
   const surplus = plan.currentIncome - plan.expectedExpenses;
   const savingsRate = plan.currentIncome > 0 ? ((surplus) / plan.currentIncome) * 100 : 0;
   
@@ -101,7 +104,7 @@ Focus on farming-specific financial advice including:
         role: "user", 
         content: prompt
       }
-    ]);
+    ], isPremium);
 
     // Parse the JSON response
     const advice = JSON.parse(response);

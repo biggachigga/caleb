@@ -72,7 +72,8 @@ const generateHistoricalWeatherData = (location: string = "General Region", days
 export async function analyzeWeatherForCrops(
   cropType: string,
   location: string = "General Region",
-  userType: 'commercial' | 'home' = 'commercial'
+  userType: 'commercial' | 'home' = 'commercial',
+  isPremium: boolean = false
 ): Promise<WeatherAnalysis> {
   try {
     // Get historical weather data
@@ -110,14 +111,15 @@ export async function analyzeWeatherForCrops(
     Focus on practical, evidence-based advice that farmers can use immediately.
     `;
 
-    // Get AI analysis using DeepSeek
+    // Get AI analysis using DeepSeek (premium gets faster R1 model)
     const aiResponse = await getCropAdvice({
       cropType: cropType,
       location: location,
       userType: userType,
       soilType: undefined,
       fieldSize: undefined,
-      gardenSize: undefined
+      gardenSize: undefined,
+      isPremium: isPremium
     });
 
     // Parse and structure the response

@@ -72,10 +72,10 @@ Write like you're giving advice to a good friend. Use encouraging language, keep
 
 Be warm, encouraging, and make them feel confident they can do this!`;
 
-    // Use premium model for faster responses if user has premium
+    // Use premium DeepSeek R1 model for much faster responses if user has premium
     const client = request.isPremium ? premiumDeepseek : deepseek;
-    const model = request.isPremium ? "deepseek-r1-distill-llama-70b" : "deepseek-chat";
-    const maxTokens = request.isPremium ? 1000 : 600;
+    const model = request.isPremium ? "deepseek-r1" : "deepseek-chat";
+    const maxTokens = request.isPremium ? 1200 : 600;
 
     const response = await client.chat.completions.create({
       model: model,
@@ -122,8 +122,8 @@ You've got this! ${request.cropType} is forgiving and you're going to do great. 
 
 export async function analyzePestImage(base64Image: string, isPremium: boolean = false): Promise<PestDetectionResult> {
   try {
-    const client = isPremium ? premiumDeepseek : deepseek;
-    const model = isPremium ? "deepseek-r1-distill-llama-70b" : "deepseek-chat";
+    const aiClient = isPremium ? premiumDeepseek : deepseek;
+    const aiModel = isPremium ? "deepseek-r1" : "deepseek-chat";
     
     // DeepSeek doesn't support image analysis yet, provide demo response
     console.log("DeepSeek pest analysis called - providing demo response");
@@ -151,11 +151,11 @@ export async function analyzePestImage(base64Image: string, isPremium: boolean =
 export async function generateBudgetInsights(expenses: Array<{category: string, amount: number}>, isPremium: boolean = false): Promise<BudgetInsight[]> {
   try {
     const expenseData = expenses.map(e => `${e.category}: $${e.amount}`).join(', ');
-    const client = isPremium ? premiumDeepseek : deepseek;
-    const model = isPremium ? "deepseek-r1-distill-llama-70b" : "deepseek-chat";
+    const aiClient = isPremium ? premiumDeepseek : deepseek;
+    const aiModel = isPremium ? "deepseek-r1" : "deepseek-chat";
     
-    const response = await client.chat.completions.create({
-      model: model,
+    const response = await aiClient.chat.completions.create({
+      model: aiModel,
       messages: [
         {
           role: "system",
