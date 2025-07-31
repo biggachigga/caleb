@@ -1,23 +1,31 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Tractor, Home, Sprout, DollarSign, CloudRain, AlertTriangle, Plus, TrendingUp, Settings } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Tractor, Home, Sprout, DollarSign, CloudRain, AlertTriangle, Plus, TrendingUp, Settings, LogOut, User } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
 import CropAdvisoryForm from "@/components/crop-advisor-form";
 import FarmTypeSelection from "@/components/farm-type-selection";
 import { useLocation } from "wouter";
+import { useUserPreferences } from "@/hooks/useUserPreferences";
 
 export default function HomePage() {
   const [farmType, setFarmType] = useState<'grain-crop' | 'vegetable-crop' | 'fruit-crop' | 'specialty-crop' | 'livestock' | 'dairy' | 'orchard' | 'vineyard' | 'aquaculture' | 'greenhouse' | 'mixed' | 'organic' | 'permaculture' | 'ranch' | 'home' | 'household'>('grain-crop');
   const [showFarmTypeSelection, setShowFarmTypeSelection] = useState(false);
   const [, setLocation] = useLocation();
+  const { currentUser, trackActivity, getPersonalizedRecommendations, logout } = useUserPreferences();
 
   useEffect(() => {
     const savedType = localStorage.getItem('agroai_farm_type') as 'grain-crop' | 'vegetable-crop' | 'fruit-crop' | 'specialty-crop' | 'livestock' | 'dairy' | 'orchard' | 'vineyard' | 'aquaculture' | 'greenhouse' | 'mixed' | 'organic' | 'permaculture' | 'ranch' | 'home' | 'household' | null;
     if (savedType) {
       setFarmType(savedType);
     }
-  }, []);
+    
+    // Track home page visit
+    if (currentUser) {
+      trackActivity('visit_home_page', { farmType: savedType || farmType });
+    }
+  }, [currentUser, farmType, trackActivity]);
 
   const isCommercial = farmType !== 'home' && farmType !== 'household';
   
@@ -70,6 +78,19 @@ export default function HomePage() {
               </div>
             </div>
             <div className="flex items-center space-x-4">
+              {/* User Profile */}
+              {currentUser && (
+                <div className="flex items-center space-x-3">
+                  <div className="text-right">
+                    <p className="text-sm font-medium">{currentUser.firstName} {currentUser.lastName}</p>
+                    <p className="text-xs text-green-200">{currentUser.location}</p>
+                  </div>
+                  <div className="bg-white/20 p-2 rounded-full">
+                    <User className="w-5 h-5" />
+                  </div>
+                </div>
+              )}
+              
               <div className="bg-amber-500/90 px-4 py-2 rounded-full text-sm flex items-center shadow-lg">
                 {isCommercial ? <Tractor className="w-4 h-4 mr-2" /> : <Home className="w-4 h-4 mr-2" />}
                 <span className="font-medium">
@@ -91,12 +112,21 @@ export default function HomePage() {
                   {farmType === 'household' && 'House Plants'}
                 </span>
               </div>
+              
               <Button 
                 onClick={() => setShowFarmTypeSelection(true)}
                 className="bg-white/20 hover:bg-white/30 text-white border border-white/30 px-3 py-2 text-sm"
               >
                 <Settings className="w-4 h-4 mr-2" />
                 Change Type
+              </Button>
+              
+              <Button 
+                onClick={logout}
+                className="bg-red-600/80 hover:bg-red-700 text-white px-3 py-2 text-sm"
+              >
+                <LogOut className="w-4 h-4 mr-2" />
+                Sign Out
               </Button>
             </div>
           </div>
@@ -178,6 +208,35 @@ export default function HomePage() {
               </CardContent>
             </Card>
           </div>
+          
+          {/* Personalized Recommendations */}
+          {currentUser && getPersonalizedRecommendations().length > 0 && (
+            <Card className="mb-6 border-2 border-purple-200 shadow-lg">
+              <CardHeader className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white">
+                <CardTitle className="flex items-center gap-2">
+                  <TrendingUp className="w-6 h-6" />
+                  Personalized for You
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-5">
+                <div className="space-y-3">
+                  {getPersonalizedRecommendations().map((rec, index) => (
+                    <div key={index} className="bg-purple-50 p-3 rounded-lg border border-purple-200">
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <h4 className="font-medium text-purple-800 mb-1">{rec.title}</h4>
+                          <p className="text-sm text-purple-600">{rec.description}</p>
+                        </div>
+                        <Badge variant="secondary" className="bg-purple-100 text-purple-700">
+                          {rec.type === 'feature' ? 'Feature' : 'Topic'}
+                        </Badge>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </section>
 
         {/* Main Features */}
@@ -191,7 +250,10 @@ export default function HomePage() {
           <div className="grid grid-cols-1 gap-4">
             <Card 
               className="cursor-pointer hover:shadow-xl transition-all border-2 border-green-300 hover:border-green-400"
-              onClick={() => setLocation('/crop-advisor')}
+              onClick={() => {
+                trackActivity('use_crop_advisor', { farmType });
+                setLocation('/crop-advisor');
+              }}
             >
               <CardHeader className="bg-gradient-to-r from-green-600 to-green-700 text-white">
                 <CardTitle className="flex items-center gap-3">
@@ -212,7 +274,10 @@ export default function HomePage() {
             </Card>
             <Card 
               className="cursor-pointer hover:shadow-xl transition-all border-2 border-red-300 hover:border-red-400"
-              onClick={() => setLocation('/pest-detection')}
+              onClick={() => {
+                trackActivity('use_pest_detection', { farmType });
+                setLocation('/pest-detection');
+              }}
             >
               <CardHeader className="bg-gradient-to-r from-red-600 to-red-700 text-white">
                 <CardTitle className="flex items-center gap-3">
@@ -234,7 +299,10 @@ export default function HomePage() {
 
             <Card 
               className="cursor-pointer hover:shadow-xl transition-all border-2 border-amber-300 hover:border-amber-400"
-              onClick={() => setLocation('/expenses')}
+              onClick={() => {
+                trackActivity('use_expense_tracker', { farmType, category: 'budget' });
+                setLocation('/expenses');
+              }}
             >
               <CardHeader className="bg-gradient-to-r from-amber-600 to-amber-700 text-white">
                 <CardTitle className="flex items-center gap-3">
@@ -256,7 +324,10 @@ export default function HomePage() {
 
             <Card 
               className="cursor-pointer hover:shadow-xl transition-all border-2 border-blue-300 hover:border-blue-400"
-              onClick={() => setLocation('/financial-advisor')}
+              onClick={() => {
+                trackActivity('use_financial_advisor', { farmType, category: 'finance' });
+                setLocation('/financial-advisor');
+              }}
             >
               <CardHeader className="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
                 <CardTitle className="flex items-center gap-3">
@@ -280,7 +351,10 @@ export default function HomePage() {
 
             <Card 
               className="cursor-pointer hover:shadow-xl transition-all border-2 border-emerald-300 hover:border-emerald-400"
-              onClick={() => setLocation('/marketplace')}
+              onClick={() => {
+                trackActivity('use_marketplace', { farmType, category: 'equipment' });
+                setLocation('/marketplace');
+              }}
             >
               <CardHeader className="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white">
                 <CardTitle className="flex items-center gap-3">

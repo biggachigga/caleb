@@ -16,7 +16,8 @@ import FarmTypeSelection from "@/components/farm-type-selection";
 
 import ModeSelection from "@/components/mode-selection";
 import TermsConsent from "@/components/terms-consent";
-import SignUpForm from "@/components/sign-up-form";
+import AuthScreen from "@/components/auth-screen";
+import { useUserPreferences } from "@/hooks/useUserPreferences";
 
 function Router() {
   return (
@@ -41,32 +42,35 @@ function App() {
   const [userMode, setUserMode] = useState<'commercial' | 'home' | null>(null);
   const [showModeSelection, setShowModeSelection] = useState(false);
   const [showTermsConsent, setShowTermsConsent] = useState(false);
-  const [showSignUp, setShowSignUp] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
+  const { currentUser, isLoading } = useUserPreferences();
 
   useEffect(() => {
-    const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
+    if (isLoading) return;
+
     const hasAcceptedTerms = localStorage.getItem('agroai_terms_accepted');
-    const hasSignedUp = localStorage.getItem('agroai_signed_up');
+    const isLoggedIn = localStorage.getItem('agroai_logged_in');
+    const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
     const hasVisited = localStorage.getItem('agroai_visited');
     
     if (!hasAcceptedTerms) {
       setShowTermsConsent(true);
-    } else if (!hasSignedUp) {
-      setShowSignUp(true);
+    } else if (!isLoggedIn || !currentUser) {
+      setShowAuth(true);
     } else if (savedMode) {
       setUserMode(savedMode);
     } else if (!hasVisited) {
       setShowModeSelection(true);
     }
-  }, []);
+  }, [isLoading, currentUser]);
 
   const handleTermsAccept = () => {
     setShowTermsConsent(false);
     localStorage.setItem('agroai_terms_accepted', 'true');
     
-    const hasSignedUp = localStorage.getItem('agroai_signed_up');
-    if (!hasSignedUp) {
-      setShowSignUp(true);
+    const isLoggedIn = localStorage.getItem('agroai_logged_in');
+    if (!isLoggedIn || !currentUser) {
+      setShowAuth(true);
     } else {
       const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
       if (savedMode) {
@@ -77,15 +81,21 @@ function App() {
     }
   };
 
-  const handleSignUpComplete = () => {
-    setShowSignUp(false);
+  const handleAuthSuccess = (userData: any) => {
+    setShowAuth(false);
     
-    const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
-    if (savedMode) {
-      setUserMode(savedMode);
-    } else {
-      setShowModeSelection(true);
-    }
+    // Set farm mode based on user's farm type preference
+    const farmTypeToMode = (farmType: string) => {
+      if (farmType === 'home-garden' || farmType === 'household-plants') {
+        return 'home';
+      }
+      return 'commercial';
+    };
+
+    const mode = farmTypeToMode(userData.farmType || userData.preferences?.farmType);
+    setUserMode(mode);
+    localStorage.setItem('agroai_mode', mode);
+    localStorage.setItem('agroai_visited', 'true');
   };
 
   const handleModeSelect = (mode: 'commercial' | 'home') => {
@@ -103,13 +113,13 @@ function App() {
           {showTermsConsent && (
             <TermsConsent onAccept={handleTermsAccept} />
           )}
-          {showSignUp && (
-            <SignUpForm onComplete={handleSignUpComplete} />
+          {showAuth && (
+            <AuthScreen onAuthSuccess={handleAuthSuccess} />
           )}
           {showModeSelection && (
             <ModeSelection onModeSelect={handleModeSelect} />
           )}
-          <Router />
+          {!showTermsConsent && !showAuth && !showModeSelection && <Router />}
         </div>
       </TooltipProvider>
     </QueryClientProvider>

@@ -1,0 +1,211 @@
+import { useState, useEffect, useCallback } from 'react';
+
+interface UserPreferences {
+  farmType: string;
+  experience: string;
+  interests: string[];
+  goals: string;
+  learningProfile: {
+    topicsViewed: string[];
+    featuresUsed: string[];
+    preferences: string[];
+  };
+  activityHistory: Array<{
+    action: string;
+    timestamp: string;
+    data?: any;
+  }>;
+}
+
+interface CurrentUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  location: string;
+  preferences: UserPreferences;
+  learningProfile: UserPreferences['learningProfile'];
+  activityHistory: UserPreferences['activityHistory'];
+}
+
+export function useUserPreferences() {
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const loadCurrentUser = () => {
+      try {
+        const userData = localStorage.getItem('agroai_current_user');
+        if (userData) {
+          const user = JSON.parse(userData);
+          setCurrentUser(user);
+        }
+      } catch (error) {
+        console.error('Error loading user preferences:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadCurrentUser();
+  }, []);
+
+  const updateUserPreferences = useCallback((updates: Partial<UserPreferences>) => {
+    if (!currentUser) return;
+
+    const updatedUser = {
+      ...currentUser,
+      preferences: {
+        ...currentUser.preferences,
+        ...updates
+      }
+    };
+
+    setCurrentUser(updatedUser);
+    localStorage.setItem('agroai_current_user', JSON.stringify(updatedUser));
+
+    // Also update in users array
+    const savedUsers = JSON.parse(localStorage.getItem('agroai_users') || '[]');
+    const userIndex = savedUsers.findIndex((u: any) => u.id === currentUser.id);
+    if (userIndex !== -1) {
+      savedUsers[userIndex] = updatedUser;
+      localStorage.setItem('agroai_users', JSON.stringify(savedUsers));
+    }
+  }, [currentUser]);
+
+  const trackActivity = useCallback((action: string, data?: any) => {
+    if (!currentUser) return;
+
+    const activity = {
+      action,
+      timestamp: new Date().toISOString(),
+      data
+    };
+
+    const updatedUser = {
+      ...currentUser,
+      activityHistory: [...(currentUser.activityHistory || []), activity].slice(-50) // Keep last 50 activities
+    };
+
+    setCurrentUser(updatedUser);
+    localStorage.setItem('agroai_current_user', JSON.stringify(updatedUser));
+
+    // Update learning profile based on activity
+    updateLearningProfile(action, data);
+  }, [currentUser]);
+
+  const updateLearningProfile = useCallback((action: string, data?: any) => {
+    if (!currentUser) return;
+
+    const learningUpdates: any = {};
+
+    // Track topics viewed
+    if (action === 'view_crop_advice' && data?.cropType) {
+      const topicsViewed = [...(currentUser.learningProfile?.topicsViewed || [])];
+      if (!topicsViewed.includes(data.cropType)) {
+        topicsViewed.push(data.cropType);
+        learningUpdates.topicsViewed = topicsViewed;
+      }
+    }
+
+    // Track features used
+    if (action.startsWith('use_')) {
+      const feature = action.replace('use_', '');
+      const featuresUsed = [...(currentUser.learningProfile?.featuresUsed || [])];
+      if (!featuresUsed.includes(feature)) {
+        featuresUsed.push(feature);
+        learningUpdates.featuresUsed = featuresUsed;
+      }
+    }
+
+    // Track preferences based on repeated actions
+    if (data?.category) {
+      const preferences = [...(currentUser.learningProfile?.preferences || [])];
+      const existingPref = preferences.find(p => p.startsWith(data.category));
+      if (!existingPref) {
+        preferences.push(`${data.category}_interested`);
+        learningUpdates.preferences = preferences;
+      }
+    }
+
+    if (Object.keys(learningUpdates).length > 0) {
+      const updatedUser = {
+        ...currentUser,
+        learningProfile: {
+          ...currentUser.learningProfile,
+          ...learningUpdates
+        }
+      };
+
+      setCurrentUser(updatedUser);
+      localStorage.setItem('agroai_current_user', JSON.stringify(updatedUser));
+    }
+  }, [currentUser]);
+
+  const getPersonalizedRecommendations = useCallback(() => {
+    if (!currentUser) return [];
+
+    const recommendations = [];
+    const { interests, farmType } = currentUser.preferences;
+    const { topicsViewed, featuresUsed } = currentUser.learningProfile || {};
+
+    // Recommend based on farm type
+    if (farmType === 'grain-crops' && !featuresUsed?.includes('expense_tracker')) {
+      recommendations.push({
+        type: 'feature',
+        title: 'Track Your Grain Expenses',
+        description: 'Monitor seed, fertilizer, and equipment costs for better profitability',
+        action: 'open_expense_tracker'
+      });
+    }
+
+    if (farmType === 'home-garden' && !featuresUsed?.includes('pest_detection')) {
+      recommendations.push({
+        type: 'feature',
+        title: 'Identify Garden Pests',
+        description: 'Take photos of plant issues for instant AI diagnosis',
+        action: 'open_pest_detection'
+      });
+    }
+
+    // Recommend based on interests
+    if (interests?.includes('organic farming') && !topicsViewed?.includes('organic_methods')) {
+      recommendations.push({
+        type: 'topic',
+        title: 'Organic Farming Methods',
+        description: 'Learn sustainable practices for your organic operation',
+        action: 'view_organic_content'
+      });
+    }
+
+    // Recommend based on activity patterns
+    const recentActivity = currentUser.activityHistory?.slice(-10) || [];
+    const pestQueries = recentActivity.filter(a => a.action === 'use_pest_detection').length;
+    if (pestQueries >= 3 && !featuresUsed?.includes('financial_advisor')) {
+      recommendations.push({
+        type: 'feature',
+        title: 'Pest Control Budgeting',
+        description: 'Plan your pest management expenses with AI insights',
+        action: 'open_financial_advisor'
+      });
+    }
+
+    return recommendations.slice(0, 3); // Return top 3 recommendations
+  }, [currentUser]);
+
+  const logout = useCallback(() => {
+    setCurrentUser(null);
+    localStorage.removeItem('agroai_current_user');
+    localStorage.removeItem('agroai_logged_in');
+  }, []);
+
+  return {
+    currentUser,
+    isLoading,
+    updateUserPreferences,
+    trackActivity,
+    getPersonalizedRecommendations,
+    logout,
+    isAuthenticated: !!currentUser
+  };
+}
