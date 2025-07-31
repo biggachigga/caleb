@@ -35,7 +35,7 @@ export interface IStorage {
   
   // Marketplace methods
   getMarketplaceItems(): Promise<MarketplaceItem[]>;
-  createMarketplaceItem(item: InsertMarketplaceItem): Promise<MarketplaceItem>;
+  createMarketplaceItem(item: InsertMarketplaceItem & { seller?: string }): Promise<MarketplaceItem>;
   
   // Financial planning methods
   createFinancialPlan(plan: InsertFinancialPlan & { advice: string }): Promise<FinancialPlan>;

@@ -22,6 +22,7 @@ interface MarketplaceItem {
   price: number;
   type: 'sell' | 'trade';
   location: string;
+  seller: string;
   images?: string[];
   createdAt: string;
 }
@@ -465,9 +466,9 @@ export default function Marketplace() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <div className="w-6 h-6 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
-                            {item.seller.charAt(0).toUpperCase()}
+                            {(item.seller || 'U').charAt(0).toUpperCase()}
                           </div>
-                          <span className="text-sm font-medium text-gray-700">{item.seller}</span>
+                          <span className="text-sm font-medium text-gray-700">{item.seller || 'Unknown User'}</span>
                         </div>
                         <Badge variant={item.type === 'sell' ? 'default' : 'outline'} className="bg-amber-100 text-amber-800 border-amber-300">
                           {item.type === 'sell' ? 'For Sale' : 'For Trade'}

@@ -264,10 +264,11 @@ export class FirestoreStorage {
     }
   }
 
-  async createMarketplaceItem(item: InsertMarketplaceItem): Promise<MarketplaceItem> {
+  async createMarketplaceItem(item: InsertMarketplaceItem & { seller?: string }): Promise<MarketplaceItem> {
     try {
       const itemData = {
         ...item,
+        seller: item.seller || 'Demo User',
         createdAt: Timestamp.now()
       };
       

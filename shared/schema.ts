@@ -114,6 +114,7 @@ export const insertMarketplaceItemSchema = z.object({
   price: z.number(),
   type: z.enum(['sell', 'trade']),
   location: z.string().min(1),
+  seller: z.string().optional(),
   images: z.array(z.string()).optional(),
 });
 
