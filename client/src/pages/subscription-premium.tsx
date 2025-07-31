@@ -227,7 +227,7 @@ export default function SubscriptionPage() {
               </Button>
               <div>
                 <h1 className="text-2xl font-bold tracking-wide">AgroIntel Premium</h1>
-                <p className="text-green-100 text-sm">Unlock advanced farming intelligence</p>
+                <p className="text-green-100 text-sm">⚡ Powered by DeepSeek R1 - 3x Faster AI</p>
               </div>
             </div>
             <div className="flex items-center gap-2 bg-white/20 px-4 py-2 rounded-full">
@@ -238,6 +238,36 @@ export default function SubscriptionPage() {
         </div>
       </header>
 
+      {/* DeepSeek R1 Advertisement Banner */}
+      <section className="bg-gradient-to-r from-purple-600 via-blue-600 to-emerald-600 py-8">
+        <div className="container mx-auto px-4">
+          <div className="text-center text-white">
+            <div className="flex items-center justify-center gap-3 mb-3">
+              <Zap className="w-8 h-8 text-yellow-300" />
+              <h3 className="text-3xl font-bold">Now Powered by DeepSeek R1</h3>
+              <Zap className="w-8 h-8 text-yellow-300" />
+            </div>
+            <p className="text-xl font-medium text-blue-100 mb-4">
+              The world's fastest AI reasoning model - 3x faster responses than standard AI
+            </p>
+            <div className="flex items-center justify-center gap-6 text-lg">
+              <div className="flex items-center gap-2">
+                <Star className="w-5 h-5 text-yellow-300" />
+                <span>Advanced Reasoning</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Crown className="w-5 h-5 text-yellow-300" />
+                <span>Premium Models</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-yellow-300" />
+                <span>Lightning Fast</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Hero Section */}
       <section className="relative overflow-hidden py-16">
         <div className="absolute inset-0 bg-gradient-to-r from-emerald-600/10 to-green-600/10"></div>
@@ -247,11 +277,11 @@ export default function SubscriptionPage() {
               🎉 Limited Time: 2 Weeks FREE Trial
             </Badge>
             <h2 className="text-5xl font-bold text-gray-900 mb-6 leading-tight">
-              Supercharge Your Farm with 
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-green-600"> AI Intelligence</span>
+              ⚡ Get Lightning-Fast 
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-green-600"> DeepSeek R1</span>
             </h2>
             <p className="text-xl text-gray-700 mb-8 leading-relaxed">
-              Get lightning-fast AI responses with DeepSeek R1 models - 3x faster than standard AI processing.
+              Upgrade to premium DeepSeek R1 distill models - the fastest AI for farming with advanced reasoning capabilities. Get responses in seconds, not minutes.
             </p>
             
             {/* Pricing Card */}
@@ -270,10 +300,10 @@ export default function SubscriptionPage() {
                   
                   <Button 
                     onClick={handleUpgrade}
-                    className="w-full bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-bold py-4 text-lg shadow-xl transform hover:scale-105 transition-all duration-300"
+                    className="w-full bg-gradient-to-r from-purple-600 via-blue-600 to-emerald-600 hover:from-purple-700 hover:via-blue-700 hover:to-emerald-700 text-white font-bold py-4 text-lg shadow-xl transform hover:scale-105 transition-all duration-300"
                   >
-                    <Crown className="w-5 h-5 mr-2" />
-                    Start Free Trial Now
+                    <Zap className="w-5 h-5 mr-2" />
+                    Upgrade to DeepSeek R1
                   </Button>
                   
                   <p className="text-sm text-gray-500 mt-4">
@@ -292,7 +322,7 @@ export default function SubscriptionPage() {
           <div className="text-center mb-16">
             <h3 className="text-4xl font-bold text-gray-900 mb-4">Premium Features</h3>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Everything in the free plan, plus advanced AI-powered tools designed for serious farmers
+              Everything in the free plan, plus lightning-fast DeepSeek R1 models with advanced reasoning for professional farmers
             </p>
           </div>
           
