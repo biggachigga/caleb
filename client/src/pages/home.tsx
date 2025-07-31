@@ -71,7 +71,7 @@ export default function HomePage() {
             <div className="flex items-center space-x-4">
               <div className="relative">
                 <div className="bg-gradient-to-br from-white/40 to-white/20 p-4 rounded-2xl glass-card floating-element shadow-2xl border-2 border-white/30 backdrop-blur-md">
-                  <Tractor className="w-12 h-12 text-white icon-glow filter brightness-125 contrast-150" />
+                  <Tractor className="w-12 h-12 text-yellow-300 icon-glow filter brightness-125 contrast-150 drop-shadow-2xl" />
                 </div>
                 <div className="absolute -top-2 -right-2 w-4 h-4 bg-gradient-to-r from-yellow-400 to-amber-400 rounded-full animate-pulse shadow-lg"></div>
                 <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-transparent via-white/10 to-transparent animate-pulse opacity-30"></div>

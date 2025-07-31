@@ -72,7 +72,7 @@ export default function SettingsPage() {
               <div className="flex items-center space-x-4">
                 <div className="relative">
                   <div className="bg-gradient-to-br from-white/40 to-white/20 p-4 rounded-2xl glass-card shadow-2xl border-2 border-white/30 backdrop-blur-md">
-                    <User className="w-10 h-10 text-white drop-shadow-2xl filter brightness-110 contrast-125" />
+                    <User className="w-10 h-10 text-yellow-300 drop-shadow-2xl filter brightness-110 contrast-125" />
                   </div>
                   {currentUser?.subscription?.isPremium && (
                     <div className="absolute -top-2 -right-2 w-4 h-4 bg-gradient-to-r from-yellow-400 to-amber-400 rounded-full animate-pulse shadow-lg"></div>
