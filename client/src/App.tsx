@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useState, useEffect } from "react";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home-new";
+import LoadingScreen from "@/components/loading-screen";
 import PestDetection from "@/pages/pest-detection";
 import ExpenseTracker from "@/pages/expense-tracker";
 import SubscriptionPage from "@/pages/subscription-premium";
@@ -45,10 +46,16 @@ function App() {
   const [showModeSelection, setShowModeSelection] = useState(false);
   const [showTermsConsent, setShowTermsConsent] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
+  const [appLoading, setAppLoading] = useState(true);
   const { currentUser, isLoading } = useUserPreferences();
 
   useEffect(() => {
-    if (isLoading) return;
+    // App loading simulation
+    const timer = setTimeout(() => {
+      setAppLoading(false);
+    }, 2500);
+    
+    if (isLoading) return () => clearTimeout(timer);
 
     const hasAcceptedTerms = localStorage.getItem('agroai_terms_accepted');
     const isLoggedIn = localStorage.getItem('agroai_logged_in');
@@ -86,7 +93,13 @@ function App() {
         setUserMode(savedMode);
       }
     }
+    
+    return () => clearTimeout(timer);
   }, [isLoading, currentUser]);
+
+  if (appLoading) {
+    return <LoadingScreen />;
+  }
 
   const handleTermsAccept = () => {
     localStorage.setItem('agroai_terms_accepted', 'true');

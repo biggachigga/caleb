@@ -18,11 +18,11 @@ export default function HomePage() {
   const [, setLocation] = useLocation();
   const [showFarmTypeSelection, setShowFarmTypeSelection] = useState(false);
   const { 
-    currentUser,
-    userPreferences
+    currentUser
   } = useUserPreferences();
   
-  const farmType = userPreferences?.farmType || 'home';
+  // Get farm type from localStorage 
+  const farmType = localStorage.getItem('agroai_farm_type') || 'home';
 
   const isCommercial = farmType && !['home', 'household'].includes(farmType);
 
@@ -47,13 +47,13 @@ export default function HomePage() {
   };
 
   if (showFarmTypeSelection) {
-    return <FarmTypeSelection onBack={() => setShowFarmTypeSelection(false)} />;
+    return <FarmTypeSelection />;
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50">
       {/* Header */}
-      <header className="bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-xl sticky top-0 z-40">
+      <header className="bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-xl">
         <div className="container mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
             {/* Enhanced Logo */}
