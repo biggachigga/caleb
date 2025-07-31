@@ -128,8 +128,45 @@ export default function HomePage() {
 
 
 
+        {/* Weather Section - Full Width */}
+        <div className="mb-8">
+          <Card className="border-0 shadow-lg overflow-hidden">
+            <div className="bg-gradient-to-r from-blue-500 to-sky-600 p-8 text-white">
+              <div className="flex items-center gap-4 mb-6">
+                <CloudRain className="w-10 h-10" />
+                <div>
+                  <h3 className="text-2xl font-bold">Weather & AI Insights</h3>
+                  <p className="text-blue-100">Live conditions with smart analysis for your farm</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                  <p className="text-xl font-semibold mb-2">🌤️ Partly cloudy, 72°F</p>
+                  <div className="space-y-1 text-blue-100">
+                    <p>Today: High 78°F, Low 65°F</p>
+                    <p>Humidity: 65% • Rain chance: 20%</p>
+                    <p>Wind: Light SW winds at 8 mph</p>
+                  </div>
+                </div>
+                <div className="bg-blue-600/30 rounded-lg p-4">
+                  <p className="font-semibold mb-2">🤖 AI Recommendation:</p>
+                  <p className="text-sm text-blue-100">Perfect conditions for planting today. Soil moisture optimal after yesterday's rain. Next 7 days show stable weather - ideal for outdoor work and crop maintenance.</p>
+                </div>
+              </div>
+            </div>
+            <div className="p-6 bg-white">
+              <Button 
+                onClick={() => setLocation('/weather-analysis')}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3"
+              >
+                View Detailed Analysis
+              </Button>
+            </div>
+          </Card>
+        </div>
+
         {/* Main Feature Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
           {/* AI Crop Expert */}
           <Card className="group hover:shadow-2xl transition-all duration-300 overflow-hidden border-0 shadow-lg">
             <div className="bg-gradient-to-br from-green-500 to-emerald-600 p-8 text-white relative">
@@ -191,35 +228,8 @@ export default function HomePage() {
           </Card>
         </div>
 
-        {/* Secondary Features */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          {/* Weather & AI */}
-          <Card className="border-0 shadow-lg overflow-hidden">
-            <div className="bg-gradient-to-r from-blue-500 to-sky-600 p-6 text-white">
-              <div className="flex items-center gap-3 mb-4">
-                <CloudRain className="w-8 h-8" />
-                <div>
-                  <h3 className="text-xl font-bold">Weather & AI Insights</h3>
-                  <p className="text-blue-100 text-sm">Live conditions with smart analysis</p>
-                </div>
-              </div>
-            </div>
-            <CardContent className="p-6">
-              <div className="space-y-4">
-                <div>
-                  <p className="font-medium text-gray-800">🌤️ Partly cloudy, 72°F</p>
-                  <p className="text-sm text-gray-600">Perfect planting conditions today</p>
-                </div>
-                <Button 
-                  onClick={() => setLocation('/weather-analysis')}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-                >
-                  View Analysis
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
+        {/* Additional Features */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
           {/* Financial Advisor */}
           <Card className="border-0 shadow-lg overflow-hidden">
             <div className="bg-gradient-to-r from-purple-500 to-indigo-600 p-6 text-white">
@@ -242,6 +252,60 @@ export default function HomePage() {
                   className="w-full bg-purple-600 hover:bg-purple-700 text-white"
                 >
                   Get Advice
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Equipment Marketplace */}
+          <Card className="border-0 shadow-lg overflow-hidden">
+            <div className="bg-gradient-to-r from-emerald-500 to-teal-600 p-6 text-white">
+              <div className="flex items-center gap-3 mb-4">
+                <ShoppingCart className="w-8 h-8" />
+                <div>
+                  <h3 className="text-xl font-bold">Equipment Market</h3>
+                  <p className="text-emerald-100 text-sm">Buy & sell farming equipment</p>
+                </div>
+              </div>
+            </div>
+            <CardContent className="p-6">
+              <div className="space-y-4">
+                <div>
+                  <p className="font-medium text-gray-800">🚜 Latest Equipment</p>
+                  <p className="text-sm text-gray-600">Connect with local farmers</p>
+                </div>
+                <Button 
+                  onClick={() => setLocation('/marketplace')}
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                >
+                  Browse Market
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Settings & Profile */}
+          <Card className="border-0 shadow-lg overflow-hidden">
+            <div className="bg-gradient-to-r from-gray-500 to-slate-600 p-6 text-white">
+              <div className="flex items-center gap-3 mb-4">
+                <User className="w-8 h-8" />
+                <div>
+                  <h3 className="text-xl font-bold">Profile & Settings</h3>
+                  <p className="text-gray-100 text-sm">Manage your account</p>
+                </div>
+              </div>
+            </div>
+            <CardContent className="p-6">
+              <div className="space-y-4">
+                <div>
+                  <p className="font-medium text-gray-800">⚙️ Account Settings</p>
+                  <p className="text-sm text-gray-600">Customize your experience</p>
+                </div>
+                <Button 
+                  onClick={() => setLocation('/settings')}
+                  className="w-full bg-gray-600 hover:bg-gray-700 text-white"
+                >
+                  Manage Profile
                 </Button>
               </div>
             </CardContent>
