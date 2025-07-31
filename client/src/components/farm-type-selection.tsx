@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Tractor, Home, Wheat, Apple, Bird, Leaf, Sprout } from "lucide-react";
+import { Tractor, Home, Wheat, Apple, Bird, Leaf, Sprout, Fish, Building, TreePine, Mountain, Milk, Grape } from "lucide-react";
 
-type FarmType = 'crop' | 'livestock' | 'orchard' | 'mixed' | 'organic' | 'home';
+type FarmType = 'crop' | 'livestock' | 'dairy' | 'orchard' | 'vineyard' | 'aquaculture' | 'greenhouse' | 'mixed' | 'organic' | 'permaculture' | 'ranch' | 'home' | 'house';
 
 interface FarmTypeSelectionProps {
   onSelect: (type: FarmType) => void;
@@ -25,14 +25,49 @@ export default function FarmTypeSelection({ onSelect }: FarmTypeSelectionProps) 
       icon: <Bird className="w-8 h-8" />,
       title: "Livestock Farm",
       description: "Cattle, poultry, and animal husbandry",
-      examples: "Dairy, beef, poultry, pork"
+      examples: "Beef, poultry, pork, sheep"
+    },
+    {
+      type: 'dairy' as FarmType,
+      icon: <Milk className="w-8 h-8" />,
+      title: "Dairy Farm",
+      description: "Milk production and dairy cattle",
+      examples: "Milk, cheese, dairy products"
     },
     {
       type: 'orchard' as FarmType,
       icon: <Apple className="w-8 h-8" />,
-      title: "Orchard/Vineyard",
-      description: "Fruit trees and specialty crops",
-      examples: "Apples, grapes, citrus, nuts"
+      title: "Orchard",
+      description: "Fruit trees and nut production",
+      examples: "Apples, citrus, nuts, stone fruits"
+    },
+    {
+      type: 'vineyard' as FarmType,
+      icon: <Grape className="w-8 h-8" />,
+      title: "Vineyard",
+      description: "Grape growing and wine production",
+      examples: "Wine grapes, table grapes"
+    },
+    {
+      type: 'aquaculture' as FarmType,
+      icon: <Fish className="w-8 h-8" />,
+      title: "Aquaculture",
+      description: "Fish and seafood farming",
+      examples: "Fish, shrimp, oysters, seaweed"
+    },
+    {
+      type: 'greenhouse' as FarmType,
+      icon: <Building className="w-8 h-8" />,
+      title: "Greenhouse",
+      description: "Controlled environment agriculture",
+      examples: "Vegetables, flowers, hydroponic crops"
+    },
+    {
+      type: 'ranch' as FarmType,
+      icon: <Mountain className="w-8 h-8" />,
+      title: "Ranch",
+      description: "Large-scale livestock grazing",
+      examples: "Cattle ranching, sheep stations"
     },
     {
       type: 'mixed' as FarmType,
@@ -47,6 +82,13 @@ export default function FarmTypeSelection({ onSelect }: FarmTypeSelectionProps) 
       title: "Organic Farm",
       description: "Certified organic production",
       examples: "Organic crops, sustainable practices"
+    },
+    {
+      type: 'permaculture' as FarmType,
+      icon: <TreePine className="w-8 h-8" />,
+      title: "Permaculture",
+      description: "Sustainable design principles",
+      examples: "Food forests, regenerative systems"
     }
   ];
 
@@ -76,7 +118,7 @@ export default function FarmTypeSelection({ onSelect }: FarmTypeSelectionProps) 
         {/* Commercial Farms */}
         <div className="mb-12">
           <h2 className="text-2xl font-bold text-green-700 mb-6 text-center">Commercial Farms</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {commercialFarmTypes.map((farm) => (
               <Card 
                 key={farm.type}
@@ -108,8 +150,8 @@ export default function FarmTypeSelection({ onSelect }: FarmTypeSelectionProps) 
 
         {/* Home Gardens */}
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-amber-700 mb-6 text-center">Home Gardening</h2>
-          <div className="max-w-md mx-auto">
+          <h2 className="text-2xl font-bold text-amber-700 mb-6 text-center">Home & Personal Growing</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
             <Card 
               className={`cursor-pointer transition-all duration-300 border-2 hover:shadow-xl transform hover:-translate-y-1 ${
                 selectedType === 'home' 
@@ -134,6 +176,34 @@ export default function FarmTypeSelection({ onSelect }: FarmTypeSelectionProps) 
                 </p>
                 <p className="text-sm text-gray-600 italic">
                   Vegetables, herbs, flowers, small plots
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card 
+              className={`cursor-pointer transition-all duration-300 border-2 hover:shadow-xl transform hover:-translate-y-1 ${
+                selectedType === 'house' 
+                  ? 'border-pink-500 bg-pink-50 shadow-lg' 
+                  : 'border-gray-200 hover:border-pink-300'
+              }`}
+              onClick={() => handleSelect('house')}
+            >
+              <CardHeader className="text-center">
+                <div className={`mx-auto p-4 rounded-full mb-4 ${
+                  selectedType === 'house' 
+                    ? 'bg-pink-500 text-white' 
+                    : 'bg-pink-100 text-pink-600'
+                }`}>
+                  <Home className="w-8 h-8" />
+                </div>
+                <CardTitle className="text-xl text-pink-800">House Plants</CardTitle>
+              </CardHeader>
+              <CardContent className="text-center">
+                <p className="text-gray-700 mb-3 font-medium">
+                  Indoor plants and container growing
+                </p>
+                <p className="text-sm text-gray-600 italic">
+                  Houseplants, herbs, windowsill gardens
                 </p>
               </CardContent>
             </Card>

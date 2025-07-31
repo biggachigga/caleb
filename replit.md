@@ -181,7 +181,9 @@ The application is designed for easy deployment on platforms like Replit, with s
 - ✅ Enhanced premium design with modern gradients, shadows, and professional styling
 - ✅ Updated subscription pricing to $15/month with 14-day free trial
 - ✅ Added premium upgrade banner and call-to-action elements throughout the app
-- ✅ Updated farm type selection with multiple commercial farm types (crop, livestock, orchard, mixed, organic)
+- ✅ Updated farm type selection with multiple commercial farm types (crop, livestock, orchard, mixed, organic)  
+- ✅ Expanded to 11 commercial farm types: crop, livestock, dairy, orchard, vineyard, aquaculture, greenhouse, ranch, mixed, organic, permaculture
+- ✅ Added house plants option alongside home gardening for indoor growing
 - ✅ Separated commercial farms from home gardening with distinct categories
 - ✅ Added premium features with faster DeepSeek R1 models for premium users
 - ✅ Regular users get standard DeepSeek, premium users get faster R1 models
