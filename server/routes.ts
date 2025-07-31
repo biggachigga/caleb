@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { getCropAdvice, analyzePestImage, generateBudgetInsights } from "./services/openai";
+import { getCropAdvice, analyzePestImage, generateBudgetInsights } from "./services/deepseek";
 import { insertCropAdvisorySchema, insertPestDetectionSchema, insertExpenseSchema } from "@shared/schema";
 import multer from "multer";
 import Stripe from "stripe";

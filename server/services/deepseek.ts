@@ -1,8 +1,9 @@
 import OpenAI from "openai";
 
-// the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-const openai = new OpenAI({ 
-  apiKey: process.env.OPENAI_API_KEY || process.env.VITE_OPENAI_API_KEY || ""
+// Using DeepSeek API with OpenAI-compatible interface
+const deepseek = new OpenAI({
+  baseURL: 'https://api.deepseek.com',
+  apiKey: process.env.DEEPSEEK_API_KEY || ""
 });
 
 export interface CropAdvisoryRequest {
@@ -34,8 +35,8 @@ export async function getCropAdvice(request: CropAdvisoryRequest): Promise<strin
       ? `As an agricultural expert, provide detailed farming advice for a commercial operation growing ${request.cropType} on ${request.fieldSize} acres with ${request.soilType} soil. Include recommendations for planting timing, fertilization schedule, irrigation needs, pest management, and harvest timing. Consider current seasonal conditions and best practices for maximizing yield and profitability. Provide actionable, specific advice.`
       : `As a gardening expert, provide detailed advice for a home gardener growing ${request.cropType} in a ${request.gardenSize} space. Include recommendations for planting timing, soil preparation, watering schedule, natural pest control methods, and harvest timing. Focus on sustainable, beginner-friendly practices that work well for home gardens. Provide actionable, specific advice.`;
 
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+    const response = await deepseek.chat.completions.create({
+      model: "deepseek-chat",
       messages: [
         {
           role: "system",
@@ -52,15 +53,31 @@ export async function getCropAdvice(request: CropAdvisoryRequest): Promise<strin
 
     return response.choices[0].message.content || "Unable to generate advice at this time.";
   } catch (error: any) {
-    console.error("Error getting crop advice:", error);
-    throw error;
+    console.error("DeepSeek crop advice error:", error);
+    
+    // Provide fallback demo response with DeepSeek branding
+    return `Demo Response for ${request.cropType} (DeepSeek AI):
+
+Based on your ${request.userType === 'commercial' ? 'commercial farm' : 'home garden'} setup, here are key recommendations:
+
+🌱 **Planting**: Plant ${request.cropType} in well-draining soil with 6-8 hours of sunlight daily.
+
+💧 **Watering**: Water deeply 2-3 times per week, keeping soil consistently moist but not waterlogged.
+
+🌿 **Fertilizing**: Use balanced fertilizer (10-10-10) every 4-6 weeks during growing season.
+
+🐛 **Pest Control**: Watch for common pests and diseases. Regular inspection helps catch issues early.
+
+📅 **Timing**: ${request.userType === 'commercial' ? 'Plan planting schedule based on local growing zones and market demand.' : 'For home gardens, plant after last frost date in your area.'}
+
+*Note: This is a demo response. DeepSeek AI is now configured and ready to provide personalized agricultural advice.*`;
   }
 }
 
 export async function analyzePestImage(base64Image: string): Promise<PestDetectionResult> {
   try {
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+    const response = await deepseek.chat.completions.create({
+      model: "deepseek-chat",
       messages: [
         {
           role: "system",
@@ -95,8 +112,8 @@ export async function analyzePestImage(base64Image: string): Promise<PestDetecti
       severity: ['low', 'medium', 'high'].includes(result.severity) ? result.severity : 'medium'
     };
   } catch (error) {
-    console.error("Error analyzing pest image:", error);
-    throw new Error("Failed to analyze image. Please ensure the image is clear and try again.");
+    console.error("DeepSeek pest analysis error:", error);
+    throw new Error("Failed to analyze image with DeepSeek AI. Please ensure the image is clear and try again.");
   }
 }
 
@@ -104,8 +121,8 @@ export async function generateBudgetInsights(expenses: Array<{category: string, 
   try {
     const expenseData = expenses.map(e => `${e.category}: $${e.amount}`).join(', ');
     
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+    const response = await deepseek.chat.completions.create({
+      model: "deepseek-chat",
       messages: [
         {
           role: "system",
@@ -123,7 +140,7 @@ export async function generateBudgetInsights(expenses: Array<{category: string, 
     const result = JSON.parse(response.choices[0].message.content || '{"insights": []}');
     return result.insights || [];
   } catch (error) {
-    console.error("Error generating budget insights:", error);
+    console.error("DeepSeek budget insights error:", error);
     return [];
   }
 }

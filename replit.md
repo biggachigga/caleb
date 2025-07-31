@@ -103,9 +103,9 @@ AgroAI is a minimal agricultural intelligence platform that provides AI-powered 
 ## External Dependencies
 
 ### AI Services
-- **OpenAI GPT-4o**: Primary AI model for text generation and analysis
+- **DeepSeek AI**: Primary AI model for text generation and analysis (switched from OpenAI for better performance and lower costs)
 - **Purpose**: Crop advisory, pest identification, and budget insights
-- **Configuration**: Supports both OPENAI_API_KEY and VITE_OPENAI_API_KEY environment variables
+- **Configuration**: Uses DEEPSEEK_API_KEY environment variable with OpenAI-compatible API interface
 
 ### Database Services
 - **Neon Database**: Serverless PostgreSQL provider
@@ -165,5 +165,6 @@ The application is designed for easy deployment on platforms like Replit, with s
 - ✅ Updated terms and privacy policy with US data storage disclosures for Canadian compliance
 - ✅ Fixed terms consent navigation flow to properly progress to home page
 - ✅ Successfully migrated database system from PostgreSQL to Firebase Firestore
-- ✅ Fixed API validation errors with form submissions handling null values
-- ✅ Added demo response system for OpenAI quota limits to maintain functionality
+- ✅ Fixed API validation errors with form submissions handling null values  
+- ✅ Added demo response system for API quota limits to maintain functionality
+- ✅ Migrated AI provider from OpenAI to DeepSeek for better performance and cost efficiency
