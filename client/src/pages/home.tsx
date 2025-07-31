@@ -7,15 +7,29 @@ import CropAdvisoryForm from "@/components/crop-advisor-form";
 import { useLocation } from "wouter";
 
 export default function HomePage() {
-  const [userMode, setUserMode] = useState<'commercial' | 'home'>('commercial');
+  const [farmType, setFarmType] = useState<'crop' | 'livestock' | 'orchard' | 'mixed' | 'organic' | 'home'>('crop');
   const [, setLocation] = useLocation();
 
   useEffect(() => {
-    const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
-    if (savedMode) {
-      setUserMode(savedMode);
+    const savedType = localStorage.getItem('agroai_farm_type') as 'crop' | 'livestock' | 'orchard' | 'mixed' | 'organic' | 'home' | null;
+    if (savedType) {
+      setFarmType(savedType);
     }
   }, []);
+
+  const isCommercial = farmType !== 'home';
+  
+  const getFarmTitle = () => {
+    switch (farmType) {
+      case 'crop': return 'Crop Farm Dashboard';
+      case 'livestock': return 'Livestock Farm Dashboard';
+      case 'orchard': return 'Orchard Management';
+      case 'mixed': return 'Mixed Farm Dashboard';
+      case 'organic': return 'Organic Farm Dashboard';
+      case 'home': return 'Garden Management Hub';
+      default: return 'Farm Dashboard';
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-amber-50">
@@ -34,17 +48,15 @@ export default function HomePage() {
             </div>
             <div className="flex items-center space-x-4">
               <div className="bg-amber-500/90 px-4 py-2 rounded-full text-sm flex items-center shadow-lg">
-                {userMode === 'commercial' ? (
-                  <>
-                    <Tractor className="w-4 h-4 mr-2" />
-                    <span className="font-medium">Commercial Farm</span>
-                  </>
-                ) : (
-                  <>
-                    <Home className="w-4 h-4 mr-2" />
-                    <span className="font-medium">Home Garden</span>
-                  </>
-                )}
+                {isCommercial ? <Tractor className="w-4 h-4 mr-2" /> : <Home className="w-4 h-4 mr-2" />}
+                <span className="font-medium">
+                  {farmType === 'crop' && 'Crop Farm'}
+                  {farmType === 'livestock' && 'Livestock Farm'}
+                  {farmType === 'orchard' && 'Orchard/Vineyard'}
+                  {farmType === 'mixed' && 'Mixed Farm'}
+                  {farmType === 'organic' && 'Organic Farm'}
+                  {farmType === 'home' && 'Home Garden'}
+                </span>
               </div>
             </div>
           </div>
@@ -57,10 +69,10 @@ export default function HomePage() {
         <section className="mb-8">
           <div className="text-center mb-8">
             <h2 className="text-3xl font-bold text-green-800 mb-2">
-              {userMode === 'commercial' ? 'Farm Command Center' : 'Garden Management Hub'}
+              {getFarmTitle()}
             </h2>
             <p className="text-gray-600 text-lg">
-              Your intelligent {userMode === 'commercial' ? 'farming' : 'gardening'} companion
+              Your intelligent {isCommercial ? 'farming' : 'gardening'} companion
             </p>
           </div>
           
@@ -104,7 +116,7 @@ export default function HomePage() {
                   </div>
                   <div>
                     <p className="text-sm text-gray-600 font-medium">
-                      {userMode === 'commercial' ? 'Active Crops' : 'Plants Growing'}
+                      {isCommercial ? 'Active Crops' : 'Plants Growing'}
                     </p>
                     <p className="text-3xl font-bold text-green-800">--</p>
                   </div>
@@ -131,7 +143,7 @@ export default function HomePage() {
         {/* Main Features */}
         <section className="space-y-6">
           {/* AI Crop Advisor - Form and Chat */}
-          <CropAdvisoryForm userMode={userMode} />
+          <CropAdvisoryForm userMode={isCommercial ? 'commercial' : 'home'} />
           
           {/* Quick Action Cards */}
           {/* Premium Upgrade Banner */}
@@ -145,10 +157,10 @@ export default function HomePage() {
                     </div>
                     <div>
                       <h3 className="text-2xl font-bold text-emerald-800 mb-1">
-                        🎉 Get AgroIntel Premium
+                        Upgrade to AgroIntel Premium
                       </h3>
                       <p className="text-emerald-700 font-medium">
-                        14-day FREE trial • Advanced AI • $15/month after trial
+                        Unlock all features • Advanced AI • Priority support
                       </p>
                     </div>
                   </div>
@@ -156,7 +168,7 @@ export default function HomePage() {
                     onClick={() => setLocation('/subscription')}
                     className="bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-bold px-6 py-3 text-lg shadow-xl transform hover:scale-105 transition-all duration-300"
                   >
-                    Start FREE Trial
+                    Go Premium
                   </Button>
                 </div>
               </div>
@@ -185,10 +197,15 @@ export default function HomePage() {
                 </Button>
               </CardContent>
             </Card>
-            <Card 
-              className="cursor-pointer hover:shadow-xl transition-all border-2 border-red-300 hover:border-red-400"
-              onClick={() => setLocation('/pest-detection')}
-            >
+            <Card className="relative cursor-pointer hover:shadow-xl transition-all border-2 border-red-300 hover:border-red-400 opacity-60">
+              <div className="absolute inset-0 bg-gray-900/20 rounded-lg flex items-center justify-center z-10">
+                <div className="bg-white px-6 py-3 rounded-full shadow-lg">
+                  <div className="flex items-center gap-2">
+                    <Crown className="w-5 h-5 text-emerald-600" />
+                    <span className="font-bold text-emerald-800">Premium Only</span>
+                  </div>
+                </div>
+              </div>
               <CardHeader className="bg-gradient-to-r from-red-600 to-red-700 text-white">
                 <CardTitle className="flex items-center gap-3">
                   <div className="bg-white/20 p-2 rounded-lg">
@@ -202,15 +219,20 @@ export default function HomePage() {
                   📸 AI-powered detection of pests, diseases, and plant problems
                 </p>
                 <Button className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-3">
-                  Scan Plant
+                  Premium Feature
                 </Button>
               </CardContent>
             </Card>
 
-            <Card 
-              className="cursor-pointer hover:shadow-xl transition-all border-2 border-amber-300 hover:border-amber-400"
-              onClick={() => setLocation('/expenses')}
-            >
+            <Card className="relative cursor-pointer hover:shadow-xl transition-all border-2 border-amber-300 hover:border-amber-400 opacity-60">
+              <div className="absolute inset-0 bg-gray-900/20 rounded-lg flex items-center justify-center z-10">
+                <div className="bg-white px-6 py-3 rounded-full shadow-lg">
+                  <div className="flex items-center gap-2">
+                    <Crown className="w-5 h-5 text-emerald-600" />
+                    <span className="font-bold text-emerald-800">Premium Only</span>
+                  </div>
+                </div>
+              </div>
               <CardHeader className="bg-gradient-to-r from-amber-600 to-amber-700 text-white">
                 <CardTitle className="flex items-center gap-3">
                   <div className="bg-white/20 p-2 rounded-lg">
@@ -224,15 +246,20 @@ export default function HomePage() {
                   💰 Track expenses and get smart financial insights
                 </p>
                 <Button className="w-full bg-amber-600 hover:bg-amber-700 text-white font-medium py-3">
-                  Manage Budget
+                  Premium Feature
                 </Button>
               </CardContent>
             </Card>
 
-            <Card 
-              className="cursor-pointer hover:shadow-xl transition-all border-2 border-blue-300 hover:border-blue-400"
-              onClick={() => setLocation('/financial-advisor')}
-            >
+            <Card className="relative cursor-pointer hover:shadow-xl transition-all border-2 border-blue-300 hover:border-blue-400 opacity-60">
+              <div className="absolute inset-0 bg-gray-900/20 rounded-lg flex items-center justify-center z-10">
+                <div className="bg-white px-6 py-3 rounded-full shadow-lg">
+                  <div className="flex items-center gap-2">
+                    <Crown className="w-5 h-5 text-emerald-600" />
+                    <span className="font-bold text-emerald-800">Premium Only</span>
+                  </div>
+                </div>
+              </div>
               <CardHeader className="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
                 <CardTitle className="flex items-center gap-3">
                   <div className="bg-white/20 p-2 rounded-lg">
@@ -246,17 +273,22 @@ export default function HomePage() {
                   📈 Personalized financial planning and investment strategies
                 </p>
                 <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3">
-                  Plan Finances
+                  Premium Feature
                 </Button>
               </CardContent>
             </Card>
 
 
 
-            <Card 
-              className="cursor-pointer hover:shadow-xl transition-all border-2 border-emerald-300 hover:border-emerald-400"
-              onClick={() => setLocation('/marketplace')}
-            >
+            <Card className="relative cursor-pointer hover:shadow-xl transition-all border-2 border-emerald-300 hover:border-emerald-400 opacity-60">
+              <div className="absolute inset-0 bg-gray-900/20 rounded-lg flex items-center justify-center z-10">
+                <div className="bg-white px-6 py-3 rounded-full shadow-lg">
+                  <div className="flex items-center gap-2">
+                    <Crown className="w-5 h-5 text-emerald-600" />
+                    <span className="font-bold text-emerald-800">Premium Only</span>
+                  </div>
+                </div>
+              </div>
               <CardHeader className="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white">
                 <CardTitle className="flex items-center gap-3">
                   <div className="bg-white/20 p-2 rounded-lg">

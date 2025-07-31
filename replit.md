@@ -181,3 +181,7 @@ The application is designed for easy deployment on platforms like Replit, with s
 - ✅ Enhanced premium design with modern gradients, shadows, and professional styling
 - ✅ Updated subscription pricing to $15/month with 14-day free trial
 - ✅ Added premium upgrade banner and call-to-action elements throughout the app
+- ✅ Updated farm type selection with multiple commercial farm types (crop, livestock, orchard, mixed, organic)
+- ✅ Separated commercial farms from home gardening with distinct categories
+- ✅ Restricted free users to only AI plant advice - all other features require premium
+- ✅ Removed free trial from home page - moved to subscription page only

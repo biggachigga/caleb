@@ -12,6 +12,7 @@ import SubscriptionPage from "@/pages/subscription-premium";
 import Marketplace from "@/pages/marketplace";
 import FinancialAdvisor from "@/pages/financial-advisor";
 import CropAdvisor from "@/pages/crop-advisor";
+import FarmTypeSelection from "@/components/farm-type-selection";
 
 import ModeSelection from "@/components/mode-selection";
 import TermsConsent from "@/components/terms-consent";
@@ -26,6 +27,7 @@ function Router() {
       <Route path="/marketplace" component={Marketplace} />
       <Route path="/financial-advisor" component={FinancialAdvisor} />
       <Route path="/crop-advisor" component={CropAdvisor} />
+      <Route path="/farm-selection" component={FarmTypeSelection} />
 
       <Route component={NotFound} />
     </Switch>
