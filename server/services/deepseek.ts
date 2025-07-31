@@ -1,15 +1,21 @@
 import OpenAI from "openai";
 
-// Using DeepSeek API with OpenAI-compatible interface
+// Using DeepSeek API v2 with OpenAI-compatible interface
 const deepseek = new OpenAI({
-  baseURL: 'https://api.deepseek.com',
-  apiKey: process.env.DEEPSEEK_API_KEY || ""
+  baseURL: 'https://api.deepseek.com/v1',
+  apiKey: process.env.DEEPSEEK_API_KEY || "",
+  defaultHeaders: {
+    'User-Agent': 'AgroIntel/1.0'
+  }
 });
 
 // Premium DeepSeek with faster R1 model
 const premiumDeepseek = new OpenAI({
-  baseURL: 'https://api.deepseek.com',
-  apiKey: process.env.DEEPSEEK_API_KEY || ""
+  baseURL: 'https://api.deepseek.com/v1',
+  apiKey: process.env.DEEPSEEK_API_KEY || "",
+  defaultHeaders: {
+    'User-Agent': 'AgroIntel/1.0'
+  }
 });
 
 export interface CropAdvisoryRequest {
@@ -44,8 +50,8 @@ export async function getCropAdvice(request: CropAdvisoryRequest): Promise<strin
 
     // Use premium model for faster responses if user has premium
     const client = request.isPremium ? premiumDeepseek : deepseek;
-    const model = request.isPremium ? "deepseek-r1-distill-llama-70b" : "deepseek-chat";
-    const maxTokens = request.isPremium ? 800 : 500;
+    const model = request.isPremium ? "deepseek-r1" : "deepseek-chat";
+    const maxTokens = request.isPremium ? 1000 : 600;
 
     const response = await client.chat.completions.create({
       model: model,
@@ -88,10 +94,13 @@ Based on your ${request.userType === 'commercial' ? 'commercial farm' : 'home ga
   }
 }
 
-export async function analyzePestImage(base64Image: string): Promise<PestDetectionResult> {
+export async function analyzePestImage(base64Image: string, isPremium: boolean = false): Promise<PestDetectionResult> {
   try {
-    const response = await deepseek.chat.completions.create({
-      model: "deepseek-chat",
+    const client = isPremium ? premiumDeepseek : deepseek;
+    const model = isPremium ? "deepseek-r1" : "deepseek-chat";
+    
+    const response = await client.chat.completions.create({
+      model: model,
       messages: [
         {
           role: "system",
@@ -114,7 +123,7 @@ export async function analyzePestImage(base64Image: string): Promise<PestDetecti
         }
       ],
       response_format: { type: "json_object" },
-      max_tokens: 300
+      max_tokens: isPremium ? 400 : 300
     });
 
     const result = JSON.parse(response.choices[0].message.content || '{}');
@@ -131,12 +140,14 @@ export async function analyzePestImage(base64Image: string): Promise<PestDetecti
   }
 }
 
-export async function generateBudgetInsights(expenses: Array<{category: string, amount: number}>): Promise<BudgetInsight[]> {
+export async function generateBudgetInsights(expenses: Array<{category: string, amount: number}>, isPremium: boolean = false): Promise<BudgetInsight[]> {
   try {
     const expenseData = expenses.map(e => `${e.category}: $${e.amount}`).join(', ');
+    const client = isPremium ? premiumDeepseek : deepseek;
+    const model = isPremium ? "deepseek-r1" : "deepseek-chat";
     
-    const response = await deepseek.chat.completions.create({
-      model: "deepseek-chat",
+    const response = await client.chat.completions.create({
+      model: model,
       messages: [
         {
           role: "system",
@@ -148,7 +159,7 @@ export async function generateBudgetInsights(expenses: Array<{category: string, 
         }
       ],
       response_format: { type: "json_object" },
-      max_tokens: 400
+      max_tokens: isPremium ? 500 : 400
     });
 
     const result = JSON.parse(response.choices[0].message.content || '{"insights": []}');

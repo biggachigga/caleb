@@ -184,5 +184,8 @@ The application is designed for easy deployment on platforms like Replit, with s
 - ✅ Updated farm type selection with multiple commercial farm types (crop, livestock, orchard, mixed, organic)
 - ✅ Separated commercial farms from home gardening with distinct categories
 - ✅ Added premium features with faster DeepSeek R1 models for premium users
-- ✅ Regular users get standard DeepSeek, premium users get faster R1 distill models
+- ✅ Regular users get standard DeepSeek, premium users get faster R1 models
 - ✅ Premium upgrade banner highlights faster AI responses and advanced processing
+- ✅ Updated DeepSeek API to use v1 endpoint with enhanced configuration
+- ✅ Added seller profile pictures to marketplace with gradient circles showing initials
+- ✅ Cleaned up dashboard design with reduced spacing and more compact layout
