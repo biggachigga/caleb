@@ -19,7 +19,7 @@ export default function BottomNavigation() {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-2 z-40">
-      <div className="flex justify-around items-center max-w-md mx-auto">
+      <div className="flex justify-evenly items-center w-full max-w-lg mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = location === item.path;
@@ -28,7 +28,7 @@ export default function BottomNavigation() {
             <button
               key={item.path}
               onClick={() => setLocation(item.path)}
-              className={`flex flex-col items-center py-2 px-3 transition-colors ${
+              className={`flex flex-col items-center py-2 px-4 transition-colors flex-1 ${
                 isActive ? "text-primary" : "text-gray-500 hover:text-primary"
               }`}
             >

@@ -118,7 +118,7 @@ export default function HomePage() {
         <div className="bg-white rounded-3xl p-8 mb-8 shadow-xl border border-green-100">
           <div className="text-center">
             <h2 className="text-3xl font-bold text-green-800 mb-4">
-              Welcome to {getFarmTitle()}
+              Welcome{currentUser?.firstName ? `, ${currentUser.firstName}` : ''}
             </h2>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
               Your AI-powered farming companion. Get expert advice, track expenses, and grow better crops with intelligent insights.
