@@ -18,26 +18,31 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 to-amber-50">
       {/* Header */}
-      <header className="bg-primary text-white shadow-lg sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4">
+      <header className="bg-gradient-to-r from-green-700 to-green-800 text-white shadow-xl sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <Sprout className="w-6 h-6" />
-              <h1 className="text-xl font-bold">AgroAI</h1>
+              <div className="bg-white/20 p-2 rounded-lg">
+                <Tractor className="w-7 h-7" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold tracking-wide">AgroIntel</h1>
+                <p className="text-green-100 text-sm">Smart Farming Intelligence</p>
+              </div>
             </div>
             <div className="flex items-center space-x-4">
-              <div className="bg-secondary px-3 py-1 rounded-full text-sm flex items-center">
+              <div className="bg-amber-500/90 px-4 py-2 rounded-full text-sm flex items-center shadow-lg">
                 {userMode === 'commercial' ? (
                   <>
-                    <Tractor className="w-4 h-4 mr-1" />
-                    <span>Commercial Farm</span>
+                    <Tractor className="w-4 h-4 mr-2" />
+                    <span className="font-medium">Commercial Farm</span>
                   </>
                 ) : (
                   <>
-                    <Home className="w-4 h-4 mr-1" />
-                    <span>Home Garden</span>
+                    <Home className="w-4 h-4 mr-2" />
+                    <span className="font-medium">Home Garden</span>
                   </>
                 )}
               </div>
@@ -50,53 +55,57 @@ export default function HomePage() {
       <main className="container mx-auto px-4 py-6 pb-24">
         {/* Dashboard Overview */}
         <section className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">
-            {userMode === 'commercial' ? 'Farm Dashboard' : 'Garden Dashboard'}
-          </h2>
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-bold text-green-800 mb-2">
+              {userMode === 'commercial' ? 'Farm Command Center' : 'Garden Management Hub'}
+            </h2>
+            <p className="text-gray-600 text-lg">
+              Your intelligent {userMode === 'commercial' ? 'farming' : 'gardening'} companion
+            </p>
+          </div>
           
           {/* Weather Alert */}
-          <Card className="mb-6 overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-blue-500 to-blue-600 text-white">
+          <Card className="mb-6 overflow-hidden border-2 border-blue-200 shadow-lg">
+            <CardHeader className="bg-gradient-to-r from-blue-600 to-sky-600 text-white">
               <CardTitle className="flex items-center gap-2">
-                <CloudRain className="w-5 h-5" />
-                Weather Alert
+                <CloudRain className="w-6 h-6" />
+                Weather Conditions
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-4">
-              <p className="text-sm text-gray-700">
-                Check local weather conditions before planning outdoor activities. 
-                Consider current seasonal patterns for optimal plant care.
+            <CardContent className="p-5">
+              <p className="text-gray-700 font-medium">
+                🌤️ Check local weather before field work. Consider seasonal patterns for optimal growing conditions.
               </p>
             </CardContent>
           </Card>
 
           {/* Quick Stats */}
-          <div className="grid grid-cols-2 gap-4 mb-6">
-            <Card>
+          <div className="grid grid-cols-2 gap-4 mb-8">
+            <Card className="border-2 border-green-200 shadow-lg">
               <CardContent className="p-6">
                 <div className="flex items-center">
-                  <div className="bg-primary bg-opacity-10 p-3 rounded-full mr-4">
-                    <Sprout className="w-6 h-6 text-primary" />
+                  <div className="bg-green-100 p-4 rounded-xl mr-4">
+                    <Sprout className="w-7 h-7 text-green-700" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-gray-600 font-medium">
                       {userMode === 'commercial' ? 'Active Crops' : 'Plants Growing'}
                     </p>
-                    <p className="text-2xl font-bold text-gray-800">--</p>
+                    <p className="text-3xl font-bold text-green-800">--</p>
                   </div>
                 </div>
               </CardContent>
             </Card>
             
-            <Card>
+            <Card className="border-2 border-amber-200 shadow-lg">
               <CardContent className="p-6">
                 <div className="flex items-center">
-                  <div className="bg-secondary bg-opacity-10 p-3 rounded-full mr-4">
-                    <DollarSign className="w-6 h-6 text-secondary" />
+                  <div className="bg-amber-100 p-4 rounded-xl mr-4">
+                    <DollarSign className="w-7 h-7 text-amber-700" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Monthly Budget</p>
-                    <p className="text-2xl font-bold text-gray-800">$0</p>
+                    <p className="text-sm text-gray-600 font-medium">Monthly Budget</p>
+                    <p className="text-3xl font-bold text-amber-800">$0</p>
                   </div>
                 </div>
               </CardContent>
@@ -106,102 +115,115 @@ export default function HomePage() {
 
         {/* Main Features */}
         <section className="space-y-6">
+          {/* AI Crop Advisor - Form and Chat */}
+          <CropAdvisoryForm userMode={userMode} />
+          
           {/* Quick Action Cards */}
           <div className="grid grid-cols-1 gap-4">
             <Card 
-              className="cursor-pointer hover:shadow-lg transition-shadow"
+              className="cursor-pointer hover:shadow-xl transition-all border-2 border-green-300 hover:border-green-400"
               onClick={() => setLocation('/crop-advisor')}
             >
-              <CardHeader className="bg-gradient-to-r from-primary to-green-600 text-white">
-                <CardTitle className="flex items-center gap-2">
-                  <Sprout className="w-5 h-5" />
-                  AI Crop Advisor Chat
+              <CardHeader className="bg-gradient-to-r from-green-600 to-green-700 text-white">
+                <CardTitle className="flex items-center gap-3">
+                  <div className="bg-white/20 p-2 rounded-lg">
+                    <Sprout className="w-5 h-5" />
+                  </div>
+                  Chat with AI Expert
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-4">
-                <p className="text-sm text-gray-600 mb-3">
-                  Chat with AI for detailed farming advice and plant guidance
+              <CardContent className="p-5">
+                <p className="text-gray-700 mb-4 font-medium">
+                  💬 Have detailed conversations about your crops and growing challenges
                 </p>
-                <Button className="w-full bg-primary hover:bg-green-700 text-white">
-                  Start Chat
+                <Button className="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-3">
+                  Start Conversation
                 </Button>
               </CardContent>
             </Card>
             <Card 
-              className="cursor-pointer hover:shadow-lg transition-shadow"
+              className="cursor-pointer hover:shadow-xl transition-all border-2 border-red-300 hover:border-red-400"
               onClick={() => setLocation('/pest-detection')}
             >
-              <CardHeader className="bg-gradient-to-r from-red-500 to-red-600 text-white">
-                <CardTitle className="flex items-center gap-2">
-                  <AlertTriangle className="w-5 h-5" />
-                  Pest & Disease Detection
+              <CardHeader className="bg-gradient-to-r from-red-600 to-red-700 text-white">
+                <CardTitle className="flex items-center gap-3">
+                  <div className="bg-white/20 p-2 rounded-lg">
+                    <AlertTriangle className="w-5 h-5" />
+                  </div>
+                  Plant Health Scanner
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-4">
-                <p className="text-sm text-gray-600 mb-3">
-                  AI-powered image analysis for plant health issues
+              <CardContent className="p-5">
+                <p className="text-gray-700 mb-4 font-medium">
+                  📸 AI-powered detection of pests, diseases, and plant problems
                 </p>
-                <Button className="w-full bg-red-500 hover:bg-red-600 text-white">
+                <Button className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-3">
                   Scan Plant
                 </Button>
               </CardContent>
             </Card>
 
             <Card 
-              className="cursor-pointer hover:shadow-lg transition-shadow"
+              className="cursor-pointer hover:shadow-xl transition-all border-2 border-amber-300 hover:border-amber-400"
               onClick={() => setLocation('/expenses')}
             >
-              <CardHeader className="bg-gradient-to-r from-secondary to-amber-600 text-white">
-                <CardTitle className="flex items-center gap-2">
-                  <DollarSign className="w-5 h-5" />
-                  Budget & Expense Tracker
+              <CardHeader className="bg-gradient-to-r from-amber-600 to-amber-700 text-white">
+                <CardTitle className="flex items-center gap-3">
+                  <div className="bg-white/20 p-2 rounded-lg">
+                    <DollarSign className="w-5 h-5" />
+                  </div>
+                  Budget Tracker
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-4">
-                <p className="text-sm text-gray-600 mb-3">
-                  Track expenses and get AI-powered financial insights
+              <CardContent className="p-5">
+                <p className="text-gray-700 mb-4 font-medium">
+                  💰 Track expenses and get smart financial insights
                 </p>
-                <Button className="w-full bg-secondary hover:bg-amber-700 text-white">
+                <Button className="w-full bg-amber-600 hover:bg-amber-700 text-white font-medium py-3">
                   Manage Budget
                 </Button>
               </CardContent>
             </Card>
 
             <Card 
-              className="cursor-pointer hover:shadow-lg transition-shadow"
+              className="cursor-pointer hover:shadow-xl transition-all border-2 border-blue-300 hover:border-blue-400"
               onClick={() => setLocation('/financial-advisor')}
             >
-              <CardHeader className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
-                <CardTitle className="flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5" />
-                  AI Financial Advisor
+              <CardHeader className="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
+                <CardTitle className="flex items-center gap-3">
+                  <div className="bg-white/20 p-2 rounded-lg">
+                    <TrendingUp className="w-5 h-5" />
+                  </div>
+                  Financial Advisor
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-4">
-                <p className="text-sm text-gray-600 mb-3">
-                  Get personalized financial planning and investment advice
+              <CardContent className="p-5">
+                <p className="text-gray-700 mb-4 font-medium">
+                  📈 Personalized financial planning and investment strategies
                 </p>
-                <Button className="w-full bg-blue-600 hover:bg-indigo-700 text-white">
+                <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3">
                   Plan Finances
                 </Button>
               </CardContent>
             </Card>
 
             <Card 
-              className="cursor-pointer hover:shadow-lg transition-shadow"
+              className="cursor-pointer hover:shadow-xl transition-all border-2 border-emerald-300 hover:border-emerald-400"
               onClick={() => setLocation('/marketplace')}
             >
-              <CardHeader className="bg-gradient-to-r from-green-600 to-emerald-700 text-white">
-                <CardTitle className="flex items-center gap-2">
-                  <DollarSign className="w-5 h-5" />
+              <CardHeader className="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white">
+                <CardTitle className="flex items-center gap-3">
+                  <div className="bg-white/20 p-2 rounded-lg">
+                    <Tractor className="w-5 h-5" />
+                  </div>
                   Equipment Marketplace
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-4">
-                <p className="text-sm text-gray-600 mb-3">
-                  Buy, sell & trade farming equipment with other farmers
+              <CardContent className="p-5">
+                <p className="text-gray-700 mb-4 font-medium">
+                  🚜 Buy, sell & trade farming equipment with other farmers
                 </p>
-                <Button className="w-full bg-green-600 hover:bg-emerald-700 text-white">
+                <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3">
                   Browse Equipment
                 </Button>
               </CardContent>

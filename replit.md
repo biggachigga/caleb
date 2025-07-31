@@ -1,8 +1,8 @@
-# AgroAI - Agricultural Intelligence Platform
+# AgroIntel - Agricultural Intelligence Platform
 
 ## Overview
 
-AgroAI is a minimal agricultural intelligence platform that provides AI-powered crop advisory services, pest detection capabilities, and expense tracking for both commercial farmers and home gardeners. The application uses modern web technologies to deliver personalized agricultural insights through a mobile-first interface.
+AgroIntel is a farmer-friendly agricultural intelligence platform that provides AI-powered crop advisory services, pest detection capabilities, and expense tracking for both commercial farmers and home gardeners. The application features a modern yet practical design optimized for agricultural professionals, with both form-based tools and chat interfaces for detailed guidance.
 
 **Key Philosophy**: This is a simplified, minimal version focused on core AI-driven farming assistance without overwhelming complexity.
 

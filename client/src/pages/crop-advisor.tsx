@@ -123,17 +123,21 @@ What would you like to know about your crops or garden?`,
   }, [messages, isTyping]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 to-amber-50">
       <div className="container mx-auto px-4 py-6 pb-20">
         <div className="max-w-4xl mx-auto">
-          <Card className="h-[calc(100vh-180px)] flex flex-col">
-            <CardHeader className="bg-gradient-to-r from-green-600 to-emerald-700 text-white">
-              <CardTitle className="flex items-center gap-2">
-                <Sprout className="w-6 h-6" />
-                AI Crop Advisor Chat
-                <span className="text-sm font-normal opacity-90">
-                  ({userMode === 'commercial' ? 'Commercial Farm' : 'Home Garden'})
-                </span>
+          <Card className="h-[calc(100vh-180px)] flex flex-col border-2 border-green-200 shadow-xl">
+            <CardHeader className="bg-gradient-to-r from-green-700 to-green-800 text-white">
+              <CardTitle className="flex items-center gap-3">
+                <div className="bg-white/20 p-2 rounded-lg">
+                  <Sprout className="w-6 h-6" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold">AgroIntel AI Expert</h2>
+                  <p className="text-green-100 text-sm">
+                    {userMode === 'commercial' ? 'Commercial Farming Assistant' : 'Home Garden Advisor'}
+                  </p>
+                </div>
               </CardTitle>
             </CardHeader>
             
