@@ -84,9 +84,13 @@ export default function HomePage() {
               </div>
             </div>
             <div className="flex items-center space-x-4">
-              <div className="bg-amber-500/90 px-4 py-2 rounded-full text-sm flex items-center shadow-lg">
+              {/* Combined Farm Type and Change Button */}
+              <Button 
+                onClick={() => setShowFarmTypeSelection(true)}
+                className="bg-amber-500/90 hover:bg-amber-600/90 text-white px-4 py-2 text-sm flex items-center shadow-lg transition-all duration-200"
+              >
                 {isCommercial ? <Tractor className="w-4 h-4 mr-2" /> : <Home className="w-4 h-4 mr-2" />}
-                <span className="font-medium">
+                <span className="font-medium mr-2">
                   {farmType === 'grain-crop' && 'Grain Crops'}
                   {farmType === 'vegetable-crop' && 'Vegetables'}
                   {farmType === 'fruit-crop' && 'Fruit Crops'}
@@ -104,14 +108,7 @@ export default function HomePage() {
                   {farmType === 'home' && 'Home Garden'}
                   {farmType === 'household' && 'House Plants'}
                 </span>
-              </div>
-              
-              <Button 
-                onClick={() => setShowFarmTypeSelection(true)}
-                className="bg-white/20 hover:bg-white/30 text-white border border-white/30 px-3 py-2 text-sm"
-              >
-                <Settings className="w-4 h-4 mr-2" />
-                Change Type
+                <Settings className="w-4 h-4" />
               </Button>
               
               {/* Combined User Profile Button */}
