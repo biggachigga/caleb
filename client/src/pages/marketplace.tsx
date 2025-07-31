@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, Plus, Search, Filter, MapPin, Calendar, DollarSign, Loader2, Tractor } from "lucide-react";
+import { ShoppingCart, Plus, Search, Filter, MapPin, Calendar, DollarSign, Loader2, Tractor, Upload, X, Camera } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -42,6 +42,8 @@ export default function Marketplace() {
     location: "",
     customCategory: "",
   });
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -58,10 +60,82 @@ export default function Marketplace() {
     retry: false,
   });
 
+  // Handle image selection
+  const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    if (files.length + selectedImages.length > 3) {
+      toast({
+        title: "Too Many Images",
+        description: "You can only upload up to 3 images per item",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate file types and sizes
+    const validFiles = files.filter(file => {
+      if (!file.type.startsWith('image/')) {
+        toast({
+          title: "Invalid File",
+          description: `${file.name} is not a valid image file`,
+          variant: "destructive",
+        });
+        return false;
+      }
+      if (file.size > 5 * 1024 * 1024) { // 5MB limit
+        toast({
+          title: "File Too Large",
+          description: `${file.name} is too large. Maximum size is 5MB`,
+          variant: "destructive",
+        });
+        return false;
+      }
+      return true;
+    });
+
+    setSelectedImages(prev => [...prev, ...validFiles]);
+
+    // Create previews
+    validFiles.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImagePreviews(prev => [...prev, e.target?.result as string]);
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const removeImage = (index: number) => {
+    setSelectedImages(prev => prev.filter((_, i) => i !== index));
+    setImagePreviews(prev => prev.filter((_, i) => i !== index));
+  };
+
   // Add item mutation
   const addItemMutation = useMutation({
     mutationFn: async (itemData: any) => {
-      const response = await apiRequest("POST", "/api/marketplace", itemData);
+      const formDataToSend = new FormData();
+      
+      // Add text fields
+      Object.keys(itemData).forEach(key => {
+        if (key !== 'images') {
+          formDataToSend.append(key, itemData[key]);
+        }
+      });
+      
+      // Add images
+      selectedImages.forEach((file, index) => {
+        formDataToSend.append(`image_${index}`, file);
+      });
+
+      const response = await fetch('/api/marketplace', {
+        method: 'POST',
+        body: formDataToSend,
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to create listing');
+      }
+      
       return response.json();
     },
     onSuccess: () => {
@@ -70,6 +144,8 @@ export default function Marketplace() {
         title: "", description: "", category: "", condition: "", 
         price: "", type: "sell", location: "", customCategory: "" 
       });
+      setSelectedImages([]);
+      setImagePreviews([]);
       setShowForm(false);
       toast({
         title: "Item Listed",
@@ -364,6 +440,61 @@ export default function Marketplace() {
                   />
                 </div>
 
+                {/* Image Upload Section */}
+                <div className="space-y-3">
+                  <Label className="text-base font-medium">Equipment Photos (Optional)</Label>
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 hover:border-green-400 transition-colors">
+                    <div className="text-center">
+                      <Camera className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                      <div className="mb-4">
+                        <p className="text-lg font-medium text-gray-700 mb-2">Add photos of your equipment</p>
+                        <p className="text-sm text-gray-500">Upload up to 3 high-quality photos (max 5MB each)</p>
+                      </div>
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/*"
+                        onChange={handleImageSelect}
+                        className="hidden"
+                        id="image-upload"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => document.getElementById('image-upload')?.click()}
+                        className="border-green-300 text-green-700 hover:bg-green-50"
+                      >
+                        <Upload className="w-4 h-4 mr-2" />
+                        Choose Photos
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Image Previews */}
+                  {imagePreviews.length > 0 && (
+                    <div className="grid grid-cols-3 gap-4 mt-4">
+                      {imagePreviews.map((preview, index) => (
+                        <div key={index} className="relative group">
+                          <img
+                            src={preview}
+                            alt={`Preview ${index + 1}`}
+                            className="w-full h-24 object-cover rounded-lg border border-gray-200"
+                          />
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="destructive"
+                            className="absolute -top-2 -right-2 w-6 h-6 rounded-full p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={() => removeImage(index)}
+                          >
+                            <X className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
                 <div className="flex gap-2">
                   <Button
                     type="submit"
@@ -425,12 +556,27 @@ export default function Marketplace() {
               filteredItems.map((item) => (
                 <Card key={item.id} className="hover:shadow-xl transition-all border-2 border-gray-200 hover:border-green-300">
                   <CardContent className="p-0">
-                    <div className="bg-gradient-to-br from-green-100 to-amber-100 h-48 flex items-center justify-center">
-                      <div className="text-center">
-                        <Tractor className="w-16 h-16 text-green-600 mx-auto mb-2" />
-                        <p className="text-green-700 font-medium">Equipment Photo</p>
+                    {item.images && item.images.length > 0 ? (
+                      <div className="relative h-48 overflow-hidden">
+                        <img
+                          src={item.images[0]}
+                          alt={item.title}
+                          className="w-full h-full object-cover"
+                        />
+                        {item.images.length > 1 && (
+                          <div className="absolute top-2 right-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded-full">
+                            +{item.images.length - 1} more
+                          </div>
+                        )}
                       </div>
-                    </div>
+                    ) : (
+                      <div className="bg-gradient-to-br from-green-100 to-amber-100 h-48 flex items-center justify-center">
+                        <div className="text-center">
+                          <Tractor className="w-16 h-16 text-green-600 mx-auto mb-2" />
+                          <p className="text-green-700 font-medium">Equipment Photo</p>
+                        </div>
+                      </div>
+                    )}
                     <div className="p-5">
                       <div className="flex justify-between items-start mb-3">
                         <h3 className="font-bold text-lg line-clamp-2 text-gray-800">{item.title}</h3>

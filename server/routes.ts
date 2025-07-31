@@ -278,9 +278,32 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
     }
   });
 
-  app.post("/api/marketplace", async (req, res) => {
+  app.post("/api/marketplace", upload.fields([
+    { name: 'image_0', maxCount: 1 },
+    { name: 'image_1', maxCount: 1 },
+    { name: 'image_2', maxCount: 1 }
+  ]), async (req, res) => {
     try {
-      const validatedData = insertMarketplaceItemSchema.parse(req.body);
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+      const imageUrls: string[] = [];
+      
+      // Convert uploaded images to base64 URLs for demo storage
+      if (files) {
+        Object.keys(files).sort().forEach(key => {
+          const file = files[key][0];
+          if (file) {
+            const base64 = file.buffer.toString('base64');
+            const mimeType = file.mimetype;
+            imageUrls.push(`data:${mimeType};base64,${base64}`);
+          }
+        });
+      }
+      
+      const validatedData = insertMarketplaceItemSchema.parse({
+        ...req.body,
+        price: parseFloat(req.body.price) || 0,
+        images: imageUrls
+      });
       
       // Ensure userId is from authenticated user
       const userId = req.body.userId || 'demo-user';
