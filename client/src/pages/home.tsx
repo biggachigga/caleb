@@ -70,10 +70,11 @@ export default function HomePage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <div className="relative">
-                <div className="bg-gradient-to-br from-white/30 to-white/10 p-3 rounded-xl glass-card floating-element shadow-lg border border-white/20">
-                  <Tractor className="w-8 h-8 text-white drop-shadow-lg" />
+                <div className="bg-gradient-to-br from-white/40 to-white/20 p-4 rounded-2xl glass-card floating-element shadow-2xl border-2 border-white/30 backdrop-blur-md">
+                  <Tractor className="w-12 h-12 text-white icon-glow filter brightness-125 contrast-150" />
                 </div>
-                <div className="absolute -top-1 -right-1 w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></div>
+                <div className="absolute -top-2 -right-2 w-4 h-4 bg-gradient-to-r from-yellow-400 to-amber-400 rounded-full animate-pulse shadow-lg"></div>
+                <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-transparent via-white/10 to-transparent animate-pulse opacity-30"></div>
               </div>
               <div>
                 <h1 className="text-3xl font-bold tracking-wide text-white drop-shadow-lg">

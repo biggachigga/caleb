@@ -97,6 +97,33 @@
   50% { box-shadow: 0 0 30px rgba(16, 185, 129, 0.5), 0 0 50px rgba(16, 185, 129, 0.3); }
 }
 
+.logo-highlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.logo-highlight::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
+  animation: rotate-highlight 8s linear infinite;
+}
+
+@keyframes rotate-highlight {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.icon-glow {
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.4))
+          drop-shadow(0 0 16px rgba(255, 255, 255, 0.2))
+          drop-shadow(0 0 24px rgba(255, 255, 255, 0.1));
+}
+
 :root {
   --background: hsl(45, 29%, 97%);
   --foreground: hsl(20, 14.3%, 4.1%);
