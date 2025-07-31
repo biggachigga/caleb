@@ -165,8 +165,8 @@ export default function HomePage() {
           </Card>
         </div>
 
-        {/* Main Feature Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
+        {/* Main Feature Cards - Rectangle Layout */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
           {/* AI Crop Expert */}
           <Card className="group hover:shadow-2xl transition-all duration-300 overflow-hidden border-0 shadow-lg">
             <div className="bg-gradient-to-br from-green-500 to-emerald-600 p-8 text-white relative">
@@ -187,7 +187,27 @@ export default function HomePage() {
             </CardContent>
           </Card>
 
-          {/* Pest Detection */}
+          {/* Budget Tracker */}
+          <Card className="group hover:shadow-2xl transition-all duration-300 overflow-hidden border-0 shadow-lg">
+            <div className="bg-gradient-to-br from-amber-500 to-orange-600 p-8 text-white relative">
+              <div className="flex items-center justify-center mb-6">
+                <DollarSign className="w-10 h-10" />
+              </div>
+              <h3 className="text-2xl font-bold mb-3 text-center">Budget Tracker</h3>
+              <p className="text-amber-100 text-center">Track expenses and get insights</p>
+              <div className="absolute top-4 right-16 w-20 h-20 bg-white/10 rounded-full blur-xl"></div>
+            </div>
+            <CardContent className="p-8">
+              <Button 
+                onClick={() => setLocation('/expense-tracker')}
+                className="w-full bg-amber-600 hover:bg-amber-700 text-white py-4 text-lg font-semibold group-hover:scale-105 transition-transform shadow-lg"
+              >
+                Track Budget
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Plant Health Scanner */}
           <Card className="group hover:shadow-2xl transition-all duration-300 overflow-hidden border-0 shadow-lg">
             <div className="bg-gradient-to-br from-red-500 to-rose-600 p-8 text-white relative">
               <div className="flex items-center justify-center mb-6">
@@ -207,133 +227,57 @@ export default function HomePage() {
             </CardContent>
           </Card>
 
-          {/* Expense Tracker */}
+          {/* Financial Advisor */}
           <Card className="group hover:shadow-2xl transition-all duration-300 overflow-hidden border-0 shadow-lg">
-            <div className="bg-gradient-to-br from-amber-500 to-orange-600 p-8 text-white relative">
+            <div className="bg-gradient-to-br from-purple-500 to-indigo-600 p-8 text-white relative">
               <div className="flex items-center justify-center mb-6">
-                <DollarSign className="w-10 h-10" />
+                <TrendingUp className="w-10 h-10" />
               </div>
-              <h3 className="text-2xl font-bold mb-3 text-center">Budget Tracker</h3>
-              <p className="text-amber-100 text-center">Track expenses and get insights</p>
+              <h3 className="text-2xl font-bold mb-3 text-center">Financial Advisor</h3>
+              <p className="text-purple-100 text-center">AI-powered budget planning</p>
               <div className="absolute top-4 right-16 w-20 h-20 bg-white/10 rounded-full blur-xl"></div>
             </div>
             <CardContent className="p-8">
               <Button 
-                onClick={() => setLocation('/expense-tracker')}
-                className="w-full bg-amber-600 hover:bg-amber-700 text-white py-4 text-lg font-semibold group-hover:scale-105 transition-transform shadow-lg"
+                onClick={() => setLocation('/financial-advisor')}
+                className="w-full bg-purple-600 hover:bg-purple-700 text-white py-4 text-lg font-semibold group-hover:scale-105 transition-transform shadow-lg"
               >
-                Track Budget
+                Get Advice
               </Button>
             </CardContent>
           </Card>
         </div>
 
-        {/* Additional Features */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
-          {/* Financial Advisor */}
-          <Card className="border-0 shadow-lg overflow-hidden">
-            <div className="bg-gradient-to-r from-purple-500 to-indigo-600 p-6 text-white">
-              <div className="flex items-center gap-3 mb-4">
-                <TrendingUp className="w-8 h-8" />
-                <div>
-                  <h3 className="text-xl font-bold">Financial Advisor</h3>
-                  <p className="text-purple-100 text-sm">AI-powered budget planning</p>
-                </div>
-              </div>
-            </div>
-            <CardContent className="p-6">
-              <div className="space-y-4">
-                <div>
-                  <p className="font-medium text-gray-800">💡 Smart Investment Tips</p>
-                  <p className="text-sm text-gray-600">Optimize your farm finances</p>
-                </div>
-                <Button 
-                  onClick={() => setLocation('/financial-advisor')}
-                  className="w-full bg-purple-600 hover:bg-purple-700 text-white"
-                >
-                  Get Advice
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Equipment Marketplace */}
+        {/* Equipment Marketplace - Single Card */}
+        <div className="mb-8">
           <Card className="border-0 shadow-lg overflow-hidden">
             <div className="bg-gradient-to-r from-emerald-500 to-teal-600 p-6 text-white">
               <div className="flex items-center gap-3 mb-4">
                 <ShoppingCart className="w-8 h-8" />
                 <div>
-                  <h3 className="text-xl font-bold">Equipment Market</h3>
-                  <p className="text-emerald-100 text-sm">Buy & sell farming equipment</p>
+                  <h3 className="text-xl font-bold">Equipment Marketplace</h3>
+                  <p className="text-emerald-100 text-sm">Buy & sell farming equipment with local farmers</p>
                 </div>
               </div>
             </div>
             <CardContent className="p-6">
-              <div className="space-y-4">
+              <div className="flex items-center justify-between">
                 <div>
-                  <p className="font-medium text-gray-800">🚜 Latest Equipment</p>
-                  <p className="text-sm text-gray-600">Connect with local farmers</p>
+                  <p className="font-medium text-gray-800">🚜 Latest Equipment Available</p>
+                  <p className="text-sm text-gray-600">Connect with your farming community</p>
                 </div>
                 <Button 
                   onClick={() => setLocation('/marketplace')}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3"
                 >
                   Browse Market
                 </Button>
               </div>
             </CardContent>
           </Card>
-
-          {/* Settings & Profile */}
-          <Card className="border-0 shadow-lg overflow-hidden">
-            <div className="bg-gradient-to-r from-gray-500 to-slate-600 p-6 text-white">
-              <div className="flex items-center gap-3 mb-4">
-                <User className="w-8 h-8" />
-                <div>
-                  <h3 className="text-xl font-bold">Profile & Settings</h3>
-                  <p className="text-gray-100 text-sm">Manage your account</p>
-                </div>
-              </div>
-            </div>
-            <CardContent className="p-6">
-              <div className="space-y-4">
-                <div>
-                  <p className="font-medium text-gray-800">⚙️ Account Settings</p>
-                  <p className="text-sm text-gray-600">Customize your experience</p>
-                </div>
-                <Button 
-                  onClick={() => setLocation('/settings')}
-                  className="w-full bg-gray-600 hover:bg-gray-700 text-white"
-                >
-                  Manage Profile
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
         </div>
 
-        {/* Premium Upgrade Banner */}
-        {!currentUser?.subscription?.isPremium && (
-          <Card className="bg-gradient-to-r from-yellow-400 to-amber-500 text-white border-0 shadow-2xl overflow-hidden">
-            <CardContent className="p-8">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <Crown className="w-12 h-12" />
-                  <div>
-                    <h3 className="text-2xl font-bold mb-2">Upgrade to Premium</h3>
-                    <p className="text-yellow-100">Get faster AI responses, advanced features, and priority support</p>
-                  </div>
-                </div>
-                <Button 
-                  onClick={() => setLocation('/subscription')}
-                  className="bg-white text-yellow-600 hover:bg-gray-100 font-bold px-8 py-3 text-lg shadow-lg"
-                >
-                  Upgrade Now
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        )}
+
       </main>
 
       <BottomNavigation />
