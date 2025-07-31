@@ -1,5 +1,5 @@
 import { useLocation } from "wouter";
-import { Home, Camera, BarChart3, Crown } from "lucide-react";
+import { Home, Camera, BarChart3, Crown, Settings } from "lucide-react";
 
 export default function BottomNavigation() {
   const [location, setLocation] = useLocation();
@@ -8,7 +8,7 @@ export default function BottomNavigation() {
     { path: "/", icon: Home, label: "Home" },
     { path: "/pest-detection", icon: Camera, label: "Scan" },
     { path: "/expenses", icon: BarChart3, label: "Expenses" },
-    { path: "/subscription", icon: Crown, label: "Premium" },
+    { path: "/settings", icon: Settings, label: "Settings" },
   ];
 
   return (

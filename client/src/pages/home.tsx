@@ -122,11 +122,11 @@ export default function HomePage() {
               </Button>
               
               <Button 
-                onClick={logout}
-                className="bg-red-600/80 hover:bg-red-700 text-white px-3 py-2 text-sm"
+                onClick={() => setLocation('/settings')}
+                className="bg-white/20 hover:bg-white/30 text-white border border-white/30 px-3 py-2 text-sm"
               >
-                <LogOut className="w-4 h-4 mr-2" />
-                Sign Out
+                <User className="w-4 h-4 mr-2" />
+                Profile
               </Button>
             </div>
           </div>
