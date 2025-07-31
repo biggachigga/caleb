@@ -15,10 +15,14 @@ import {
   CropAdvisory, 
   PestDetection, 
   Expense,
+  MarketplaceItem,
+  FinancialPlan,
   InsertUser,
   InsertCropAdvisory,
   InsertPestDetection,
-  InsertExpense
+  InsertExpense,
+  InsertMarketplaceItem,
+  InsertFinancialPlan
 } from "@shared/schema";
 
 // Collection names
@@ -239,6 +243,87 @@ export class FirestoreStorage {
       });
     } catch (error) {
       console.error('Error getting monthly expenses:', error);
+      return [];
+    }
+  }
+
+  // Marketplace methods
+  async getMarketplaceItems(): Promise<MarketplaceItem[]> {
+    try {
+      const q = query(collection(db, 'marketplace'));
+      const querySnapshot = await getDocs(q);
+      const items = querySnapshot.docs.map(doc => 
+        convertTimestamp({ id: doc.id, ...doc.data() }) as MarketplaceItem
+      );
+      return items.sort((a, b) => 
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    } catch (error) {
+      console.error('Error getting marketplace items:', error);
+      return [];
+    }
+  }
+
+  async createMarketplaceItem(item: InsertMarketplaceItem): Promise<MarketplaceItem> {
+    try {
+      const itemData = {
+        ...item,
+        createdAt: Timestamp.now()
+      };
+      
+      const docRef = await addDoc(collection(db, 'marketplace'), itemData);
+      const newItem = {
+        id: docRef.id,
+        ...itemData,
+        createdAt: itemData.createdAt.toDate()
+      } as MarketplaceItem;
+      
+      return newItem;
+    } catch (error) {
+      console.error('Error creating marketplace item:', error);
+      throw error;
+    }
+  }
+
+  // Financial planning methods
+  async createFinancialPlan(plan: InsertFinancialPlan & { advice: string }): Promise<FinancialPlan> {
+    try {
+      const planData = {
+        ...plan,
+        createdAt: Timestamp.now()
+      };
+      
+      const docRef = await addDoc(collection(db, 'financial_plans'), planData);
+      const newPlan = {
+        id: docRef.id,
+        ...planData,
+        createdAt: planData.createdAt.toDate()
+      } as FinancialPlan;
+      
+      return newPlan;
+    } catch (error) {
+      console.error('Error creating financial plan:', error);
+      throw error;
+    }
+  }
+
+  async getFinancialPlansByUser(userId: string): Promise<FinancialPlan[]> {
+    try {
+      const q = query(
+        collection(db, 'financial_plans'),
+        where("userId", "==", userId)
+      );
+      
+      const querySnapshot = await getDocs(q);
+      const plans = querySnapshot.docs.map(doc => 
+        convertTimestamp({ id: doc.id, ...doc.data() }) as FinancialPlan
+      );
+      
+      return plans.sort((a, b) => 
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    } catch (error) {
+      console.error('Error getting financial plans:', error);
       return [];
     }
   }

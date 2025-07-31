@@ -3,10 +3,14 @@ import {
   CropAdvisory, 
   PestDetection, 
   Expense,
+  MarketplaceItem,
+  FinancialPlan,
   InsertUser,
   InsertCropAdvisory,
   InsertPestDetection,
-  InsertExpense
+  InsertExpense,
+  InsertMarketplaceItem,
+  InsertFinancialPlan
 } from "@shared/schema";
 import { FirestoreStorage } from "./firestore";
 
@@ -28,6 +32,14 @@ export interface IStorage {
   createExpense(expense: InsertExpense): Promise<Expense>;
   getExpensesByUser(userId: string): Promise<Expense[]>;
   getExpensesByUserAndMonth(userId: string, month: number, year: number): Promise<Expense[]>;
+  
+  // Marketplace methods
+  getMarketplaceItems(): Promise<MarketplaceItem[]>;
+  createMarketplaceItem(item: InsertMarketplaceItem): Promise<MarketplaceItem>;
+  
+  // Financial planning methods
+  createFinancialPlan(plan: InsertFinancialPlan & { advice: string }): Promise<FinancialPlan>;
+  getFinancialPlansByUser(userId: string): Promise<FinancialPlan[]>;
 }
 
 // Use Firestore storage

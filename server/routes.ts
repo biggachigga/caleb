@@ -2,7 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { getCropAdvice, analyzePestImage, generateBudgetInsights } from "./services/deepseek";
-import { insertCropAdvisorySchema, insertPestDetectionSchema, insertExpenseSchema } from "@shared/schema";
+import { getFinancialAdvice } from "./services/financial-advisor";
+import { insertCropAdvisorySchema, insertPestDetectionSchema, insertExpenseSchema, insertMarketplaceItemSchema, insertFinancialPlanSchema } from "@shared/schema";
 import multer from "multer";
 import Stripe from "stripe";
 
@@ -219,6 +220,66 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
     } catch (error: any) {
       console.error('Subscription error:', error);
       return res.status(400).send({ error: { message: error.message } });
+    }
+  });
+
+  // Marketplace endpoints
+  app.get("/api/marketplace", async (req, res) => {
+    try {
+      const items = await storage.getMarketplaceItems();
+      res.json(items);
+    } catch (error: any) {
+      console.error("Get marketplace items error:", error);
+      res.status(500).json({ message: "Error fetching marketplace items: " + error.message });
+    }
+  });
+
+  app.post("/api/marketplace", async (req, res) => {
+    try {
+      const validatedData = insertMarketplaceItemSchema.parse(req.body);
+      const item = await storage.createMarketplaceItem(validatedData as any);
+      res.json(item);
+    } catch (error: any) {
+      console.error("Create marketplace item error:", error);
+      res.status(500).json({ message: "Error creating marketplace item: " + error.message });
+    }
+  });
+
+  // Financial advisor endpoint
+  app.post("/api/financial-advisor", async (req, res) => {
+    try {
+      const validatedData = insertFinancialPlanSchema.parse(req.body);
+      
+      // Get AI financial advice
+      const advice = await getFinancialAdvice(validatedData);
+      
+      // Save financial plan with advice
+      const plan = await storage.createFinancialPlan({
+        ...validatedData,
+        advice: JSON.stringify(advice)
+      } as any);
+
+      res.json({ plan, advice });
+    } catch (error: any) {
+      console.error("Financial advisor error:", error);
+      
+      // Fallback financial advice
+      const fallbackAdvice = {
+        budgetRecommendation: "Focus on tracking all expenses and reducing unnecessary costs. Build an emergency fund equal to 3-6 months of expenses.",
+        savingsStrategy: "Start with saving 10% of income automatically. Increase savings rate by 1% every 3 months until reaching 20%.",
+        investmentAdvice: "Begin with low-cost index funds. Consider agricultural sector investments if comfortable with higher risk.",
+        riskAssessment: "Farming involves seasonal income variations. Maintain larger emergency funds than typical recommendations.",
+        monthlyPlan: {
+          income: parseFloat(req.body.currentIncome) || 0,
+          expenses: parseFloat(req.body.expectedExpenses) || 0,
+          savings: parseFloat(req.body.monthlyBudget) || 0,
+          emergency: Math.max((parseFloat(req.body.expectedExpenses) || 0) * 0.1, 100),
+          investment: Math.max((parseFloat(req.body.currentIncome) || 0) * 0.05, 0)
+        },
+        priority: 'medium' as const
+      };
+
+      res.json({ advice: fallbackAdvice });
     }
   });
 

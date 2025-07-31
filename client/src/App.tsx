@@ -9,6 +9,8 @@ import Home from "@/pages/home";
 import PestDetection from "@/pages/pest-detection";
 import ExpenseTracker from "@/pages/expense-tracker";
 import SubscriptionPage from "@/pages/subscription";
+import Marketplace from "@/pages/marketplace";
+import FinancialAdvisor from "@/pages/financial-advisor";
 import ModeSelection from "@/components/mode-selection";
 import TermsConsent from "@/components/terms-consent";
 
@@ -19,6 +21,8 @@ function Router() {
       <Route path="/pest-detection" component={PestDetection} />
       <Route path="/expenses" component={ExpenseTracker} />
       <Route path="/subscription" component={SubscriptionPage} />
+      <Route path="/marketplace" component={Marketplace} />
+      <Route path="/financial-advisor" component={FinancialAdvisor} />
       <Route component={NotFound} />
     </Switch>
   );

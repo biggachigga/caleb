@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Tractor, Home, Sprout, DollarSign, CloudRain, AlertTriangle, Plus } from "lucide-react";
+import { Tractor, Home, Sprout, DollarSign, CloudRain, AlertTriangle, Plus, TrendingUp } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
 import CropAdvisoryForm from "@/components/crop-advisor-form";
 import { useLocation } from "wouter";
@@ -147,6 +147,46 @@ export default function HomePage() {
                 </p>
                 <Button className="w-full bg-secondary hover:bg-amber-700 text-white">
                   Manage Budget
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card 
+              className="cursor-pointer hover:shadow-lg transition-shadow"
+              onClick={() => setLocation('/financial-advisor')}
+            >
+              <CardHeader className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
+                <CardTitle className="flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5" />
+                  AI Financial Advisor
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-4">
+                <p className="text-sm text-gray-600 mb-3">
+                  Get personalized financial planning and investment advice
+                </p>
+                <Button className="w-full bg-blue-600 hover:bg-indigo-700 text-white">
+                  Plan Finances
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card 
+              className="cursor-pointer hover:shadow-lg transition-shadow"
+              onClick={() => setLocation('/marketplace')}
+            >
+              <CardHeader className="bg-gradient-to-r from-green-600 to-emerald-700 text-white">
+                <CardTitle className="flex items-center gap-2">
+                  <DollarSign className="w-5 h-5" />
+                  Equipment Marketplace
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-4">
+                <p className="text-sm text-gray-600 mb-3">
+                  Buy, sell & trade farming equipment with other farmers
+                </p>
+                <Button className="w-full bg-green-600 hover:bg-emerald-700 text-white">
+                  Browse Equipment
                 </Button>
               </CardContent>
             </Card>

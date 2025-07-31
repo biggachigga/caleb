@@ -44,6 +44,34 @@ export interface Expense {
   createdAt: Date;
 }
 
+export interface MarketplaceItem {
+  id: string;
+  userId: string;
+  title: string;
+  description: string;
+  category: string;
+  condition: 'new' | 'like-new' | 'good' | 'fair' | 'poor';
+  price: number;
+  type: 'sell' | 'trade';
+  location: string;
+  images?: string[];
+  createdAt: Date;
+}
+
+export interface FinancialPlan {
+  id: string;
+  userId: string;
+  monthlyBudget: number;
+  currentIncome: number;
+  expectedExpenses: number;
+  savingsGoal: number;
+  riskTolerance: 'low' | 'medium' | 'high';
+  timeHorizon: number;
+  farmType: 'commercial' | 'home';
+  advice: string;
+  createdAt: Date;
+}
+
 // Zod schemas for validation
 export const insertUserSchema = z.object({
   username: z.string().min(1),
@@ -76,8 +104,33 @@ export const insertExpenseSchema = z.object({
   description: z.string().optional(),
 });
 
+export const insertMarketplaceItemSchema = z.object({
+  userId: z.string().min(1),
+  title: z.string().min(1),
+  description: z.string().optional(),
+  category: z.string().min(1),
+  condition: z.enum(['new', 'like-new', 'good', 'fair', 'poor']),
+  price: z.number(),
+  type: z.enum(['sell', 'trade']),
+  location: z.string().min(1),
+  images: z.array(z.string()).optional(),
+});
+
+export const insertFinancialPlanSchema = z.object({
+  userId: z.string().min(1),
+  monthlyBudget: z.number(),
+  currentIncome: z.number(),
+  expectedExpenses: z.number(),
+  savingsGoal: z.number(),
+  riskTolerance: z.enum(['low', 'medium', 'high']),
+  timeHorizon: z.number(),
+  farmType: z.enum(['commercial', 'home']),
+});
+
 // Type definitions for inserts
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertCropAdvisory = z.infer<typeof insertCropAdvisorySchema>;
 export type InsertPestDetection = z.infer<typeof insertPestDetectionSchema>;
 export type InsertExpense = z.infer<typeof insertExpenseSchema>;
+export type InsertMarketplaceItem = z.infer<typeof insertMarketplaceItemSchema>;
+export type InsertFinancialPlan = z.infer<typeof insertFinancialPlanSchema>;
