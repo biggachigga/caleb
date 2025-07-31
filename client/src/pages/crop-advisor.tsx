@@ -165,8 +165,37 @@ What would you like to know about your crops or garden?`,
                             : 'bg-gray-100 text-gray-900'
                         }`}
                       >
-                        <div className="whitespace-pre-wrap text-sm">
-                          {message.content}
+                        <div className="text-sm">
+                          {message.role === 'assistant' ? (
+                            <div className="space-y-3">
+                              {message.content.split('\n\n').map((paragraph, idx) => {
+                                if (paragraph.trim() === '') return null;
+                                
+                                // Handle emoji headers (🌱 **Title**: content)
+                                if (paragraph.match(/^[🌱⏰🌿💡⚠️💰🏡💧📅].+\*\*.+\*\*/)) {
+                                  const parts = paragraph.split('**: ');
+                                  const header = parts[0] + '**';
+                                  const content = parts.slice(1).join('**: ');
+                                  
+                                  return (
+                                    <div key={idx} className="border-l-4 border-green-400 pl-3 py-2 bg-green-50/80 rounded-r">
+                                      <div className="font-semibold text-green-800 mb-1">{header}</div>
+                                      <div className="text-gray-700 leading-relaxed">{content}</div>
+                                    </div>
+                                  );
+                                }
+                                
+                                // Regular paragraphs
+                                return (
+                                  <div key={idx} className="text-gray-700 leading-relaxed">
+                                    {paragraph}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <div className="whitespace-pre-wrap">{message.content}</div>
+                          )}
                         </div>
                         <div
                           className={`text-xs mt-1 ${
@@ -197,7 +226,7 @@ What would you like to know about your crops or garden?`,
                       <div className="bg-gray-100 rounded-lg px-4 py-2">
                         <div className="flex items-center gap-2">
                           <Loader2 className="w-4 h-4 animate-spin text-green-600" />
-                          <span className="text-sm text-gray-600">AI is thinking...</span>
+                          <span className="text-sm text-gray-600">Your friendly farming expert is thinking...</span>
                         </div>
                       </div>
                     </div>

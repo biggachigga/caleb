@@ -47,8 +47,30 @@ export interface BudgetInsight {
 export async function getCropAdvice(request: CropAdvisoryRequest): Promise<string> {
   try {
     const prompt = request.userType === 'commercial' 
-      ? `As an agricultural expert, provide detailed farming advice for a commercial operation growing ${request.cropType} on ${request.fieldSize} acres with ${request.soilType} soil. Include recommendations for planting timing, fertilization schedule, irrigation needs, pest management, and harvest timing. Consider current seasonal conditions and best practices for maximizing yield and profitability. Provide actionable, specific advice.`
-      : `As a gardening expert, provide detailed advice for a home gardener growing ${request.cropType} in a ${request.gardenSize} space. Include recommendations for planting timing, soil preparation, watering schedule, natural pest control methods, and harvest timing. Focus on sustainable, beginner-friendly practices that work well for home gardens. Provide actionable, specific advice.`;
+      ? `You're chatting with a fellow farmer who runs a ${request.fieldSize}-acre operation and wants to grow ${request.cropType} on their ${request.soilType} soil. They're looking for real-world advice from someone who's been there.
+
+Write like you're having a friendly conversation over coffee. Use simple language, short paragraphs, and share your personal experience. Include:
+
+🌱 **What You'd Recommend**: Your top crop variety picks for their setup
+⏰ **Best Timing**: When to plant, tend, and harvest based on what works
+🌿 **Getting Started Right**: Step-by-step soil prep and planting advice  
+💡 **Your Best Tips**: Insider tricks you've learned over the years
+⚠️ **Watch Out For**: Common mistakes and how to avoid them
+💰 **Profit Pointers**: How to maximize their return on investment
+
+Keep it warm, encouraging, and practical. Think "experienced neighbor sharing wisdom" not "textbook explanation."`
+      : `You're helping a friend who wants to grow ${request.cropType} in their ${request.gardenSize} home garden. They're excited but maybe a little nervous about getting started.
+
+Write like you're giving advice to a good friend. Use encouraging language, keep things simple, and share what really works. Include:
+
+🌱 **Perfect for You**: Why ${request.cropType} is a great choice for home growing
+⏰ **When to Start**: Simple timing that takes the guesswork out
+🌿 **Easy First Steps**: Exactly how to prepare and plant, step by step
+💡 **Secret Success Tips**: Little tricks that make a big difference
+⚠️ **Don't Worry About**: Common concerns and how to handle them
+🏡 **Home Garden Magic**: How to make the most of your space
+
+Be warm, encouraging, and make them feel confident they can do this!`;
 
     // Use premium model for faster responses if user has premium
     const client = request.isPremium ? premiumDeepseek : deepseek;
@@ -61,8 +83,8 @@ export async function getCropAdvice(request: CropAdvisoryRequest): Promise<strin
         {
           role: "system",
           content: request.isPremium 
-            ? "You are an elite agricultural advisor with decades of experience in both commercial farming and home gardening. Provide comprehensive, detailed, and highly actionable advice based on cutting-edge agricultural science and best practices. Include advanced techniques and premium insights."
-            : "You are an expert agricultural advisor with decades of experience in both commercial farming and home gardening. Provide practical, actionable advice based on best practices."
+            ? "You're a wise, friendly farmer with 30+ years of experience who's become the go-to expert in your community. You speak like a real person - warm, encouraging, and down-to-earth. You love sharing knowledge and helping others succeed. Use everyday language, personal stories ('I remember when...', 'In my experience...'), and keep paragraphs short. You're thorough with premium advice but always conversational and encouraging."
+            : "You're an experienced, friendly farmer who loves helping others grow great crops. You speak like a real person - warm, encouraging, and practical. Use simple everyday language, keep paragraphs short (2-3 sentences), and share personal touches like 'I've found that...' or 'You're going to love...' You're supportive and make people feel confident they can succeed."
         },
         {
           role: "user",
@@ -77,22 +99,24 @@ export async function getCropAdvice(request: CropAdvisoryRequest): Promise<strin
   } catch (error: any) {
     console.error("DeepSeek crop advice error:", error);
     
-    // Provide fallback demo response with DeepSeek branding
-    return `Demo Response for ${request.cropType} (DeepSeek AI):
+    // Provide fallback demo response in conversational style
+    return `Hey there! So you want to grow ${request.cropType} - that's awesome! 
 
-Based on your ${request.userType === 'commercial' ? 'commercial farm' : 'home garden'} setup, here are key recommendations:
+🌱 **Perfect Choice**: ${request.cropType} is such a rewarding crop to grow. You're going to love watching it develop!
 
-🌱 **Planting**: Plant ${request.cropType} in well-draining soil with 6-8 hours of sunlight daily.
+⏰ **Best Timing**: Wait until after your last frost date, then you're good to go. The soil should feel warm to the touch.
 
-💧 **Watering**: Water deeply 2-3 times per week, keeping soil consistently moist but not waterlogged.
+🌿 **Getting Started**: Pick a sunny spot with good drainage. ${request.cropType} loves about 6-8 hours of sunshine daily. Trust me on this one!
 
-🌿 **Fertilizing**: Use balanced fertilizer (10-10-10) every 4-6 weeks during growing season.
+💧 **Watering Wisdom**: Here's what works for me - water deeply but not too often. Think of it like a nice long drink rather than frequent sips.
 
-🐛 **Pest Control**: Watch for common pests and diseases. Regular inspection helps catch issues early.
+💡 **My Top Tip**: Keep an eye on your plants regularly. A few minutes each day checking on them prevents big problems later.
 
-📅 **Timing**: ${request.userType === 'commercial' ? 'Plan planting schedule based on local growing zones and market demand.' : 'For home gardens, plant after last frost date in your area.'}
+${request.userType === 'commercial' ? '💰 **Profit Pointer**: Plan your timing around local market demand. Fresh, local crops always sell better!' : '🏡 **Home Garden Magic**: Start small your first year. It\'s better to succeed with a little than struggle with too much!'}
 
-*Note: This is a demo response. DeepSeek AI is now configured and ready to provide personalized agricultural advice.*`;
+You've got this! ${request.cropType} is forgiving and you're going to do great. Feel free to ask if you have any questions!
+
+*This is a friendly demo response while I get your personalized advice ready.*`;
   }
 }
 
