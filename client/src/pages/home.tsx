@@ -1,13 +1,15 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Tractor, Home, Sprout, DollarSign, CloudRain, AlertTriangle, Plus, TrendingUp, Crown } from "lucide-react";
+import { Tractor, Home, Sprout, DollarSign, CloudRain, AlertTriangle, Plus, TrendingUp, Crown, Settings } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
 import CropAdvisoryForm from "@/components/crop-advisor-form";
+import FarmTypeSelection from "@/components/farm-type-selection";
 import { useLocation } from "wouter";
 
 export default function HomePage() {
   const [farmType, setFarmType] = useState<'grain-crop' | 'vegetable-crop' | 'fruit-crop' | 'specialty-crop' | 'livestock' | 'dairy' | 'orchard' | 'vineyard' | 'aquaculture' | 'greenhouse' | 'mixed' | 'organic' | 'permaculture' | 'ranch' | 'home' | 'household'>('grain-crop');
+  const [showFarmTypeSelection, setShowFarmTypeSelection] = useState(false);
   const [, setLocation] = useLocation();
 
   useEffect(() => {
@@ -40,6 +42,17 @@ export default function HomePage() {
       default: return 'Farm Dashboard';
     }
   };
+
+  const handleFarmTypeChange = (newType: typeof farmType) => {
+    setFarmType(newType);
+    setShowFarmTypeSelection(false);
+    // Force a page refresh to update all components
+    window.location.reload();
+  };
+
+  if (showFarmTypeSelection) {
+    return <FarmTypeSelection onSelect={handleFarmTypeChange} />;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-amber-50">
@@ -78,6 +91,13 @@ export default function HomePage() {
                   {farmType === 'household' && 'House Plants'}
                 </span>
               </div>
+              <Button 
+                onClick={() => setShowFarmTypeSelection(true)}
+                className="bg-white/20 hover:bg-white/30 text-white border border-white/30 px-3 py-2 text-sm"
+              >
+                <Settings className="w-4 h-4 mr-2" />
+                Change Type
+              </Button>
             </div>
           </div>
         </div>
