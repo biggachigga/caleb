@@ -16,6 +16,7 @@ import FarmTypeSelection from "@/components/farm-type-selection";
 
 import ModeSelection from "@/components/mode-selection";
 import TermsConsent from "@/components/terms-consent";
+import SignUpForm from "@/components/sign-up-form";
 
 function Router() {
   return (
@@ -40,14 +41,18 @@ function App() {
   const [userMode, setUserMode] = useState<'commercial' | 'home' | null>(null);
   const [showModeSelection, setShowModeSelection] = useState(false);
   const [showTermsConsent, setShowTermsConsent] = useState(false);
+  const [showSignUp, setShowSignUp] = useState(false);
 
   useEffect(() => {
     const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
     const hasAcceptedTerms = localStorage.getItem('agroai_terms_accepted');
+    const hasSignedUp = localStorage.getItem('agroai_signed_up');
     const hasVisited = localStorage.getItem('agroai_visited');
     
     if (!hasAcceptedTerms) {
       setShowTermsConsent(true);
+    } else if (!hasSignedUp) {
+      setShowSignUp(true);
     } else if (savedMode) {
       setUserMode(savedMode);
     } else if (!hasVisited) {
@@ -59,13 +64,26 @@ function App() {
     setShowTermsConsent(false);
     localStorage.setItem('agroai_terms_accepted', 'true');
     
-    const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
-    const hasVisited = localStorage.getItem('agroai_visited');
+    const hasSignedUp = localStorage.getItem('agroai_signed_up');
+    if (!hasSignedUp) {
+      setShowSignUp(true);
+    } else {
+      const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
+      if (savedMode) {
+        setUserMode(savedMode);
+      } else {
+        setShowModeSelection(true);
+      }
+    }
+  };
+
+  const handleSignUpComplete = () => {
+    setShowSignUp(false);
     
+    const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
     if (savedMode) {
       setUserMode(savedMode);
     } else {
-      // Always show mode selection for first-time users after accepting terms
       setShowModeSelection(true);
     }
   };
@@ -84,6 +102,9 @@ function App() {
           <Toaster />
           {showTermsConsent && (
             <TermsConsent onAccept={handleTermsAccept} />
+          )}
+          {showSignUp && (
+            <SignUpForm onComplete={handleSignUpComplete} />
           )}
           {showModeSelection && (
             <ModeSelection onModeSelect={handleModeSelect} />
