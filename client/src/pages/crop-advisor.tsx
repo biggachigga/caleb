@@ -1,0 +1,237 @@
+import { useState, useRef, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Loader2, Send, Bot, User, Sprout } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import BottomNavigation from "@/components/bottom-navigation";
+
+interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: Date;
+}
+
+interface CropChatRequest {
+  messages: ChatMessage[];
+  userId: string;
+  userType: 'commercial' | 'home';
+}
+
+export default function CropAdvisor() {
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: '1',
+      role: 'assistant',
+      content: `Hi! I'm your AI crop advisor. I can help you with:
+
+• Plant selection and timing
+• Soil preparation and fertilization
+• Pest and disease management
+• Irrigation and watering schedules
+• Harvest timing and techniques
+• Crop rotation planning
+• Troubleshooting plant problems
+
+What would you like to know about your crops or garden?`,
+      timestamp: new Date()
+    }
+  ]);
+  
+  const [inputMessage, setInputMessage] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  const userMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' || 'home';
+
+  const chatMutation = useMutation({
+    mutationFn: async (data: CropChatRequest) => {
+      const response = await apiRequest("POST", "/api/crop-chat", data);
+      if (!response.ok) throw new Error('Failed to get response');
+      return response.json();
+    },
+    onSuccess: (data) => {
+      const assistantMessage: ChatMessage = {
+        id: Date.now().toString(),
+        role: 'assistant',
+        content: data.response,
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, assistantMessage]);
+      setIsTyping(false);
+    },
+    onError: (error) => {
+      console.error('Chat error:', error);
+      setIsTyping(false);
+      const errorMessage: ChatMessage = {
+        id: Date.now().toString(),
+        role: 'assistant', 
+        content: "I'm sorry, I'm having trouble connecting right now. Here are some general tips:\n\n• For pest problems, try neem oil or beneficial insects\n• Water deeply but less frequently for stronger roots\n• Rotate crops annually to prevent soil depletion\n• Plant companion crops to naturally deter pests\n• Monitor plants daily for early problem detection",
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, errorMessage]);
+      
+      toast({
+        title: "Connection Issue",
+        description: "Using basic advice mode. Try again in a moment.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const handleSendMessage = () => {
+    if (!inputMessage.trim()) return;
+
+    const userMessage: ChatMessage = {
+      id: Date.now().toString(),
+      role: 'user',
+      content: inputMessage.trim(),
+      timestamp: new Date()
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    setInputMessage("");
+    setIsTyping(true);
+
+    // Send to AI
+    chatMutation.mutate({
+      messages: [...messages, userMessage],
+      userId: 'demo-user',
+      userType: userMode
+    });
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  };
+
+  // Auto-scroll to bottom when new messages arrive
+  useEffect(() => {
+    if (scrollAreaRef.current) {
+      scrollAreaRef.current.scrollTop = scrollAreaRef.current.scrollHeight;
+    }
+  }, [messages, isTyping]);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50">
+      <div className="container mx-auto px-4 py-6 pb-20">
+        <div className="max-w-4xl mx-auto">
+          <Card className="h-[calc(100vh-180px)] flex flex-col">
+            <CardHeader className="bg-gradient-to-r from-green-600 to-emerald-700 text-white">
+              <CardTitle className="flex items-center gap-2">
+                <Sprout className="w-6 h-6" />
+                AI Crop Advisor Chat
+                <span className="text-sm font-normal opacity-90">
+                  ({userMode === 'commercial' ? 'Commercial Farm' : 'Home Garden'})
+                </span>
+              </CardTitle>
+            </CardHeader>
+            
+            <CardContent className="flex-1 flex flex-col p-0">
+              {/* Chat Messages */}
+              <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
+                <div className="space-y-4">
+                  {messages.map((message) => (
+                    <div
+                      key={message.id}
+                      className={`flex gap-3 ${
+                        message.role === 'user' ? 'justify-end' : 'justify-start'
+                      }`}
+                    >
+                      {message.role === 'assistant' && (
+                        <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center flex-shrink-0">
+                          <Bot className="w-4 h-4 text-white" />
+                        </div>
+                      )}
+                      
+                      <div
+                        className={`max-w-[80%] rounded-lg px-4 py-2 ${
+                          message.role === 'user'
+                            ? 'bg-blue-600 text-white'
+                            : 'bg-gray-100 text-gray-900'
+                        }`}
+                      >
+                        <div className="whitespace-pre-wrap text-sm">
+                          {message.content}
+                        </div>
+                        <div
+                          className={`text-xs mt-1 ${
+                            message.role === 'user' ? 'text-blue-100' : 'text-gray-500'
+                          }`}
+                        >
+                          {message.timestamp.toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </div>
+                      </div>
+                      
+                      {message.role === 'user' && (
+                        <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center flex-shrink-0">
+                          <User className="w-4 h-4 text-white" />
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                  
+                  {/* Typing Indicator */}
+                  {isTyping && (
+                    <div className="flex gap-3 justify-start">
+                      <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center flex-shrink-0">
+                        <Bot className="w-4 h-4 text-white" />
+                      </div>
+                      <div className="bg-gray-100 rounded-lg px-4 py-2">
+                        <div className="flex items-center gap-2">
+                          <Loader2 className="w-4 h-4 animate-spin text-green-600" />
+                          <span className="text-sm text-gray-600">AI is thinking...</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </ScrollArea>
+              
+              {/* Message Input */}
+              <div className="border-t p-4">
+                <div className="flex gap-2">
+                  <Textarea
+                    placeholder={`Ask me anything about ${userMode === 'commercial' ? 'farming' : 'gardening'}... (Press Enter to send, Shift+Enter for new line)`}
+                    value={inputMessage}
+                    onChange={(e) => setInputMessage(e.target.value)}
+                    onKeyPress={handleKeyPress}
+                    className="min-h-[60px] resize-none"
+                    disabled={isTyping}
+                  />
+                  <Button
+                    onClick={handleSendMessage}
+                    disabled={!inputMessage.trim() || isTyping}
+                    className="bg-green-600 hover:bg-green-700"
+                    size="lg"
+                  >
+                    <Send className="w-4 h-4" />
+                  </Button>
+                </div>
+                
+                <div className="mt-2 text-xs text-gray-500">
+                  💡 Try asking: "What should I plant this season?", "How do I treat aphids?", or "When should I harvest tomatoes?"
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+      
+      <BottomNavigation />
+    </div>
+  );
+}

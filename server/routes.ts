@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { getCropAdvice, analyzePestImage, generateBudgetInsights } from "./services/deepseek";
 import { getFinancialAdvice } from "./services/financial-advisor";
+import { getCropChatResponse } from "./services/crop-chat";
 import { insertCropAdvisorySchema, insertPestDetectionSchema, insertExpenseSchema, insertMarketplaceItemSchema, insertFinancialPlanSchema } from "@shared/schema";
 import multer from "multer";
 import Stripe from "stripe";
@@ -242,6 +243,27 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
     } catch (error: any) {
       console.error("Create marketplace item error:", error);
       res.status(500).json({ message: "Error creating marketplace item: " + error.message });
+    }
+  });
+
+  // Crop chat endpoint
+  app.post("/api/crop-chat", async (req, res) => {
+    try {
+      const { messages, userId, userType } = req.body;
+      
+      // Get the last user message
+      const lastMessage = messages[messages.length - 1];
+      if (!lastMessage || lastMessage.role !== 'user') {
+        return res.status(400).json({ message: "Invalid message format" });
+      }
+
+      // Generate AI response using DeepSeek
+      const response = await getCropChatResponse(lastMessage.content, userType, messages);
+      
+      res.json({ response });
+    } catch (error: any) {
+      console.error("Crop chat error:", error);
+      res.status(500).json({ message: "Error generating response: " + error.message });
     }
   });
 

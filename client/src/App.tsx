@@ -11,6 +11,7 @@ import ExpenseTracker from "@/pages/expense-tracker";
 import SubscriptionPage from "@/pages/subscription";
 import Marketplace from "@/pages/marketplace";
 import FinancialAdvisor from "@/pages/financial-advisor";
+import CropAdvisor from "@/pages/crop-advisor";
 import ModeSelection from "@/components/mode-selection";
 import TermsConsent from "@/components/terms-consent";
 
@@ -23,6 +24,7 @@ function Router() {
       <Route path="/subscription" component={SubscriptionPage} />
       <Route path="/marketplace" component={Marketplace} />
       <Route path="/financial-advisor" component={FinancialAdvisor} />
+      <Route path="/crop-advisor" component={CropAdvisor} />
       <Route component={NotFound} />
     </Switch>
   );

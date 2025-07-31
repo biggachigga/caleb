@@ -147,7 +147,7 @@ AgroAI is a minimal agricultural intelligence platform that provides AI-powered 
 
 The application is designed for easy deployment on platforms like Replit, with special considerations for their development environment while maintaining compatibility with standard Node.js hosting platforms.
 
-## Recent Changes (July 30, 2025)
+## Recent Changes (July 31, 2025)
 
 - ✅ Added home garden option for regular people alongside commercial farming
 - ✅ Configured minimal app structure with AI crop advisor, pest detection, and expense tracking
@@ -168,3 +168,8 @@ The application is designed for easy deployment on platforms like Replit, with s
 - ✅ Fixed API validation errors with form submissions handling null values  
 - ✅ Added demo response system for API quota limits to maintain functionality
 - ✅ Migrated AI provider from OpenAI to DeepSeek for better performance and cost efficiency
+- ✅ Added AI Financial Advisor with personalized budget planning and investment advice
+- ✅ Created Equipment Marketplace with Facebook-style interface for farming equipment
+- ✅ Implemented chat-based AI Crop Advisor for detailed plant guidance and conversations
+- ✅ Enhanced navigation with new feature cards for financial advisor, marketplace, and chat
+- ✅ All features working with DeepSeek AI integration and "Others" customization options

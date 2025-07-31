@@ -106,11 +106,27 @@ export default function HomePage() {
 
         {/* Main Features */}
         <section className="space-y-6">
-          {/* AI Crop Advisor */}
-          <CropAdvisoryForm userMode={userMode} />
-
           {/* Quick Action Cards */}
           <div className="grid grid-cols-1 gap-4">
+            <Card 
+              className="cursor-pointer hover:shadow-lg transition-shadow"
+              onClick={() => setLocation('/crop-advisor')}
+            >
+              <CardHeader className="bg-gradient-to-r from-primary to-green-600 text-white">
+                <CardTitle className="flex items-center gap-2">
+                  <Sprout className="w-5 h-5" />
+                  AI Crop Advisor Chat
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-4">
+                <p className="text-sm text-gray-600 mb-3">
+                  Chat with AI for detailed farming advice and plant guidance
+                </p>
+                <Button className="w-full bg-primary hover:bg-green-700 text-white">
+                  Start Chat
+                </Button>
+              </CardContent>
+            </Card>
             <Card 
               className="cursor-pointer hover:shadow-lg transition-shadow"
               onClick={() => setLocation('/pest-detection')}
