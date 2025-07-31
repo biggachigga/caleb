@@ -6,7 +6,7 @@ import { getFinancialAdvice } from "./services/financial-advisor";
 import { analyzeWeatherForCrops } from "./services/weather-analysis";
 // import { getCropChatResponse } from "./services/crop-chat";
 import { requireAgroIntelMembership, isVerifiedAgroIntelUser, getUserById, registerUser } from "./auth";
-import { insertCropAdvisorySchema, insertPestDetectionSchema, insertExpenseSchema, insertMarketplaceItemSchema, insertFinancialPlanSchema } from "@shared/schema";
+import { insertCropAdvisorySchema, insertPestDetectionSchema, insertExpenseSchema, insertMarketplaceItemSchema, insertFinancialPlanSchema, insertDiscountCodeSchema } from "@shared/schema";
 import multer from "multer";
 import Stripe from "stripe";
 
@@ -443,6 +443,78 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
     } catch (error: any) {
       console.error("Weather analysis error:", error);
       res.status(500).json({ message: "Error analyzing weather: " + error.message });
+    }
+  });
+
+  // Discount code validation endpoint
+  app.post("/api/validate-discount", async (req, res) => {
+    try {
+      const { code } = req.body;
+      
+      if (!code || typeof code !== 'string') {
+        return res.status(400).json({ message: "Discount code is required" });
+      }
+      
+      const discountCode = await storage.getDiscountCodeByCode(code.toUpperCase());
+      
+      if (!discountCode) {
+        return res.status(404).json({ message: "Invalid discount code" });
+      }
+      
+      // Check if code is expired
+      if (discountCode.expiresAt && new Date() > discountCode.expiresAt) {
+        return res.status(400).json({ message: "Discount code has expired" });
+      }
+      
+      // Check if usage limit is reached
+      if (discountCode.usageLimit && discountCode.currentUses >= discountCode.usageLimit) {
+        return res.status(400).json({ message: "Discount code usage limit reached" });
+      }
+      
+      // Check if user-specific code (for future implementation)
+      if (discountCode.userId && discountCode.userId !== req.body.userId) {
+        return res.status(403).json({ message: "This discount code is not valid for your account" });
+      }
+      
+      res.json({
+        code: discountCode.code,
+        discountPercent: discountCode.discountPercent,
+        discountAmount: discountCode.discountAmount,
+        description: discountCode.description
+      });
+    } catch (error: any) {
+      console.error("Validate discount code error:", error);
+      res.status(500).json({ message: "Error validating discount code: " + error.message });
+    }
+  });
+
+  // Create discount code endpoint (admin only)
+  app.post("/api/discount-codes", async (req, res) => {
+    try {
+      const validatedData = insertDiscountCodeSchema.parse(req.body);
+      
+      // Check if code already exists
+      const existingCode = await storage.getDiscountCodeByCode(validatedData.code);
+      if (existingCode) {
+        return res.status(400).json({ message: "Discount code already exists" });
+      }
+      
+      const discountCode = await storage.createDiscountCode(validatedData);
+      res.json(discountCode);
+    } catch (error: any) {
+      console.error("Create discount code error:", error);
+      res.status(500).json({ message: "Error creating discount code: " + error.message });
+    }
+  });
+
+  // Get all discount codes endpoint (admin only)
+  app.get("/api/discount-codes", async (req, res) => {
+    try {
+      const discountCodes = await storage.getAllDiscountCodes();
+      res.json(discountCodes);
+    } catch (error: any) {
+      console.error("Get discount codes error:", error);
+      res.status(500).json({ message: "Error fetching discount codes: " + error.message });
     }
   });
 

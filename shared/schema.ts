@@ -73,6 +73,20 @@ export interface FinancialPlan {
   createdAt: Date;
 }
 
+export interface DiscountCode {
+  id: string;
+  code: string;
+  discountPercent: number;
+  discountAmount?: number;
+  validFrom: Date;
+  validUntil: Date;
+  maxUses: number;
+  currentUses: number;
+  isActive: boolean;
+  description: string;
+  createdAt: Date;
+}
+
 // Zod schemas for validation
 export const insertUserSchema = z.object({
   username: z.string().min(1),
@@ -117,6 +131,25 @@ export const insertMarketplaceItemSchema = z.object({
   seller: z.string().optional(),
   images: z.array(z.string()).optional(),
 });
+
+export const insertDiscountCodeSchema = z.object({
+  code: z.string().min(1),
+  discountPercent: z.number().min(0).max(100),
+  discountAmount: z.number().optional(),
+  validFrom: z.date(),
+  validUntil: z.date(),
+  maxUses: z.number().min(1),
+  description: z.string().min(1),
+  isActive: z.boolean().default(true),
+});
+
+export type InsertDiscountCode = z.infer<typeof insertDiscountCodeSchema>;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type InsertCropAdvisory = z.infer<typeof insertCropAdvisorySchema>;
+export type InsertPestDetection = z.infer<typeof insertPestDetectionSchema>;
+export type InsertExpense = z.infer<typeof insertExpenseSchema>;
+export type InsertMarketplaceItem = z.infer<typeof insertMarketplaceItemSchema>;
+export type InsertFinancialPlan = z.infer<typeof insertFinancialPlanSchema>;
 
 export const insertFinancialPlanSchema = z.object({
   userId: z.string().min(1),

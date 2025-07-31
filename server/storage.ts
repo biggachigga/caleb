@@ -5,6 +5,7 @@ import {
   Expense,
   MarketplaceItem,
   FinancialPlan,
+  DiscountCode,
   InsertUser,
   InsertCropAdvisory,
   InsertPestDetection,
@@ -40,6 +41,12 @@ export interface IStorage {
   // Financial planning methods
   createFinancialPlan(plan: InsertFinancialPlan & { advice: string }): Promise<FinancialPlan>;
   getFinancialPlansByUser(userId: string): Promise<FinancialPlan[]>;
+  
+  // Discount code methods
+  createDiscountCode(code: any): Promise<DiscountCode>;
+  getDiscountCodeByCode(code: string): Promise<DiscountCode | undefined>;
+  updateDiscountCodeUses(id: string, uses: number): Promise<DiscountCode>;
+  getAllDiscountCodes(): Promise<DiscountCode[]>;
 }
 
 // Use Firestore storage

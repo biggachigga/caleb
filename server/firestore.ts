@@ -17,6 +17,7 @@ import {
   Expense,
   MarketplaceItem,
   FinancialPlan,
+  DiscountCode,
   InsertUser,
   InsertCropAdvisory,
   InsertPestDetection,
@@ -30,7 +31,10 @@ const COLLECTIONS = {
   users: 'users',
   cropAdvisories: 'cropAdvisories',
   pestDetections: 'pestDetections',
-  expenses: 'expenses'
+  expenses: 'expenses',
+  marketplaceItems: 'marketplaceItems',
+  financialPlans: 'financialPlans',
+  discountCodes: 'discountCodes'
 };
 
 // Helper function to convert Firestore timestamp to Date
@@ -325,6 +329,86 @@ export class FirestoreStorage {
       );
     } catch (error) {
       console.error('Error getting financial plans:', error);
+      return [];
+    }
+  }
+
+  // Discount code methods
+  async createDiscountCode(code: any): Promise<DiscountCode> {
+    try {
+      const codeData = {
+        ...code,
+        currentUses: 0,
+        createdAt: Timestamp.now()
+      };
+      
+      const docRef = await addDoc(collection(db, COLLECTIONS.discountCodes), codeData);
+      const newCode = {
+        id: docRef.id,
+        ...codeData,
+        createdAt: codeData.createdAt.toDate()
+      } as DiscountCode;
+      
+      return newCode;
+    } catch (error) {
+      console.error('Error creating discount code:', error);
+      throw error;
+    }
+  }
+
+  async getDiscountCodeByCode(code: string): Promise<DiscountCode | undefined> {
+    try {
+      const q = query(
+        collection(db, COLLECTIONS.discountCodes),
+        where("code", "==", code.toUpperCase())
+      );
+      
+      const querySnapshot = await getDocs(q);
+      if (!querySnapshot.empty) {
+        const codeDoc = querySnapshot.docs[0];
+        return convertTimestamp({ id: codeDoc.id, ...codeDoc.data() }) as DiscountCode;
+      }
+      return undefined;
+    } catch (error) {
+      console.error('Error getting discount code:', error);
+      return undefined;
+    }
+  }
+
+  async updateDiscountCodeUses(id: string, uses: number): Promise<DiscountCode> {
+    try {
+      const codeDoc = await getDoc(doc(db, COLLECTIONS.discountCodes, id));
+      if (!codeDoc.exists()) {
+        throw new Error('Discount code not found');
+      }
+      
+      const codeData = codeDoc.data();
+      const updatedCode = {
+        ...codeData,
+        currentUses: uses
+      };
+      
+      // Note: In a real implementation, you'd use updateDoc here
+      // For now, we'll return the updated data structure
+      return convertTimestamp({ id: codeDoc.id, ...updatedCode }) as DiscountCode;
+    } catch (error) {
+      console.error('Error updating discount code uses:', error);
+      throw error;
+    }
+  }
+
+  async getAllDiscountCodes(): Promise<DiscountCode[]> {
+    try {
+      const q = query(collection(db, COLLECTIONS.discountCodes));
+      const querySnapshot = await getDocs(q);
+      const codes = querySnapshot.docs.map(doc => 
+        convertTimestamp({ id: doc.id, ...doc.data() }) as DiscountCode
+      );
+      return codes.sort((a, b) => 
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    } catch (error) {
+      console.error('Error getting discount codes:', error);
       return [];
     }
   }

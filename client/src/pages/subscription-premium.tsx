@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useStripe, Elements, PaymentElement, useElements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import { Check, Star, Zap, Crown, ArrowLeft, Sparkles, Shield, TrendingUp, Loader2 } from "lucide-react";
+import { Check, Star, Zap, Crown, ArrowLeft, Sparkles, Shield, TrendingUp, Loader2, Tag, Percent } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import BottomNavigation from "@/components/bottom-navigation";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
@@ -121,17 +123,65 @@ const SubscribeForm = ({ onSuccess }: { onSuccess: () => void }) => {
 export default function SubscriptionPage() {
   const [showPayment, setShowPayment] = useState(false);
   const [clientSecret, setClientSecret] = useState("");
+  const [discountCode, setDiscountCode] = useState("");
+  const [appliedDiscount, setAppliedDiscount] = useState<{code: string, percent: number, amount?: number} | null>(null);
+  const [discountError, setDiscountError] = useState("");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
+  // Apply discount code
+  const applyDiscountCode = async () => {
+    if (!discountCode.trim()) return;
+    
+    setDiscountError("");
+    try {
+      const response = await fetch('/api/validate-discount', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: discountCode.trim() }),
+      });
+
+      const data = await response.json();
+      
+      if (!response.ok) {
+        setDiscountError(data.message || "Invalid discount code");
+        return;
+      }
+
+      setAppliedDiscount({
+        code: data.code,
+        percent: data.discountPercent,
+        amount: data.discountAmount
+      });
+      
+      toast({
+        title: "Discount Applied!",
+        description: `${data.discountPercent}% off your subscription`,
+      });
+    } catch (error) {
+      setDiscountError("Failed to validate discount code");
+    }
+  };
+
+  const removeDiscount = () => {
+    setAppliedDiscount(null);
+    setDiscountCode("");
+    setDiscountError("");
+  };
+
   const handleUpgrade = async () => {
     try {
+      const requestBody: any = { userId: 'demo-user' };
+      if (appliedDiscount) {
+        requestBody.discountCode = appliedDiscount.code;
+      }
+      
       const response = await fetch('/api/create-subscription', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ userId: 'demo-user' }),
+        body: JSON.stringify(requestBody),
       });
 
       if (!response.ok) {
@@ -342,6 +392,60 @@ export default function SubscriptionPage() {
                     <div className="text-emerald-600 font-semibold text-lg mt-2">First 14 days FREE</div>
                   </div>
                   
+                  {/* Discount Code Section */}
+                  {!appliedDiscount ? (
+                    <div className="mb-6 p-4 bg-gradient-to-r from-orange-50 to-yellow-50 rounded-lg border border-orange-200">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Tag className="w-4 h-4 text-orange-600" />
+                        <span className="text-sm font-medium text-orange-800">Have a discount code?</span>
+                      </div>
+                      <div className="flex gap-2">
+                        <Input
+                          placeholder="Enter code"
+                          value={discountCode}
+                          onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
+                          className="flex-1 text-sm border-orange-200 focus:border-orange-400"
+                        />
+                        <Button 
+                          onClick={applyDiscountCode}
+                          variant="outline"
+                          size="sm"
+                          className="border-orange-300 text-orange-700 hover:bg-orange-100"
+                        >
+                          <Percent className="w-3 h-3 mr-1" />
+                          Apply
+                        </Button>
+                      </div>
+                      {discountError && (
+                        <p className="text-xs text-red-600 mt-2">{discountError}</p>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="mb-6 p-4 bg-green-100 rounded-lg border border-green-200">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Percent className="w-4 h-4 text-green-600" />
+                          <span className="font-bold text-green-800">{appliedDiscount.code}</span>
+                          <span className="text-green-600 text-sm">({appliedDiscount.percent}% off)</span>
+                        </div>
+                        <Button 
+                          onClick={removeDiscount}
+                          variant="ghost"
+                          size="sm"
+                          className="text-green-700 hover:text-red-600 text-xs"
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                      <div className="mt-2">
+                        <span className="text-sm line-through text-gray-500">$15/month</span>
+                        <span className="text-lg font-bold text-green-600 ml-2">
+                          ${Math.round(15 * (1 - appliedDiscount.percent / 100))}/month
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
                   <Button 
                     onClick={handleUpgrade}
                     className="w-full bg-gradient-to-r from-purple-600 via-blue-600 to-emerald-600 hover:from-purple-700 hover:via-blue-700 hover:to-emerald-700 text-white font-bold py-4 text-lg shadow-xl transform hover:scale-105 transition-all duration-300"
