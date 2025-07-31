@@ -54,6 +54,7 @@ export interface MarketplaceItem {
   price: number;
   type: 'sell' | 'trade';
   location: string;
+  seller: string;
   images?: string[];
   createdAt: Date;
 }

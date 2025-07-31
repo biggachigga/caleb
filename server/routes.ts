@@ -254,12 +254,8 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
       const item = await storage.createMarketplaceItem({
         ...validatedData,
         userId: userId,
-        sellerInfo: {
-          username: user.username,
-          userType: user.userType,
-          memberSince: user.createdAt.toISOString(),
-        }
-      } as any);
+        seller: user?.username || 'Demo User'
+      });
       
       res.json(item);
     } catch (error: any) {

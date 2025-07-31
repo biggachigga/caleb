@@ -66,12 +66,12 @@ export default function HomePage() {
       {/* Main Content */}
       <main className="container mx-auto px-4 py-6 pb-24">
         {/* Dashboard Overview */}
-        <section className="mb-8">
-          <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-green-800 mb-2">
+        <section className="mb-6">
+          <div className="text-center mb-6">
+            <h2 className="text-2xl font-bold text-green-800 mb-1">
               {getFarmTitle()}
             </h2>
-            <p className="text-gray-600 text-lg">
+            <p className="text-gray-600">
               Your intelligent {isCommercial ? 'farming' : 'gardening'} companion
             </p>
           </div>
@@ -107,7 +107,7 @@ export default function HomePage() {
           </Card>
 
           {/* Quick Stats */}
-          <div className="grid grid-cols-2 gap-4 mb-8">
+          <div className="grid grid-cols-2 gap-4 mb-6">
             <Card className="border-2 border-green-200 shadow-lg">
               <CardContent className="p-6">
                 <div className="flex items-center">
@@ -141,7 +141,7 @@ export default function HomePage() {
         </section>
 
         {/* Main Features */}
-        <section className="space-y-6">
+        <section className="space-y-4">
           {/* AI Crop Advisor - Form and Chat */}
           <CropAdvisoryForm userMode={isCommercial ? 'commercial' : 'home'} />
           

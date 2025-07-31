@@ -463,13 +463,19 @@ export default function Marketplace() {
                       )}
                       
                       <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                            {item.seller.charAt(0).toUpperCase()}
+                          </div>
+                          <span className="text-sm font-medium text-gray-700">{item.seller}</span>
+                        </div>
                         <Badge variant={item.type === 'sell' ? 'default' : 'outline'} className="bg-amber-100 text-amber-800 border-amber-300">
                           {item.type === 'sell' ? 'For Sale' : 'For Trade'}
                         </Badge>
-                        <Button className="bg-green-600 hover:bg-green-700 text-white font-medium">
-                          Contact Seller
-                        </Button>
                       </div>
+                      <Button className="w-full mt-3 bg-green-600 hover:bg-green-700 text-white font-medium">
+                        Contact Seller
+                      </Button>
                     </div>
                   </CardContent>
                 </Card>
