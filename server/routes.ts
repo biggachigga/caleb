@@ -1053,7 +1053,7 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
   // Weather Analysis endpoint
   app.post("/api/weather-analysis", async (req, res) => {
     try {
-      const { cropType, location, userType } = req.body;
+      const { cropType, location, userType, unitSystem } = req.body;
       
       if (!cropType) {
         return res.status(400).json({ message: "Crop type is required" });
@@ -1066,6 +1066,7 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
         cropType,
         location || "General Region",
         userType || 'commercial',
+        unitSystem || 'metric',
         isPremium
       );
       

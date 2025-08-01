@@ -8,6 +8,13 @@ import { Loader2, Send, Bot, User, Sprout, ArrowLeft } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useGeolocation } from "@/hooks/useGeolocation";
+import { 
+  getUnitSystemFromLocation, 
+  getUnitSystemFromLocale, 
+  formatWithUnits,
+  type UnitSystem
+} from "@/lib/units";
 import { useLocation } from "wouter";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 import PremiumLockModal from "@/components/premium-lock-modal";
@@ -35,6 +42,8 @@ export default function CropAdvisor() {
   const isUserPremium = isPremiumUser();
   const userMode = localStorage.getItem('sproutos_mode') as 'commercial' | 'home' || 'home';
   const [, setLocation] = useLocation();
+  const { location, getLocationString } = useGeolocation();
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>('metric');
   
   // New hooks for AI memory and language support
   const { 
@@ -86,6 +95,21 @@ export default function CropAdvisor() {
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  
+  // Set unit system based on location
+  useEffect(() => {
+    if (location) {
+      const locationStr = getLocationString();
+      if (locationStr) {
+        const detectedUnits = getUnitSystemFromLocation(locationStr);
+        setUnitSystem(detectedUnits);
+      }
+    } else {
+      // Fallback to browser locale
+      const browserUnits = getUnitSystemFromLocale();
+      setUnitSystem(browserUnits);
+    }
+  }, [location, getLocationString]);
 
   const chatMutation = useMutation({
     mutationFn: async (data: CropChatRequest) => {

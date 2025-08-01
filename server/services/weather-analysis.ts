@@ -73,6 +73,7 @@ export async function analyzeWeatherForCrops(
   cropType: string,
   location: string = "General Region",
   userType: 'commercial' | 'home' = 'commercial',
+  unitSystem: 'metric' | 'imperial' = 'metric',
   isPremium: boolean = false
 ): Promise<WeatherAnalysis> {
   try {
@@ -85,21 +86,32 @@ export async function analyzeWeatherForCrops(
     const avgHumidity = weatherData.reduce((sum, day) => sum + day.humidity, 0) / weatherData.length;
     const rainyDays = weatherData.filter(day => day.precipitation > 0.1).length;
     
-    // Generate AI analysis prompt
+    // Convert units based on user's system
+    const tempUnit = unitSystem === 'imperial' ? '°F' : '°C';
+    const precipUnit = unitSystem === 'imperial' ? 'inches' : 'mm';
+    
+    // Convert temperatures
+    const displayTemp = unitSystem === 'imperial' ? avgTemp : Math.round((avgTemp - 32) * 5/9);
+    const displayPrecip = unitSystem === 'imperial' ? totalPrecipitation : Math.round(totalPrecipitation * 25.4 * 10) / 10;
+    
+    // Generate AI analysis prompt with correct units
     const analysisPrompt = `
     Analyze the following weather data for ${cropType} farming in ${location}:
     
     Historical Weather Summary (Last 30 days):
-    - Average Temperature: ${Math.round(avgTemp)}°F
-    - Total Precipitation: ${totalPrecipitation.toFixed(2)} inches
+    - Average Temperature: ${displayTemp}${tempUnit}
+    - Total Precipitation: ${displayPrecip} ${precipUnit}
     - Average Humidity: ${Math.round(avgHumidity)}%
     - Rainy Days: ${rainyDays} out of 30 days
     - User Type: ${userType} farmer
+    - Units: ${unitSystem} system
     
     Recent Weather Pattern:
-    ${weatherData.slice(-7).map(day => 
-      `${day.date}: ${day.temperature.average}°F, ${day.precipitation}" rain, ${day.conditions}`
-    ).join('\n')}
+    ${weatherData.slice(-7).map(day => {
+      const dayTemp = unitSystem === 'imperial' ? day.temperature.average : Math.round((day.temperature.average - 32) * 5/9);
+      const dayPrecip = unitSystem === 'imperial' ? day.precipitation : Math.round(day.precipitation * 25.4 * 10) / 10;
+      return `${day.date}: ${dayTemp}${tempUnit}, ${dayPrecip}${precipUnit} rain, ${day.conditions}`;
+    }).join('\n')}
     
     Provide a comprehensive analysis including:
     1. How these weather conditions specifically impact ${cropType} growth
@@ -108,6 +120,7 @@ export async function analyzeWeatherForCrops(
     4. Risk assessment with specific weather-related concerns
     5. Actionable recommendations for ${userType} farmers
     
+    Important: Use ${unitSystem} units (${tempUnit} for temperature, ${precipUnit} for precipitation) in your response.
     Focus on practical, evidence-based advice that farmers can use immediately.
     `;
 
@@ -124,7 +137,7 @@ export async function analyzeWeatherForCrops(
 
     // Parse and structure the response
     const analysis: WeatherAnalysis = {
-      summary: `Based on 30 days of weather data in ${location}, conditions show ${avgTemp > 70 ? 'warm' : avgTemp > 50 ? 'moderate' : 'cool'} temperatures averaging ${Math.round(avgTemp)}°F with ${totalPrecipitation.toFixed(1)}" of precipitation.`,
+      summary: `Based on 30 days of weather data in ${location}, conditions show ${displayTemp > (unitSystem === 'imperial' ? 70 : 21) ? 'warm' : displayTemp > (unitSystem === 'imperial' ? 50 : 10) ? 'moderate' : 'cool'} temperatures averaging ${displayTemp}${tempUnit} with ${displayPrecip}${precipUnit} of precipitation.`,
       
       cropImpact: {
         positive: [

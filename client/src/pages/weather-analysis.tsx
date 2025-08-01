@@ -12,6 +12,12 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useGeolocation } from "@/hooks/useGeolocation";
+import { 
+  getUnitSystemFromLocation, 
+  getUnitSystemFromLocale, 
+  formatWithUnits,
+  type UnitSystem
+} from "@/lib/units";
 
 interface WeatherAnalysis {
   summary: string;
@@ -40,6 +46,7 @@ export default function WeatherAnalysis() {
     customCrop: ""
   });
   const [analysis, setAnalysis] = useState<WeatherAnalysis | null>(null);
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>('metric');
   const { toast } = useToast();
   const { 
     location, 
@@ -57,15 +64,24 @@ export default function WeatherAnalysis() {
     }
   }, []);
 
-  // Auto-fill location when detected
+  // Auto-fill location and detect unit system when detected
   useEffect(() => {
     if (location && !formData.location) {
       const locationStr = getLocationString();
       if (locationStr) {
         setFormData(prev => ({ ...prev, location: locationStr }));
+        // Detect unit system from location
+        const detectedUnits = getUnitSystemFromLocation(locationStr);
+        setUnitSystem(detectedUnits);
       }
     }
   }, [location, getLocationString]);
+
+  // Set unit system from browser locale on mount
+  useEffect(() => {
+    const browserUnits = getUnitSystemFromLocale();
+    setUnitSystem(browserUnits);
+  }, []);
 
   const analysisMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -129,11 +145,16 @@ export default function WeatherAnalysis() {
       return;
     }
 
+    // Update unit system based on location input
+    const locationUnits = getUnitSystemFromLocation(formData.location);
+    setUnitSystem(locationUnits);
+
     analysisMutation.mutate({
       cropType: formData.cropType === 'other' ? formData.customCrop : formData.cropType,
       location: formData.location || "General Region",
       userType: userMode,
       farmType: localStorage.getItem('sproutos_farm_type') || 'general',
+      unitSystem: locationUnits,
     });
   };
 
@@ -274,6 +295,9 @@ export default function WeatherAnalysis() {
                       Current location: {getLocationString()}
                     </div>
                   )}
+                  <div className="text-xs text-gray-500 mt-1">
+                    Units: {unitSystem === 'imperial' ? 'Imperial (°F, inches, mph)' : 'Metric (°C, mm, km/h)'}
+                  </div>
                 </div>
               </div>
 
