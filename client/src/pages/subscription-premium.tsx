@@ -131,35 +131,63 @@ export default function SubscriptionPage() {
 
   // Apply discount code
   const applyDiscountCode = async () => {
-    if (!discountCode.trim()) return;
+    if (!discountCode.trim()) {
+      setDiscountError("Please enter a discount code");
+      return;
+    }
     
     setDiscountError("");
+    console.log('Applying discount code:', discountCode.trim());
+    
     try {
       const response = await fetch('/api/validate-discount', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: discountCode.trim() }),
+        body: JSON.stringify({ code: discountCode.trim().toUpperCase() }),
       });
 
+      console.log('Response status:', response.status);
       const data = await response.json();
+      console.log('Response data:', data);
       
       if (!response.ok) {
         setDiscountError(data.message || "Invalid discount code");
+        toast({
+          title: "Invalid Code",
+          description: data.message || "Please check your discount code and try again",
+          variant: "destructive",
+        });
         return;
       }
 
-      setAppliedDiscount({
-        code: data.code,
-        percent: data.discountPercent,
-        amount: data.discountAmount
-      });
-      
-      toast({
-        title: "Discount Applied!",
-        description: `${data.discountPercent}% off your subscription`,
-      });
+      if (data.valid) {
+        setAppliedDiscount({
+          code: data.code,
+          percent: data.discountPercent,
+          amount: data.discountAmount
+        });
+        
+        toast({
+          title: "Discount Applied! 🎉",
+          description: `${data.discountPercent}% off your subscription - ${data.description}`,
+        });
+        setDiscountCode(""); // Clear the input after successful application
+      } else {
+        setDiscountError("Invalid discount code");
+        toast({
+          title: "Invalid Code",
+          description: "Please check your discount code and try again",
+          variant: "destructive",
+        });
+      }
     } catch (error) {
+      console.error('Discount validation error:', error);
       setDiscountError("Failed to validate discount code");
+      toast({
+        title: "Connection Error",
+        description: "Unable to validate discount code. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -401,10 +429,15 @@ export default function SubscriptionPage() {
                       </div>
                       <div className="flex gap-2">
                         <Input
-                          placeholder="Enter code"
+                          placeholder="Enter code (SAVE20 or FARM30)"
                           value={discountCode}
                           onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
                           className="flex-1 text-sm border-orange-200 focus:border-orange-400 smooth-input"
+                          onKeyPress={(e) => {
+                            if (e.key === 'Enter') {
+                              applyDiscountCode();
+                            }
+                          }}
                         />
                         <Button 
                           onClick={applyDiscountCode}
@@ -414,6 +447,24 @@ export default function SubscriptionPage() {
                         >
                           <Percent className="w-3 h-3 mr-1" />
                           Apply
+                        </Button>
+                      </div>
+                      <div className="flex gap-1 mt-2">
+                        <Button 
+                          onClick={() => { setDiscountCode('SAVE20'); applyDiscountCode(); }}
+                          variant="ghost"
+                          size="sm"
+                          className="text-xs text-orange-600 hover:bg-orange-50 p-1 h-6"
+                        >
+                          Try SAVE20
+                        </Button>
+                        <Button 
+                          onClick={() => { setDiscountCode('FARM30'); setTimeout(applyDiscountCode, 100); }}
+                          variant="ghost"
+                          size="sm"
+                          className="text-xs text-orange-600 hover:bg-orange-50 p-1 h-6"
+                        >
+                          Try FARM30
                         </Button>
                       </div>
                       {discountError && (
