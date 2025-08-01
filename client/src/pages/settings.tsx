@@ -95,20 +95,19 @@ export default function SettingsPage() {
               </Button>
               <div className="flex items-center space-x-4">
                 <div className="relative">
-                  <div className="bg-gradient-to-br from-white/40 to-white/20 p-4 rounded-2xl glass-card shadow-2xl border-2 border-white/30 backdrop-blur-md">
-                    <User className="w-10 h-10 text-yellow-300 drop-shadow-2xl filter brightness-110 contrast-125" />
+                  <div className="bg-white/20 p-3 rounded-full">
+                    <User className="w-8 h-8 text-white" />
                   </div>
                   {currentUser?.subscription?.isPremium && (
-                    <div className="absolute -top-2 -right-2 w-4 h-4 bg-gradient-to-r from-yellow-400 to-amber-400 rounded-full animate-pulse shadow-lg"></div>
+                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-yellow-400 rounded-full"></div>
                   )}
-                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-transparent via-white/10 to-transparent animate-pulse opacity-30"></div>
                 </div>
                 <div>
                   <h1 className="text-2xl font-bold text-white drop-shadow-lg">User Profile</h1>
                   <p className="text-green-100 text-sm font-medium">Manage your account and preferences</p>
                   {currentUser?.subscription?.isPremium && (
-                    <div className="flex items-center gap-2 mt-2">
-                      <Crown className="w-4 h-4 text-yellow-300 animate-pulse" />
+                    <div className="flex items-center gap-2 mt-1">
+                      <Crown className="w-4 h-4 text-yellow-300" />
                       <span className="text-xs text-yellow-300 font-semibold">Premium Member</span>
                     </div>
                   )}
