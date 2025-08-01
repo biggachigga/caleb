@@ -124,7 +124,7 @@ export default function SubscriptionPage() {
   const [showPayment, setShowPayment] = useState(false);
   const [clientSecret, setClientSecret] = useState("");
   const [discountCode, setDiscountCode] = useState("");
-  const [appliedDiscount, setAppliedDiscount] = useState<{code: string, percent: number, amount?: number} | null>(null);
+  const [appliedDiscount, setAppliedDiscount] = useState<{code: string, percent: number, amount?: number, stripeId?: string} | null>(null);
   const [discountError, setDiscountError] = useState("");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -164,7 +164,8 @@ export default function SubscriptionPage() {
         setAppliedDiscount({
           code: data.code,
           percent: data.discountPercent,
-          amount: data.discountAmount
+          amount: data.discountAmount,
+          stripeId: data.stripeId // Store Stripe coupon ID for checkout
         });
         
         toast({

@@ -452,7 +452,7 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
     }
   });
 
-  // Discount code validation endpoint with reliable fallback
+  // Discount code validation endpoint with Stripe integration
   app.post("/api/validate-discount", async (req, res) => {
     try {
       const { code } = req.body;
@@ -462,10 +462,24 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
       }
       
       const upperCode = code.toUpperCase();
-      console.log("Validating discount code:", upperCode);
+      console.log("Validating discount code with Stripe:", upperCode);
       
-      // Try to get from storage first, then fallback to hardcoded codes
-      // Note: Storage disabled due to Firestore permissions, using fallback codes
+      // Check if it's a Stripe coupon
+      try {
+        const coupon = await stripe.coupons.retrieve(upperCode);
+        
+        if (coupon && coupon.valid) {
+          return res.json({
+            code: coupon.id,
+            discountPercent: coupon.percent_off || Math.round((1 - (coupon.amount_off / 1500)) * 100), // Convert amount to percent based on $15 price
+            description: coupon.name || `${coupon.percent_off || Math.round((1 - (coupon.amount_off / 1500)) * 100)}% off`,
+            valid: true,
+            stripeId: coupon.id
+          });
+        }
+      } catch (stripeError: any) {
+        console.log("Stripe coupon not found, checking custom codes:", stripeError.message);
+      }
 
       // === ADD YOUR CUSTOM CODES HERE ===
       // Example:
@@ -485,10 +499,9 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
     }
   });
 
-  // Create discount code endpoint (admin only)
+  // Create discount code endpoint (creates Stripe coupon)
   app.post("/api/discount-codes", async (req, res) => {
     try {
-      // Simplified validation - just require the basic fields
       const { code, discountPercent, description, expiresAt, usageLimit, userId } = req.body;
       
       if (!code || !discountPercent || !description) {
@@ -497,25 +510,34 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
       
       const upperCode = code.toUpperCase();
       
-      // For demo purposes, we'll just return success with the created code
-      // In production, you'd save this to your database
-      const newDiscountCode = {
-        id: 'demo_' + Date.now(),
-        code: upperCode,
-        discountPercent: Number(discountPercent),
-        description,
-        expiresAt: expiresAt ? new Date(expiresAt) : null,
-        usageLimit: usageLimit ? Number(usageLimit) : null,
-        userId: userId || 'admin',
-        createdAt: new Date(),
-        isActive: true
-      };
+      // Create coupon in Stripe
+      const stripeCoupon = await stripe.coupons.create({
+        id: upperCode,
+        percent_off: Number(discountPercent),
+        name: description,
+        duration: 'forever', // Can be 'once', 'repeating', or 'forever'
+        max_redemptions: usageLimit ? Number(usageLimit) : undefined,
+        redeem_by: expiresAt ? Math.floor(new Date(expiresAt).getTime() / 1000) : undefined,
+      });
       
-      console.log('Created discount code:', newDiscountCode);
+      console.log('Created Stripe coupon:', stripeCoupon);
       
-      res.json(newDiscountCode);
+      res.json({
+        id: stripeCoupon.id,
+        code: stripeCoupon.id,
+        discountPercent: stripeCoupon.percent_off,
+        description: stripeCoupon.name,
+        expiresAt: stripeCoupon.redeem_by ? new Date(stripeCoupon.redeem_by * 1000) : null,
+        usageLimit: stripeCoupon.max_redemptions,
+        createdAt: new Date(stripeCoupon.created * 1000),
+        isActive: stripeCoupon.valid,
+        stripeId: stripeCoupon.id
+      });
     } catch (error: any) {
-      console.error("Create discount code error:", error);
+      console.error("Create Stripe coupon error:", error);
+      if (error.code === 'resource_already_exists') {
+        return res.status(400).json({ message: "Discount code already exists in Stripe" });
+      }
       res.status(500).json({ message: "Error creating discount code: " + error.message });
     }
   });

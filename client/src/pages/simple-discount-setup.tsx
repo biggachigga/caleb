@@ -75,8 +75,16 @@ if (upperCode === '${newCode.code.toUpperCase()}') {
           </CardHeader>
           <CardContent>
             <div className="text-center py-4 text-gray-500">
-              <p>No active discount codes</p>
-              <p className="text-sm">Create your first one below!</p>
+              <p>✨ Integrated with Stripe Coupons</p>
+              <p className="text-sm">Create codes here or in Stripe Dashboard - they sync automatically!</p>
+              <a 
+                href="https://dashboard.stripe.com/coupons" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="inline-flex items-center mt-2 px-3 py-1 bg-purple-100 text-purple-700 rounded text-sm hover:bg-purple-200 transition-colors"
+              >
+                Open Stripe Dashboard
+              </a>
             </div>
           </CardContent>
         </Card>
