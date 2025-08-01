@@ -33,7 +33,7 @@ export default function CommodityMarkets() {
   const [refreshKey, setRefreshKey] = useState(0);
 
   const { data: commodityData, isLoading, error, refetch } = useQuery({
-    queryKey: ['/api/commodity-markets', selectedCategory, refreshKey],
+    queryKey: [`/api/commodity-markets?category=${selectedCategory}`, refreshKey],
     refetchInterval: 300000, // Refresh every 5 minutes
   });
 
