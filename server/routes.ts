@@ -471,8 +471,8 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
         if (coupon && coupon.valid) {
           return res.json({
             code: coupon.id,
-            discountPercent: coupon.percent_off || Math.round((1 - (coupon.amount_off / 1500)) * 100),
-            description: coupon.name || `${coupon.percent_off || Math.round((1 - (coupon.amount_off / 1500)) * 100)}% off`,
+            discountPercent: coupon.percent_off || Math.round((1 - ((coupon.amount_off || 0) / 1500)) * 100),
+            description: coupon.name || `${coupon.percent_off || Math.round((1 - ((coupon.amount_off || 0) / 1500)) * 100)}% off`,
             valid: true,
             stripeId: coupon.id
           });
@@ -489,8 +489,8 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
           const coupon = promotionCode.coupon;
           return res.json({
             code: promotionCode.code,
-            discountPercent: coupon.percent_off || Math.round((1 - (coupon.amount_off / 1500)) * 100),
-            description: coupon.name || `${coupon.percent_off || Math.round((1 - (coupon.amount_off / 1500)) * 100)}% off`,
+            discountPercent: coupon.percent_off || Math.round((1 - ((coupon.amount_off || 0) / 1500)) * 100),
+            description: coupon.name || `${coupon.percent_off || Math.round((1 - ((coupon.amount_off || 0) / 1500)) * 100)}% off`,
             valid: true,
             stripeId: promotionCode.id,
             stripeCouponId: coupon.id
@@ -507,6 +507,16 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
           code: 'WELCOME25',
           discountPercent: 25,
           description: '25% off welcome discount',
+          valid: true
+        });
+      }
+
+      // 100% off test code
+      if (upperCode === 'FREE100') {
+        return res.json({
+          code: 'FREE100',
+          discountPercent: 100,
+          description: '100% off - completely free!',
           valid: true
         });
       }
