@@ -199,7 +199,7 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
   // Subscription endpoint
   app.post('/api/create-subscription', async (req, res) => {
     try {
-      const { userId } = req.body;
+      const { userId, discountCode } = req.body;
       
       // For demo purposes, create a test subscription
       // In production, you'd get user details from the database
@@ -208,32 +208,56 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
         name: 'Demo User',
       });
 
-      // Create a product first
-      const product = await stripe.products.create({
-        name: 'AgroIntel Premium',
-        description: 'Premium agricultural AI features with advanced insights'
-      });
+      // Use existing product/price or create new ones
+      let priceId = 'price_1RrYourExistingPriceId'; // Replace with your actual price ID from Stripe Dashboard
+      
+      // If you don't have a price created, create one dynamically
+      try {
+        await stripe.prices.retrieve(priceId);
+      } catch {
+        // Create product and price if they don't exist
+        const product = await stripe.products.create({
+          name: 'AgroIntel Premium',
+          description: 'Premium agricultural AI features with advanced insights'
+        });
 
-      // Create a price for the product
-      const price = await stripe.prices.create({
-        currency: 'usd',
-        unit_amount: 1500, // $15.00 in cents
-        recurring: {
-          interval: 'month',
-        },
-        product: product.id,
-      });
+        const price = await stripe.prices.create({
+          currency: 'usd',
+          unit_amount: 1500, // $15.00 in cents
+          recurring: {
+            interval: 'month',
+          },
+          product: product.id,
+        });
+        priceId = price.id;
+      }
 
-      const subscription = await stripe.subscriptions.create({
+      // Prepare subscription options
+      const subscriptionOptions: any = {
         customer: customer.id,
         items: [{
-          price: price.id,
+          price: priceId,
         }],
         payment_behavior: 'default_incomplete',
         payment_settings: { save_default_payment_method: 'on_subscription' },
         expand: ['latest_invoice.payment_intent'],
         trial_period_days: 14, // 2-week free trial
-      });
+      };
+
+      // Apply discount if provided
+      if (discountCode) {
+        try {
+          // Check if it's a Stripe coupon
+          const coupon = await stripe.coupons.retrieve(discountCode.toUpperCase());
+          if (coupon && coupon.valid) {
+            subscriptionOptions.coupon = coupon.id;
+          }
+        } catch (couponError) {
+          console.log('Coupon not found in Stripe, proceeding without discount');
+        }
+      }
+
+      const subscription = await stripe.subscriptions.create(subscriptionOptions);
 
       const invoice = subscription.latest_invoice as any;
       const paymentIntent = invoice?.payment_intent;
