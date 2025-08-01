@@ -141,7 +141,7 @@ What would you like to know about your crops or garden?`,
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-amber-50">
       <div className="container mx-auto px-4 py-6 pb-20">
         <div className="max-w-4xl mx-auto">
-          <Card className="h-[calc(100vh-180px)] flex flex-col border-2 border-green-200 shadow-xl">
+          <Card className="h-[calc(100vh-180px)] flex flex-col border-2 border-green-200 shadow-xl overflow-hidden">
             <CardHeader className="bg-gradient-to-r from-green-700 to-green-800 text-white">
               <CardTitle className="flex items-center gap-3">
                 <div className="bg-white/20 p-2 rounded-lg">
@@ -156,7 +156,7 @@ What would you like to know about your crops or garden?`,
               </CardTitle>
             </CardHeader>
             
-            <CardContent className="flex-1 flex flex-col p-0">
+            <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
               {/* Chat Messages */}
               <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
                 <div className="space-y-4">
@@ -174,13 +174,13 @@ What would you like to know about your crops or garden?`,
                       )}
                       
                       <div
-                        className={`max-w-[80%] rounded-lg px-4 py-2 ${
+                        className={`max-w-[75%] rounded-lg px-4 py-2 break-words overflow-hidden ${
                           message.role === 'user'
                             ? 'bg-blue-600 text-white'
                             : 'bg-gray-100 text-gray-900'
                         }`}
                       >
-                        <div className="text-sm">
+                        <div className="text-sm break-words">
                           {message.role === 'assistant' ? (
                             <div className="space-y-3">
                               {message.content.split('\n\n').map((paragraph, idx) => {
@@ -194,22 +194,22 @@ What would you like to know about your crops or garden?`,
                                   
                                   return (
                                     <div key={idx} className="border-l-4 border-green-400 pl-3 py-2 bg-green-50/80 rounded-r">
-                                      <div className="font-semibold text-green-800 mb-1">{header}</div>
-                                      <div className="text-gray-700 leading-relaxed">{content}</div>
+                                      <div className="font-semibold text-green-800 mb-1 break-words">{header}</div>
+                                      <div className="text-gray-700 leading-relaxed break-words">{content}</div>
                                     </div>
                                   );
                                 }
                                 
                                 // Regular paragraphs
                                 return (
-                                  <div key={idx} className="text-gray-700 leading-relaxed">
+                                  <div key={idx} className="text-gray-700 leading-relaxed break-words">
                                     {paragraph}
                                   </div>
                                 );
                               })}
                             </div>
                           ) : (
-                            <div className="whitespace-pre-wrap">{message.content}</div>
+                            <div className="whitespace-pre-wrap break-words">{message.content}</div>
                           )}
                         </div>
                         <div
@@ -250,20 +250,20 @@ What would you like to know about your crops or garden?`,
               </ScrollArea>
               
               {/* Message Input */}
-              <div className="border-t p-4">
+              <div className="border-t p-4 bg-white">
                 <div className="flex gap-2">
                   <Textarea
                     placeholder={`Ask me anything about ${userMode === 'commercial' ? 'farming' : 'gardening'}... (Press Enter to send, Shift+Enter for new line)`}
                     value={inputMessage}
                     onChange={(e) => setInputMessage(e.target.value)}
                     onKeyPress={handleKeyPress}
-                    className="min-h-[60px] resize-none"
+                    className="min-h-[60px] max-h-[120px] resize-none overflow-y-auto"
                     disabled={isTyping}
                   />
                   <Button
                     onClick={handleSendMessage}
                     disabled={!inputMessage.trim() || isTyping}
-                    className="bg-green-600 hover:bg-green-700"
+                    className="bg-green-600 hover:bg-green-700 flex-shrink-0"
                     size="lg"
                   >
                     <Send className="w-4 h-4" />
