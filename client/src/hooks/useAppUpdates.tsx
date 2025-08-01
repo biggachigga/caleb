@@ -19,7 +19,7 @@ export function useAppUpdates() {
 
   useEffect(() => {
     // Load settings
-    const settings = localStorage.getItem('agrointel-update-settings');
+    const settings = localStorage.getItem('sproutos-update-settings');
     if (settings) {
       const parsed = JSON.parse(settings);
       setAutoCheck(parsed.autoCheck);
@@ -81,7 +81,7 @@ export function useAppUpdates() {
       setLastCheckTime(new Date());
       
       // Save settings
-      localStorage.setItem('agrointel-update-settings', JSON.stringify({
+      localStorage.setItem('sproutos-update-settings', JSON.stringify({
         autoCheck,
         lastCheck: new Date()
       }));
@@ -107,7 +107,7 @@ export function useAppUpdates() {
 
       // In a real app, this would trigger the update process
       // For now, we'll just simulate success
-      localStorage.setItem('agrointel-app-version', updateInfo.version);
+      localStorage.setItem('sproutos-app-version', updateInfo.version);
       
       toast({
         title: 'Update Installed',
@@ -139,7 +139,7 @@ export function useAppUpdates() {
   const toggleAutoCheck = () => {
     const newAutoCheck = !autoCheck;
     setAutoCheck(newAutoCheck);
-    localStorage.setItem('agrointel-update-settings', JSON.stringify({
+    localStorage.setItem('sproutos-update-settings', JSON.stringify({
       autoCheck: newAutoCheck,
       lastCheck: lastCheckTime
     }));

@@ -43,7 +43,7 @@ export function useAIMemory() {
   }, [currentUser?.id]);
 
   const loadUserConversations = () => {
-    const stored = localStorage.getItem(`agrointel-ai-conversations-${currentUser?.id}`);
+    const stored = localStorage.getItem(`sproutos-ai-conversations-${currentUser?.id}`);
     if (stored) {
       const parsed = JSON.parse(stored).map((conv: any) => ({
         ...conv,
@@ -54,7 +54,7 @@ export function useAIMemory() {
   };
 
   const loadUserLearningProfile = () => {
-    const stored = localStorage.getItem(`agrointel-ai-profile-${currentUser?.id}`);
+    const stored = localStorage.getItem(`sproutos-ai-profile-${currentUser?.id}`);
     if (stored) {
       setUserLearningProfile(JSON.parse(stored));
     } else {
@@ -90,7 +90,7 @@ export function useAIMemory() {
     setConversations(updatedConversations);
     
     localStorage.setItem(
-      `agrointel-ai-conversations-${currentUser?.id}`, 
+      `sproutos-ai-conversations-${currentUser?.id}`, 
       JSON.stringify(updatedConversations)
     );
 
@@ -133,7 +133,7 @@ export function useAIMemory() {
   };
 
   const saveUserLearningProfile = (profile: UserPreferences) => {
-    localStorage.setItem(`agrointel-ai-profile-${currentUser?.id}`, JSON.stringify(profile));
+    localStorage.setItem(`sproutos-ai-profile-${currentUser?.id}`, JSON.stringify(profile));
   };
 
   const extractQuestionType = (message: string): string => {
@@ -242,7 +242,7 @@ User Question: ${userMessage}
     );
     setConversations(updated);
     localStorage.setItem(
-      `agrointel-ai-conversations-${currentUser?.id}`, 
+      `sproutos-ai-conversations-${currentUser?.id}`, 
       JSON.stringify(updated)
     );
 

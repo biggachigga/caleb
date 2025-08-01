@@ -123,9 +123,9 @@ export default function SettingsPage() {
       userId: currentUser?.id
     };
 
-    const existingFeedback = JSON.parse(localStorage.getItem('agrointel-feedback') || '[]');
+    const existingFeedback = JSON.parse(localStorage.getItem('sproutos-feedback') || '[]');
     existingFeedback.push(feedback);
-    localStorage.setItem('agrointel-feedback', JSON.stringify(existingFeedback));
+    localStorage.setItem('sproutos-feedback', JSON.stringify(existingFeedback));
 
     toast({
       title: 'Feedback Submitted',
@@ -138,7 +138,7 @@ export default function SettingsPage() {
   const toggleNotifications = () => {
     const newState = !notificationsEnabled;
     setNotificationsEnabled(newState);
-    localStorage.setItem('agrointel-notification-settings', JSON.stringify({
+    localStorage.setItem('sproutos-notification-settings', JSON.stringify({
       enabled: newState
     }));
 

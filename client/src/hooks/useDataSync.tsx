@@ -55,12 +55,12 @@ export function useDataSync() {
       
       // In a real app, this would sync with a backend
       // For now, we'll just store to a special backup key
-      localStorage.setItem('agrointel-backup', JSON.stringify(localData));
+      localStorage.setItem('sproutos-backup', JSON.stringify(localData));
       
       setLastSync(new Date());
       
       // Save sync settings
-      localStorage.setItem('agrointel-sync-settings', JSON.stringify({
+      localStorage.setItem('sproutos-sync-settings', JSON.stringify({
         autoSync,
         lastSync: new Date()
       }));
@@ -82,7 +82,7 @@ export function useDataSync() {
 
   const restoreFromBackup = async () => {
     try {
-      const backup = localStorage.getItem('agrointel-backup');
+      const backup = localStorage.getItem('sproutos-backup');
       if (!backup) {
         toast({
           title: 'No Backup Found',
@@ -95,11 +95,11 @@ export function useDataSync() {
       const syncData: SyncData = JSON.parse(backup);
       
       // Restore all data
-      localStorage.setItem('agrointel-user-preferences', JSON.stringify(syncData.userPreferences));
-      localStorage.setItem('agrointel-crop-data', JSON.stringify(syncData.cropData));
-      localStorage.setItem('agrointel-expense-data', JSON.stringify(syncData.expenseData));
-      localStorage.setItem('agrointel-notifications', JSON.stringify(syncData.notifications));
-      localStorage.setItem('agrointel-settings', JSON.stringify(syncData.settings));
+      localStorage.setItem('sproutos-user-preferences', JSON.stringify(syncData.userPreferences));
+      localStorage.setItem('sproutos-crop-data', JSON.stringify(syncData.cropData));
+      localStorage.setItem('sproutos-expense-data', JSON.stringify(syncData.expenseData));
+      localStorage.setItem('sproutos-notifications', JSON.stringify(syncData.notifications));
+      localStorage.setItem('sproutos-settings', JSON.stringify(syncData.settings));
 
       toast({
         title: 'Data Restored',
@@ -123,7 +123,7 @@ export function useDataSync() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `agrointel-backup-${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `sproutos-backup-${new Date().toISOString().split('T')[0]}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -179,7 +179,7 @@ export function useDataSync() {
   const toggleAutoSync = () => {
     const newAutoSync = !autoSync;
     setAutoSync(newAutoSync);
-    localStorage.setItem('agrointel-sync-settings', JSON.stringify({
+    localStorage.setItem('sproutos-sync-settings', JSON.stringify({
       autoSync: newAutoSync,
       lastSync: lastSync
     }));

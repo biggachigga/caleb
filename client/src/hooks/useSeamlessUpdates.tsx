@@ -83,10 +83,10 @@ export function useSeamlessUpdates() {
     
     try {
       // Preserve user session data
-      const userData = localStorage.getItem('agrointel-current-user');
-      const userPrefs = localStorage.getItem('agrointel-user-preferences');
+      const userData = localStorage.getItem('sproutos-current-user');
+      const userPrefs = localStorage.getItem('sproutos-user-preferences');
       const aiMemory = Object.keys(localStorage)
-        .filter(key => key.startsWith('agrointel-ai-'))
+        .filter(key => key.startsWith('sproutos-ai-'))
         .reduce((acc, key) => {
           acc[key] = localStorage.getItem(key);
           return acc;
@@ -96,14 +96,14 @@ export function useSeamlessUpdates() {
       await new Promise(resolve => setTimeout(resolve, 3000));
 
       // Restore user data after "update"
-      if (userData) localStorage.setItem('agrointel-current-user', userData);
-      if (userPrefs) localStorage.setItem('agrointel-user-preferences', userPrefs);
+      if (userData) localStorage.setItem('sproutos-current-user', userData);
+      if (userPrefs) localStorage.setItem('sproutos-user-preferences', userPrefs);
       Object.entries(aiMemory).forEach(([key, value]) => {
         if (value) localStorage.setItem(key, value);
       });
 
       // Update app version
-      localStorage.setItem('agrointel-app-version', updateInfo.version);
+      localStorage.setItem('sproutos-app-version', updateInfo.version);
       
       // Clear update state
       setUpdateAvailable(false);

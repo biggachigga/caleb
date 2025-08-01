@@ -40,7 +40,7 @@ export function useLanguageSelection() {
 
   useEffect(() => {
     // Load saved language preference
-    const savedLanguage = localStorage.getItem('agrointel-language');
+    const savedLanguage = localStorage.getItem('sproutos-language');
     if (savedLanguage) {
       const language = SUPPORTED_LANGUAGES.find(lang => lang.code === savedLanguage);
       if (language) {
@@ -64,27 +64,27 @@ export function useLanguageSelection() {
 
     try {
       // Save to localStorage
-      localStorage.setItem('agrointel-language', languageCode);
+      localStorage.setItem('sproutos-language', languageCode);
       
       // Update state
       setSelectedLanguage(language);
       
       // Update user preferences if available
-      const userPrefs = localStorage.getItem('agrointel-user-preferences');
+      const userPrefs = localStorage.getItem('sproutos-user-preferences');
       if (userPrefs) {
         const prefs = JSON.parse(userPrefs);
         prefs.language = languageCode;
-        localStorage.setItem('agrointel-user-preferences', JSON.stringify(prefs));
+        localStorage.setItem('sproutos-user-preferences', JSON.stringify(prefs));
       }
 
       // Update AI memory language preference
-      const userId = JSON.parse(localStorage.getItem('agrointel-current-user') || '{}').id;
+      const userId = JSON.parse(localStorage.getItem('sproutos-current-user') || '{}').id;
       if (userId) {
-        const aiProfile = localStorage.getItem(`agrointel-ai-profile-${userId}`);
+        const aiProfile = localStorage.getItem(`sproutos-ai-profile-${userId}`);
         if (aiProfile) {
           const profile = JSON.parse(aiProfile);
           profile.preferredLanguage = languageCode;
-          localStorage.setItem(`agrointel-ai-profile-${userId}`, JSON.stringify(profile));
+          localStorage.setItem(`sproutos-ai-profile-${userId}`, JSON.stringify(profile));
         }
       }
 

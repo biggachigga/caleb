@@ -52,15 +52,15 @@ export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
 
     try {
       // Check if user exists in localStorage (demo authentication)
-      const savedUsers = JSON.parse(localStorage.getItem('agroai_users') || '[]');
+      const savedUsers = JSON.parse(localStorage.getItem('sproutos_users') || '[]');
       const user = savedUsers.find((u: any) => 
         u.email === loginData.email && u.password === loginData.password
       );
 
       if (user) {
         // Save current user session
-        localStorage.setItem('agroai_current_user', JSON.stringify(user));
-        localStorage.setItem('agroai_logged_in', 'true');
+        localStorage.setItem('sproutos_current_user', JSON.stringify(user));
+        localStorage.setItem('sproutos_logged_in', 'true');
         
         toast({
           title: "Welcome back!",
@@ -135,13 +135,13 @@ export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
       };
 
       // Save to localStorage (demo storage)
-      const savedUsers = JSON.parse(localStorage.getItem('agroai_users') || '[]');
+      const savedUsers = JSON.parse(localStorage.getItem('sproutos_users') || '[]');
       savedUsers.push(newUser);
-      localStorage.setItem('agroai_users', JSON.stringify(savedUsers));
+      localStorage.setItem('sproutos_users', JSON.stringify(savedUsers));
       
       // Set current user session
-      localStorage.setItem('agroai_current_user', JSON.stringify(newUser));
-      localStorage.setItem('agroai_logged_in', 'true');
+      localStorage.setItem('sproutos_current_user', JSON.stringify(newUser));
+      localStorage.setItem('sproutos_logged_in', 'true');
 
       toast({
         title: "Account Created!",
