@@ -23,6 +23,7 @@ interface CurrentUser {
   lastName: string;
   email: string;
   location: string;
+  profilePicture?: string;
   preferences: UserPreferences;
   learningProfile: UserPreferences['learningProfile'];
   activityHistory: UserPreferences['activityHistory'];
@@ -67,6 +68,7 @@ export function useUserPreferences() {
       ...(updates.lastName !== undefined && { lastName: updates.lastName }),
       ...(updates.email !== undefined && { email: updates.email }),
       ...(updates.location !== undefined && { location: updates.location }),
+      ...(updates.profilePicture !== undefined && { profilePicture: updates.profilePicture }),
       // Update preferences object
       preferences: {
         ...currentUser.preferences,

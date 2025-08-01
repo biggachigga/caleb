@@ -68,10 +68,14 @@ export default function SettingsPage() {
       });
     }
     
-    // Load profile picture
-    const savedImage = localStorage.getItem('sproutos_profile_picture');
-    if (savedImage) {
-      setProfileImage(savedImage);
+    // Load profile picture - check user data first, then localStorage
+    if (currentUser?.profilePicture) {
+      setProfileImage(currentUser.profilePicture);
+    } else {
+      const savedImage = localStorage.getItem('sproutos_profile_picture');
+      if (savedImage) {
+        setProfileImage(savedImage);
+      }
     }
 
     // Load notification settings
@@ -85,7 +89,16 @@ export default function SettingsPage() {
   const handleSaveChanges = async () => {
     setIsLoading(true);
     try {
-      await updateUserPreferences(formData);
+      // Include profile picture in the updates
+      await updateUserPreferences({
+        ...formData,
+        profilePicture: profileImage
+      });
+      
+      // Save profile picture separately to ensure persistence
+      if (profileImage) {
+        localStorage.setItem('sproutos_profile_picture', profileImage);
+      }
       
       toast({
         title: "Settings Updated",
@@ -189,7 +202,13 @@ export default function SettingsPage() {
               <h3 className="text-lg font-semibold mb-4">Profile Picture</h3>
               <ProfilePictureUpload 
                 currentImage={profileImage || undefined}
-                onImageChange={setProfileImage}
+                onImageChange={(imageUrl) => {
+                  setProfileImage(imageUrl);
+                  // Immediately save to user preferences when profile image changes
+                  if (currentUser) {
+                    updateUserPreferences({ profilePicture: imageUrl });
+                  }
+                }}
                 size="lg"
               />
             </div>

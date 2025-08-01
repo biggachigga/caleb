@@ -26,7 +26,6 @@ export function ProfilePictureUpload({
     canvasRef, 
     startCamera, 
     stopCamera, 
-    capture, 
     isActive, 
     hasPermission 
   } = useCamera();
@@ -101,8 +100,17 @@ export function ProfilePictureUpload({
       await startCamera();
       // Give camera time to start
       setTimeout(async () => {
-        const imageData = capture();
-        if (imageData) {
+        // Use canvas to capture the image
+        if (videoRef.current && canvasRef.current) {
+          const canvas = canvasRef.current;
+          const video = videoRef.current;
+          const ctx = canvas.getContext('2d');
+          
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          ctx?.drawImage(video, 0, 0);
+          
+          const imageData = canvas.toDataURL('image/jpeg');
           setPreviewImage(imageData);
           localStorage.setItem('sproutos_profile_picture', imageData);
           onImageChange(imageData);
