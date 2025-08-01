@@ -25,6 +25,7 @@ import AdminFirewall from "@/pages/admin-firewall";
 import WeatherAnalysis from "@/pages/weather-analysis";
 import EmailVerification from "@/pages/email-verification";
 import EcosystemDashboard from "@/pages/ecosystem-dashboard";
+import EcosystemManager from "@/pages/ecosystem-manager";
 import FarmTypeSelection from "@/components/farm-type-selection";
 
 import ModeSelection from "@/components/mode-selection";
@@ -53,6 +54,7 @@ function Router() {
       <Route path="/admin/simple-discount" component={SimpleDiscountSetup} />
       <Route path="/admin/firewall" component={AdminFirewall} />
       <Route path="/ecosystem" component={EcosystemDashboard} />
+      <Route path="/ecosystem/manager" component={EcosystemManager} />
       <Route path="/email-verification">
         {() => <EmailVerification mode="verify" email="" />}
       </Route>

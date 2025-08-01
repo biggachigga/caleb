@@ -158,18 +158,28 @@ export default function EcosystemDashboard() {
                 <p className="text-green-100 text-sm">Integrated farm management & collaboration</p>
               </div>
             </div>
-            <Button 
-              onClick={handleAnalyze}
-              disabled={analysisMutation.isPending}
-              className="bg-white/20 hover:bg-white/30"
-            >
-              {analysisMutation.isPending ? (
-                <RefreshCw className="w-4 h-4 animate-spin mr-2" />
-              ) : (
-                <BarChart3 className="w-4 h-4 mr-2" />
-              )}
-              Analyze Ecosystem
-            </Button>
+            <div className="flex items-center space-x-3">
+              <Button 
+                onClick={() => window.location.href = '/ecosystem/manager'}
+                className="bg-white/20 hover:bg-white/30"
+              >
+                <Settings className="w-4 h-4 mr-2" />
+                Manage Farm
+              </Button>
+              
+              <Button 
+                onClick={handleAnalyze}
+                disabled={analysisMutation.isPending}
+                className="bg-white/20 hover:bg-white/30"
+              >
+                {analysisMutation.isPending ? (
+                  <RefreshCw className="w-4 h-4 animate-spin mr-2" />
+                ) : (
+                  <BarChart3 className="w-4 h-4 mr-2" />
+                )}
+                Analyze Ecosystem
+              </Button>
+            </div>
           </div>
         </div>
       </header>
