@@ -1,4 +1,4 @@
-import { Tractor, Sprout, Loader2 } from "lucide-react";
+import { Tractor, Sprout, Loader2, Sun } from "lucide-react";
 
 export default function LoadingScreen() {
   return (
@@ -9,8 +9,8 @@ export default function LoadingScreen() {
           <div className="w-24 h-24 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-2xl mx-auto animate-bounce">
             <Sprout className="w-12 h-12 text-white" />
           </div>
-          <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full animate-pulse flex items-center justify-center">
-            <div className="w-3 h-3 bg-yellow-300 rounded-full"></div>
+          <div className="absolute -top-2 -right-2 w-8 h-8 bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full animate-pulse flex items-center justify-center">
+            <Sun className="w-4 h-4 text-yellow-100" />
           </div>
           
           {/* Floating Elements */}
