@@ -6,8 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { CloudRain, Sun, Thermometer, Droplets, AlertTriangle, CheckCircle, Clock, MapPin, Loader2, Navigation } from "lucide-react";
-import BottomNavigation from "@/components/bottom-navigation";
+import { CloudRain, Sun, Thermometer, Droplets, AlertTriangle, CheckCircle, Clock, MapPin, Loader2, Navigation, ArrowLeft } from "lucide-react";
+import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -33,6 +33,7 @@ interface WeatherAnalysis {
 
 export default function WeatherAnalysis() {
   const [userMode, setUserMode] = useState<'commercial' | 'home'>('commercial');
+  const [, setLocation] = useLocation();
   const [formData, setFormData] = useState({
     cropType: "",
     location: "",
@@ -142,6 +143,14 @@ export default function WeatherAnalysis() {
         <div className="container mx-auto px-4 py-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setLocation('/')}
+                className="text-white hover:bg-white/20 p-2"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
               <div className="bg-white/20 p-2 rounded-lg">
                 <CloudRain className="w-6 h-6" />
               </div>
@@ -424,8 +433,6 @@ export default function WeatherAnalysis() {
           </div>
         )}
       </main>
-
-      <BottomNavigation />
     </div>
   );
 }

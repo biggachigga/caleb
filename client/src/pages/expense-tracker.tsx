@@ -5,8 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { DollarSign, Plus, TrendingUp, Lightbulb, Loader2 } from "lucide-react";
-import BottomNavigation from "@/components/bottom-navigation";
+import { DollarSign, Plus, TrendingUp, Lightbulb, Loader2, ArrowLeft } from "lucide-react";
+import { useLocation } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -28,6 +28,7 @@ interface BudgetInsight {
 
 export default function ExpenseTracker() {
   const [userMode, setUserMode] = useState<'commercial' | 'home'>('commercial');
+  const [, setLocation] = useLocation();
   const [formData, setFormData] = useState({
     category: "",
     amount: "",
@@ -158,12 +159,22 @@ export default function ExpenseTracker() {
       <header className="bg-gradient-to-r from-secondary to-amber-600 text-white shadow-lg sticky top-0 z-40">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-xl font-bold flex items-center gap-2">
-                <DollarSign className="w-5 h-5" />
-                Budget & Expense Tracker
-              </h1>
-              <p className="text-sm opacity-90">Track expenses and get AI insights</p>
+            <div className="flex items-center gap-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setLocation('/')}
+                className="text-white hover:bg-white/20 p-2"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+              <div>
+                <h1 className="text-xl font-bold flex items-center gap-2">
+                  <DollarSign className="w-5 h-5" />
+                  Budget & Expense Tracker
+                </h1>
+                <p className="text-sm opacity-90">Track expenses and get AI insights</p>
+              </div>
             </div>
           </div>
         </div>
@@ -359,8 +370,6 @@ export default function ExpenseTracker() {
           </Card>
         )}
       </main>
-
-      <BottomNavigation />
     </div>
   );
 }

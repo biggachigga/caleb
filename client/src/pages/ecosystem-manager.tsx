@@ -20,12 +20,13 @@ import {
   CheckCircle,
   AlertCircle,
   Clock,
-  Wrench
+  Wrench,
+  ArrowLeft
 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import BottomNavigation from "@/components/bottom-navigation";
+import { useLocation } from "wouter";
 
 interface Field {
   id: string;
@@ -73,6 +74,7 @@ export default function EcosystemManager() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
   const userId = "demo-user";
 
   // Fetch data for each tab
@@ -623,6 +625,14 @@ export default function EcosystemManager() {
         <div className="container mx-auto px-4 py-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setLocation('/')}
+                className="text-white hover:bg-white/20 p-2"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
               <Settings className="w-8 h-8" />
               <div>
                 <h1 className="text-2xl font-bold">Farm Manager</h1>
@@ -857,8 +867,6 @@ export default function EcosystemManager() {
           </TabsContent>
         </Tabs>
       </div>
-
-      <BottomNavigation />
     </div>
   );
 }

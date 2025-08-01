@@ -19,12 +19,13 @@ import {
   DollarSign,
   Truck,
   Settings,
-  RefreshCw
+  RefreshCw,
+  ArrowLeft
 } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import BottomNavigation from "@/components/bottom-navigation";
+import { useLocation } from "wouter";
 
 interface EcosystemMetrics {
   sustainability_score: number;
@@ -60,6 +61,7 @@ interface NetworkOpportunity {
 
 export default function EcosystemDashboard() {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const [selectedAnalysis, setSelectedAnalysis] = useState<'holistic' | 'productivity' | 'sustainability' | 'financial' | 'market'>('holistic');
   const [userMode] = useState(localStorage.getItem('sproutos_mode') as 'commercial' | 'home' || 'home');
   const [farmType] = useState(localStorage.getItem('sproutos_farm_type') || 'general');
@@ -150,6 +152,14 @@ export default function EcosystemDashboard() {
         <div className="container mx-auto px-4 py-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setLocation('/')}
+                className="text-white hover:bg-white/20 p-2"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
               <div className="bg-white/20 p-2 rounded-lg">
                 <Network className="w-6 h-6" />
               </div>
@@ -534,8 +544,6 @@ export default function EcosystemDashboard() {
           </TabsContent>
         </Tabs>
       </div>
-
-      <BottomNavigation />
     </div>
   );
 }

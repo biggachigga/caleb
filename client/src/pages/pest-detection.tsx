@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Camera, Upload, AlertTriangle, CheckCircle, Loader2 } from "lucide-react";
-import BottomNavigation from "@/components/bottom-navigation";
+import { Camera, Upload, AlertTriangle, CheckCircle, Loader2, ArrowLeft } from "lucide-react";
+import { useLocation } from "wouter";
 import CameraCapture from "@/components/camera-capture";
 import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -21,6 +21,7 @@ export default function PestDetection() {
   const [result, setResult] = useState<DetectionResult | null>(null);
   const { toast } = useToast();
   const { requestCameraPermission, hasPermission, PermissionModal } = usePermissions();
+  const [, setLocation] = useLocation();
 
   const detectionMutation = useMutation({
     mutationFn: async (file: File) => {
@@ -121,17 +122,27 @@ export default function PestDetection() {
       <header className="bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg sticky top-0 z-40">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-xl font-bold flex items-center gap-2">
-                <div className="relative">
-                  <Camera className="w-5 h-5" />
-                  <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full flex items-center justify-center">
-                    <div className="w-1 h-1 bg-yellow-300 rounded-full"></div>
+            <div className="flex items-center gap-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setLocation('/')}
+                className="text-white hover:bg-white/20 p-2"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+              <div>
+                <h1 className="text-xl font-bold flex items-center gap-2">
+                  <div className="relative">
+                    <Camera className="w-5 h-5" />
+                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full flex items-center justify-center">
+                      <div className="w-1 h-1 bg-yellow-300 rounded-full"></div>
+                    </div>
                   </div>
-                </div>
-                Pest & Disease Detection
-              </h1>
-              <p className="text-sm opacity-90">AI-powered plant health analysis</p>
+                  Pest & Disease Detection
+                </h1>
+                <p className="text-sm opacity-90">AI-powered plant health analysis</p>
+              </div>
             </div>
           </div>
         </div>
@@ -257,7 +268,6 @@ export default function PestDetection() {
         />
       )}
 
-      <BottomNavigation />
       <PermissionModal />
     </div>
   );

@@ -4,11 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Loader2, Send, Bot, User, Sprout } from "lucide-react";
+import { Loader2, Send, Bot, User, Sprout, ArrowLeft } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import BottomNavigation from "@/components/bottom-navigation";
+import { useLocation } from "wouter";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 import PremiumLockModal from "@/components/premium-lock-modal";
 import { useAIMemory } from "@/hooks/useAIMemory";
@@ -34,6 +34,7 @@ export default function CropAdvisor() {
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const isUserPremium = isPremiumUser();
   const userMode = localStorage.getItem('sproutos_mode') as 'commercial' | 'home' || 'home';
+  const [, setLocation] = useLocation();
   
   // New hooks for AI memory and language support
   const { 
@@ -172,6 +173,14 @@ export default function CropAdvisor() {
           <Card className="h-[calc(100vh-180px)] flex flex-col border-2 border-green-200 shadow-xl overflow-hidden">
             <CardHeader className="bg-gradient-to-r from-green-700 to-green-800 text-white">
               <CardTitle className="flex items-center gap-3">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setLocation('/')}
+                  className="text-white hover:bg-white/20 p-2"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </Button>
                 <div className="bg-white/20 p-2 rounded-lg">
                   <Sprout className="w-6 h-6" />
                 </div>
@@ -306,8 +315,6 @@ export default function CropAdvisor() {
           </Card>
         </div>
       </div>
-      
-      <BottomNavigation />
       
       <PremiumLockModal 
         isOpen={showPremiumModal}
