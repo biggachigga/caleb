@@ -24,8 +24,11 @@ export default function LoadingScreen() {
         <h1 className="text-4xl font-bold text-green-800 mb-2">
           AgroIntel
         </h1>
-        <p className="text-lg text-green-600 mb-8">
+        <p className="text-lg text-green-600 mb-2">
           Smart Farming Assistant
+        </p>
+        <p className="text-sm text-green-500 italic mb-8">
+          Made with farmers, used by farmers
         </p>
 
         {/* Loading Animation */}
