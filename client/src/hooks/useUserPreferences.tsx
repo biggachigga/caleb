@@ -41,7 +41,7 @@ export function useUserPreferences() {
   useEffect(() => {
     const loadCurrentUser = () => {
       try {
-        const userData = localStorage.getItem('agroai_current_user');
+        const userData = localStorage.getItem('sproutos_current_user');
         if (userData) {
           const user = JSON.parse(userData);
           setCurrentUser(user);
@@ -78,15 +78,15 @@ export function useUserPreferences() {
     };
 
     setCurrentUser(updatedUser);
-    localStorage.setItem('agroai_current_user', JSON.stringify(updatedUser));
+    localStorage.setItem('sproutos_current_user', JSON.stringify(updatedUser));
     
     // Also update the users array
     try {
-      const savedUsers = JSON.parse(localStorage.getItem('agroai_users') || '[]');
+      const savedUsers = JSON.parse(localStorage.getItem('sproutos_users') || '[]');
       const userIndex = savedUsers.findIndex((u: any) => u.id === currentUser.id);
       if (userIndex !== -1) {
         savedUsers[userIndex] = updatedUser;
-        localStorage.setItem('agroai_users', JSON.stringify(savedUsers));
+        localStorage.setItem('sproutos_users', JSON.stringify(savedUsers));
       }
     } catch (error) {
       console.error('Error updating users array:', error);
@@ -110,7 +110,7 @@ export function useUserPreferences() {
     };
 
     setCurrentUser(updatedUser);
-    localStorage.setItem('agroai_current_user', JSON.stringify(updatedUser));
+    localStorage.setItem('sproutos_current_user', JSON.stringify(updatedUser));
 
     // Update learning profile based on activity
     updateLearningProfile(action, data);
@@ -160,7 +160,7 @@ export function useUserPreferences() {
       };
 
       setCurrentUser(updatedUser);
-      localStorage.setItem('agroai_current_user', JSON.stringify(updatedUser));
+      localStorage.setItem('sproutos_current_user', JSON.stringify(updatedUser));
     }
   }, [currentUser]);
 
@@ -192,20 +192,20 @@ export function useUserPreferences() {
     };
 
     setCurrentUser(newUser);
-    localStorage.setItem('agroai_current_user', JSON.stringify(newUser));
-    localStorage.setItem('agroai_logged_in', 'true');
+    localStorage.setItem('sproutos_current_user', JSON.stringify(newUser));
+    localStorage.setItem('sproutos_logged_in', 'true');
     
     return newUser;
   }, []);
 
   const authenticateUser = useCallback((email: string, password: string) => {
     // Simple authentication - in a real app, this would verify against a backend
-    const userData = localStorage.getItem('agroai_current_user');
+    const userData = localStorage.getItem('sproutos_current_user');
     if (userData) {
       const user = JSON.parse(userData);
       if (user.email === email) {
         setCurrentUser(user);
-        localStorage.setItem('agroai_logged_in', 'true');
+        localStorage.setItem('sproutos_logged_in', 'true');
         return user;
       }
     }
@@ -277,13 +277,13 @@ export function useUserPreferences() {
     };
     
     setCurrentUser(updatedUser);
-    localStorage.setItem('agroai_current_user', JSON.stringify(updatedUser));
+    localStorage.setItem('sproutos_current_user', JSON.stringify(updatedUser));
   }, [currentUser]);
 
   const logout = useCallback(() => {
     setCurrentUser(null);
-    localStorage.removeItem('agroai_current_user');
-    localStorage.removeItem('agroai_logged_in');
+    localStorage.removeItem('sproutos_current_user');
+    localStorage.removeItem('sproutos_logged_in');
     localStorage.removeItem('agroai_mode');
     localStorage.removeItem('agroai_onboarding_complete');
     // Force page reload to restart onboarding flow

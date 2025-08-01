@@ -75,13 +75,13 @@ function App() {
     
     if (isLoading) return () => clearTimeout(timer);
 
-    const hasAcceptedTerms = localStorage.getItem('agroai_terms_accepted');
-    const isLoggedIn = localStorage.getItem('agroai_logged_in');
-    const isFirstTime = !localStorage.getItem('agroai_app_opened');
+    const hasAcceptedTerms = localStorage.getItem('sproutos_terms_accepted');
+    const isLoggedIn = localStorage.getItem('sproutos_logged_in');
+    const isFirstTime = !localStorage.getItem('sproutos_app_opened');
     
     // Mark that the app has been opened at least once
     if (isFirstTime) {
-      localStorage.setItem('agroai_app_opened', 'true');
+      localStorage.setItem('sproutos_app_opened', 'true');
     }
 
     // Force first-time users through complete flow: Terms → Authentication → Farm Selection
@@ -97,7 +97,7 @@ function App() {
       setUserMode(null);
     } else {
       // User is authenticated - check if they need farm selection
-      const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
+      const savedMode = localStorage.getItem('sproutos_mode') as 'commercial' | 'home' | null;
       if (!savedMode) {
         setShowTermsConsent(false);
         setShowAuth(false);
@@ -120,7 +120,7 @@ function App() {
   }
 
   const handleTermsAccept = () => {
-    localStorage.setItem('agroai_terms_accepted', 'true');
+    localStorage.setItem('sproutos_terms_accepted', 'true');
     setShowTermsConsent(false);
     // Always require authentication after terms for first-time users
     setShowAuth(true);
@@ -130,7 +130,7 @@ function App() {
     setShowAuth(false);
     
     // Check if user already has a farm type preference
-    const existingMode = localStorage.getItem('agroai_mode');
+    const existingMode = localStorage.getItem('sproutos_mode');
     if (existingMode) {
       // Returning user - go straight to app
       setUserMode(existingMode as 'commercial' | 'home');
