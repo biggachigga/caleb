@@ -15,6 +15,13 @@ import { requireAgroIntelMembership, isVerifiedAgroIntelUser, getUserById, regis
 import { insertCropAdvisorySchema, insertPestDetectionSchema, insertExpenseSchema, insertMarketplaceItemSchema, insertMarketplaceInquirySchema, insertFinancialPlanSchema, insertDiscountCodeSchema } from "@shared/schema";
 import multer from "multer";
 import Stripe from "stripe";
+import OpenAI from "openai";
+
+// DeepSeek AI client for market insights
+const deepseek = new OpenAI({
+  baseURL: 'https://api.deepseek.com/v1',
+  apiKey: process.env.DEEPSEEK_API_KEY || "",
+});
 
 const upload = multer({ 
   storage: multer.memoryStorage(),
@@ -1147,11 +1154,26 @@ Focus on:
 
 Keep it practical and farmer-friendly.`;
 
-    const { DeepSeekService } = await import('./services/deepseek');
-    const deepSeekService = new DeepSeekService();
-    const response = await deepSeekService.generateResponse(prompt, false); // Use standard model for market analysis
+    // Use DeepSeek AI directly for market insights
+    const response = await deepseek.chat.completions.create({
+      model: "deepseek-chat",
+      messages: [
+        {
+          role: "system",
+          content: "You are an experienced agricultural market analyst. Provide brief, practical insights for farmers in 2-3 sentences. Be conversational and helpful."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      max_tokens: 200,
+      temperature: 0.7
+    });
     
-    return response || "Market analysis temporarily unavailable. Check back for AI-powered insights.";
+    const insightText = response.choices[0].message.content;
+    
+    return insightText || "Market analysis temporarily unavailable. Check back for AI-powered insights.";
   } catch (error) {
     console.error("Error generating market insights:", error);
     return "Market insights will be generated based on current commodity trends and price movements.";
