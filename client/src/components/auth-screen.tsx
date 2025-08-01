@@ -155,8 +155,8 @@ export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-emerald-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-2xl shadow-2xl border-2 border-green-200">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-emerald-50 flex items-center justify-center p-4 pb-8">
+      <Card className="w-full max-w-2xl shadow-2xl border-2 border-green-200 my-4">
         <CardHeader className="bg-gradient-to-r from-green-600 to-emerald-600 text-white text-center">
           <div className="flex items-center justify-center mb-4">
             <div className="bg-white/20 p-3 rounded-full">
@@ -167,7 +167,7 @@ export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
           <p className="text-green-100 text-lg">Smart Farming Intelligence Platform</p>
         </CardHeader>
         
-        <CardContent className="p-8">
+        <CardContent className="p-4 md:p-8">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-6">
               <TabsTrigger value="signup">Create Account</TabsTrigger>
@@ -234,7 +234,7 @@ export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
                 </div>
               </div>
               
-              <form onSubmit={handleSignup} className="space-y-4">
+              <form onSubmit={handleSignup} className="space-y-4 pb-4">
                 {/* Personal Information */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
@@ -377,13 +377,30 @@ export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
                   />
                 </div>
 
-                <Button 
-                  type="submit" 
-                  disabled={isLoading || !signupData.firstName || !signupData.lastName || !signupData.email || !signupData.password || !signupData.location || !signupData.farmType}
-                  className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white py-3 text-lg font-semibold shadow-lg"
-                >
-                  {isLoading ? "Creating Account..." : "Create My Account"}
-                </Button>
+                <div className="pt-4 pb-2">
+                  <Button 
+                    type="submit" 
+                    disabled={isLoading || !signupData.firstName || !signupData.lastName || !signupData.email || !signupData.password || !signupData.location || !signupData.farmType}
+                    className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 disabled:from-gray-400 disabled:to-gray-500 text-white py-4 text-lg font-semibold shadow-lg rounded-lg transition-all duration-200"
+                    size="lg"
+                  >
+                    {isLoading ? "Creating Account..." : "Create My Account"}
+                  </Button>
+                  
+                  {/* Progress indicator for mobile */}
+                  <div className="mt-3 text-center">
+                    <p className="text-sm text-gray-600">
+                      Fill required fields (*) to continue
+                    </p>
+                    <div className="flex justify-center mt-2 space-x-1">
+                      <div className={`w-2 h-2 rounded-full ${signupData.firstName && signupData.lastName ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                      <div className={`w-2 h-2 rounded-full ${signupData.email ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                      <div className={`w-2 h-2 rounded-full ${signupData.password && signupData.confirmPassword ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                      <div className={`w-2 h-2 rounded-full ${signupData.location ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                      <div className={`w-2 h-2 rounded-full ${signupData.farmType ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                    </div>
+                  </div>
+                </div>
               </form>
             </TabsContent>
           </Tabs>
