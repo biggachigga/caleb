@@ -45,12 +45,16 @@ export default function ExpenseTracker() {
     }
   }, []);
 
-  const currentMonth = new Date().getMonth();
+  const currentMonth = new Date().getMonth() + 1; // Convert to 1-based month
   const currentYear = new Date().getFullYear();
 
   // Fetch expenses for current month
   const { data: expenses = [] } = useQuery<Expense[]>({
     queryKey: ['/api/expenses', 'demo-user', currentMonth, currentYear],
+    queryFn: async () => {
+      const response = await apiRequest("GET", `/api/expenses/demo-user/${currentMonth}/${currentYear}`);
+      return response.json();
+    }
   });
 
   // Add expense mutation
