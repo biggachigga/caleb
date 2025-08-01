@@ -4,9 +4,9 @@ import { useUserPreferences } from "@/hooks/useUserPreferences";
 
 export default function BottomNavigation() {
   const [location, setLocation] = useLocation();
-  const { currentUser } = useUserPreferences();
+  const { isPremiumUser } = useUserPreferences();
   
-  const isPremium = currentUser?.subscription?.isPremium;
+  const isPremium = isPremiumUser();
 
   const navItems = [
     { path: "/", icon: Home, label: "Home" },
