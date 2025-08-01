@@ -406,7 +406,20 @@ export function registerEcosystemRoutes(app: Express) {
   // Get network recommendations
   app.post("/api/ecosystem/network-recommendations", async (req, res) => {
     try {
-      const recommendations = await generateNetworkRecommendations(req.body);
+      const { userId, farmType, location, interests } = req.body;
+      
+      // Provide default values if missing
+      const defaultLocation = location || { lat: 40.7128, lng: -74.0060 }; // Default to NYC
+      const defaultInterests = interests || ['sustainable farming', 'equipment sharing'];
+      const defaultFarmType = farmType || 'mixed';
+      const defaultUserId = userId || 'demo-user';
+      
+      const recommendations = await generateNetworkRecommendations(
+        defaultUserId,
+        defaultFarmType,
+        defaultLocation,
+        defaultInterests
+      );
       res.json(recommendations);
     } catch (error: any) {
       console.error("Error generating network recommendations:", error);
@@ -501,7 +514,18 @@ export function registerEcosystemRoutes(app: Express) {
   // Get supply chain insights
   app.post("/api/ecosystem/supply-chain", async (req, res) => {
     try {
-      const insights = await generateSupplyChainInsights(req.body);
+      const { cropData, marketData, farmType } = req.body;
+      
+      // Provide default values if missing
+      const defaultCropData = cropData || [];
+      const defaultMarketData = marketData || {};
+      const defaultFarmType = farmType || 'mixed';
+      
+      const insights = await generateSupplyChainInsights(
+        defaultCropData,
+        defaultMarketData,
+        defaultFarmType
+      );
       res.json(insights);
     } catch (error: any) {
       console.error("Error generating supply chain insights:", error);

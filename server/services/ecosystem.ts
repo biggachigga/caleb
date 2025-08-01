@@ -246,7 +246,11 @@ export async function generateNetworkRecommendations(
   }>;
 }> {
   try {
-    const prompt = `Find relevant farmer networks and collaboration opportunities for a ${farmType} farmer located at coordinates ${location.lat}, ${location.lng} with interests in: ${interests.join(', ')}.
+    const safeFarmType = farmType || 'mixed';
+    const safeLocation = location || { lat: 40.7128, lng: -74.0060 };
+    const safeInterests = interests || ['sustainable farming'];
+    
+    const prompt = `Find relevant farmer networks and collaboration opportunities for a ${safeFarmType} farmer located at coordinates ${safeLocation.lat}, ${safeLocation.lng} with interests in: ${safeInterests.join(', ')}.
 
 Provide recommendations for:
 1. Local farmer cooperatives and networks
@@ -255,7 +259,7 @@ Provide recommendations for:
 4. Market access collaborations
 5. Resource pooling initiatives
 
-Format as JSON with networks array and collaboration_opportunities array.`;
+Please provide your response as a JSON object with networks array and collaboration_opportunities array.`;
 
     const response = await deepseek.chat.completions.create({
       model: 'deepseek-chat',
@@ -278,11 +282,12 @@ Format as JSON with networks array and collaboration_opportunities array.`;
     console.error("Network recommendations error:", error);
     
     // Provide fallback network suggestions
+    const safeFarmType = farmType || 'mixed';
     return {
       networks: [
         {
           id: "local-cooperative-1",
-          name: `${farmType.charAt(0).toUpperCase() + farmType.slice(1)} Farmers Cooperative`,
+          name: `${safeFarmType && safeFarmType.length > 0 ? safeFarmType.charAt(0).toUpperCase() + safeFarmType.slice(1) : 'General'} Farmers Cooperative`,
           type: "cooperative",
           description: "Local farmers working together for better market access and shared resources",
           member_count: 45,
@@ -353,7 +358,7 @@ Provide insights on:
 3. **Traceability Systems**: Blockchain, QR codes, certification programs
 4. **Supply Chain Optimization**: Logistics, storage, distribution improvements
 
-Focus on realistic opportunities that match farm scale and market conditions.`;
+Focus on realistic opportunities that match farm scale and market conditions. Return results as JSON format.`;
 
     const response = await deepseek.chat.completions.create({
       model: 'deepseek-chat',
