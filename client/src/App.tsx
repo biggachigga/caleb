@@ -14,6 +14,8 @@ import Marketplace from "@/pages/marketplace";
 import FinancialAdvisor from "@/pages/financial-advisor";
 import CropAdvisor from "@/pages/crop-advisor";
 import SettingsPage from "@/pages/settings";
+import AdminDiscountCodes from "@/pages/admin-discount-codes";
+import SimpleDiscountSetup from "@/pages/simple-discount-setup";
 import FarmTypeSelection from "@/components/farm-type-selection";
 
 import ModeSelection from "@/components/mode-selection";
@@ -32,6 +34,8 @@ function Router() {
       <Route path="/financial-advisor" component={FinancialAdvisor} />
       <Route path="/crop-advisor" component={CropAdvisor} />
       <Route path="/settings" component={SettingsPage} />
+      <Route path="/admin/discount-codes" component={AdminDiscountCodes} />
+      <Route path="/admin/simple-discount" component={SimpleDiscountSetup} />
       <Route path="/farm-selection">
         {() => <FarmTypeSelection onSelect={() => {}} />}
       </Route>
