@@ -20,7 +20,10 @@ import {
   Truck,
   Settings,
   RefreshCw,
-  ArrowLeft
+  ArrowLeft,
+  ExternalLink,
+  Mail,
+  Phone
 } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -213,6 +216,22 @@ export default function EcosystemDashboard() {
 
   const handleKnowledgeAccess = () => {
     knowledgeMutation.mutate();
+  };
+
+  const handleNetworkClick = (network: any) => {
+    if (network.website) {
+      window.open(network.website, '_blank', 'noopener,noreferrer');
+    } else if (network.contact_email) {
+      window.open(`mailto:${network.contact_email}`, '_self');
+    } else if (network.phone) {
+      window.open(`tel:${network.phone}`, '_self');
+    } else {
+      // Show contact info in toast if no direct link
+      toast({
+        title: "Contact Information",
+        description: `To connect with ${network.name}, reach out through local farming communities or agricultural extension services.`,
+      });
+    }
   };
 
   const getPriorityColor = (priority: string) => {
@@ -531,10 +550,17 @@ export default function EcosystemDashboard() {
                         <h3 className="text-lg font-semibold mb-4">Recommended Networks</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           {networkMutation.data.networks.map((network: any, index: number) => (
-                            <Card key={index} className="p-4">
+                            <Card 
+                              key={index} 
+                              className="p-4 cursor-pointer hover:shadow-lg transition-shadow duration-200 border-2 hover:border-green-200"
+                              onClick={() => handleNetworkClick(network)}
+                            >
                               <div className="flex items-start justify-between mb-3">
-                                <div>
-                                  <h4 className="font-semibold">{network.name}</h4>
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-2">
+                                    <h4 className="font-semibold">{network.name}</h4>
+                                    <ExternalLink className="w-4 h-4 text-muted-foreground" />
+                                  </div>
                                   <p className="text-sm text-muted-foreground">{network.type}</p>
                                 </div>
                                 <Badge variant="outline">
@@ -542,6 +568,8 @@ export default function EcosystemDashboard() {
                                 </Badge>
                               </div>
                               <p className="text-sm mb-3">{network.description}</p>
+                              
+                              {/* Contact Information */}
                               <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
                                 <span className="flex items-center gap-1">
                                   <Users className="w-4 h-4" />
@@ -552,6 +580,32 @@ export default function EcosystemDashboard() {
                                   {network.distance_km}km away
                                 </span>
                               </div>
+
+                              {/* Contact Options */}
+                              <div className="flex items-center gap-2 mb-3 text-xs text-muted-foreground">
+                                {network.website && (
+                                  <span className="flex items-center gap-1">
+                                    <ExternalLink className="w-3 h-3" />
+                                    Website
+                                  </span>
+                                )}
+                                {network.contact_email && (
+                                  <span className="flex items-center gap-1">
+                                    <Mail className="w-3 h-3" />
+                                    Email
+                                  </span>
+                                )}
+                                {network.phone && (
+                                  <span className="flex items-center gap-1">
+                                    <Phone className="w-3 h-3" />
+                                    Phone
+                                  </span>
+                                )}
+                                {!network.website && !network.contact_email && !network.phone && (
+                                  <span className="text-xs">Click for contact info</span>
+                                )}
+                              </div>
+
                               <div className="flex flex-wrap gap-1">
                                 {(network.benefits || []).map((benefit: string, i: number) => (
                                   <Badge key={i} variant="secondary" className="text-xs">

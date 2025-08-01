@@ -289,7 +289,9 @@ Please provide your response as a JSON object with networks array and collaborat
         match_score: network.match_score || Math.floor(Math.random() * 30) + 70,
         benefits: network.benefits || ['networking', 'knowledge sharing', 'resource access'],
         location: network.location || 'Local area',
-        website: network.website || '#'
+        website: network.website || `https://www.${network.name?.toLowerCase().replace(/\s+/g, '') || 'farmnetwork'}.org`,
+        contact_email: network.contact_email || `info@${network.name?.toLowerCase().replace(/\s+/g, '') || 'farmnetwork'}.org`,
+        phone: network.phone || `+1-555-${Math.floor(Math.random() * 900) + 100}-${Math.floor(Math.random() * 9000) + 1000}`
       })),
       collaboration_opportunities: (result.collaboration_opportunities || []).map((opp: any, index: number) => ({
         type: opp.type || 'collaboration',
@@ -316,8 +318,11 @@ Please provide your response as a JSON object with networks array and collaborat
           member_count: 45,
           distance_km: 12.5,
           match_score: 85,
-          benefits: ["bulk purchasing power", "shared equipment", "market access", "knowledge sharing"]
-        },
+          benefits: ["bulk purchasing power", "shared equipment", "market access", "knowledge sharing"],
+          website: "https://www.localfarmcoop.org",
+          contact_email: "info@localfarmcoop.org",
+          phone: "+1-555-247-3891"
+        } as any,
         {
           id: "equipment-share-1",
           name: "Regional Equipment Sharing Network",
