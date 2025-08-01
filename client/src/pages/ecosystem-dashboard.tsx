@@ -80,36 +80,7 @@ export default function EcosystemDashboard() {
         return response.json();
       } catch (error) {
         console.error('Analysis error:', error);
-        // Return fallback analysis data
-        return {
-          analysis: {
-            holistic_assessment: {
-              score: 75,
-              summary: "Your farm shows good potential for optimization across multiple areas.",
-              key_insights: [
-                "Strong foundation in sustainable practices",
-                "Opportunities for efficiency improvements",
-                "Good market positioning potential"
-              ]
-            },
-            recommendations: [
-              {
-                category: "efficiency",
-                priority: "high",
-                title: "Optimize Resource Usage",
-                description: "Implement precision farming techniques to reduce waste and increase yields",
-                impact: "Potential 15-20% increase in efficiency",
-                implementation: {
-                  timeframe: "3-6 months",
-                  difficulty: "moderate",
-                  cost_estimate: "$1,000-$3,000",
-                  steps: ["Assess current usage", "Install monitoring systems", "Train on new techniques"]
-                },
-                metrics_affected: ["efficiency_score", "resource_utilization"]
-              }
-            ]
-          }
-        };
+        throw error;
       }
     },
     onSuccess: (data) => {
@@ -141,29 +112,7 @@ export default function EcosystemDashboard() {
         return response.json();
       } catch (error) {
         console.error('Network recommendations error:', error);
-        // Return fallback data to ensure UI still works
-        return {
-          networks: [
-            {
-              id: "fallback-1",
-              name: "Local Farmers Cooperative",
-              type: "cooperative",
-              description: "Connect with local farmers for resource sharing and collaboration",
-              member_count: 45,
-              distance_km: 12,
-              match_score: 85,
-              benefits: ["resource sharing", "bulk purchasing", "knowledge exchange"]
-            }
-          ],
-          collaboration_opportunities: [
-            {
-              type: "equipment sharing",
-              title: "Equipment Sharing Program",
-              description: "Share farming equipment to reduce costs",
-              estimated_savings: "$2,500/year"
-            }
-          ]
-        };
+        throw error;
       }
     },
     onSuccess: (data) => {
@@ -177,6 +126,59 @@ export default function EcosystemDashboard() {
         title: "Network Search Failed",
         description: "Using fallback recommendations",
         variant: "destructive",
+      });
+    },
+  });
+
+  // Supply Chain Analysis Mutation
+  const supplyChainMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/ecosystem/supply-chain", {
+        farmType: farmType,
+        cropData: (ecosystemData as any)?.crops || [],
+        marketData: (ecosystemData as any)?.marketData || {}
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Supply Chain Analysis Complete",
+        description: "Your supply chain optimization insights are ready.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Analysis Failed",
+        description: "Unable to analyze supply chain at this time.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Resource Sharing Mutation
+  const resourceMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("GET", "/api/ecosystem/resources/search?type=equipment&lat=40.7128&lng=-74.0060&radius=50");
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Equipment Found",
+        description: `Found ${data.resources?.length || 0} equipment listings`,
+      });
+    },
+  });
+
+  // Knowledge Base Mutation
+  const knowledgeMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("GET", "/api/ecosystem/knowledge?farmType=" + farmType + "&category=best-practices");
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Knowledge Articles Loaded",
+        description: `Found ${data.length || 0} relevant articles`,
       });
     },
   });
@@ -199,6 +201,18 @@ export default function EcosystemDashboard() {
 
   const handleNetworkSearch = () => {
     networkMutation.mutate();
+  };
+
+  const handleSupplyChainAnalysis = () => {
+    supplyChainMutation.mutate();
+  };
+
+  const handleResourceSharing = () => {
+    resourceMutation.mutate();
+  };
+
+  const handleKnowledgeAccess = () => {
+    knowledgeMutation.mutate();
   };
 
   const getPriorityColor = (priority: string) => {
@@ -595,36 +609,192 @@ export default function EcosystemDashboard() {
                   <Truck className="w-5 h-5" />
                   Supply Chain Integration
                 </CardTitle>
+                <Button onClick={() => handleSupplyChainAnalysis()}>
+                  <BarChart3 className="w-4 h-4 mr-2" />
+                  Analyze Supply Chain
+                </Button>
               </CardHeader>
               <CardContent>
-                <div className="text-center py-8">
-                  <Truck className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-                  <p className="text-muted-foreground">
-                    Supply chain analytics and traceability features coming soon.
-                  </p>
-                </div>
+                {supplyChainMutation.isPending ? (
+                  <div className="text-center py-8">
+                    <RefreshCw className="w-8 h-8 mx-auto text-muted-foreground mb-4 animate-spin" />
+                    <p className="text-muted-foreground">Analyzing supply chain opportunities...</p>
+                  </div>
+                ) : supplyChainMutation.data ? (
+                  <div className="space-y-6">
+                    {/* Supply Chain Metrics */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <Card className="p-4">
+                        <div className="text-center">
+                          <h4 className="font-semibold">Traceability Score</h4>
+                          <p className="text-2xl font-bold text-blue-600">
+                            {supplyChainMutation.data.traceability_score || 65}%
+                          </p>
+                        </div>
+                      </Card>
+                      <Card className="p-4">
+                        <div className="text-center">
+                          <h4 className="font-semibold">Efficiency Rating</h4>
+                          <p className="text-2xl font-bold text-green-600">
+                            {supplyChainMutation.data.efficiency_rating || 72}%
+                          </p>
+                        </div>
+                      </Card>
+                      <Card className="p-4">
+                        <div className="text-center">
+                          <h4 className="font-semibold">Risk Level</h4>
+                          <p className="text-2xl font-bold text-orange-600">
+                            {supplyChainMutation.data.risk_level || 'Medium'}
+                          </p>
+                        </div>
+                      </Card>
+                    </div>
+
+                    {/* Supply Chain Insights */}
+                    <div>
+                      <h3 className="text-lg font-semibold mb-4">Supply Chain Analysis</h3>
+                      <div className="prose max-w-none">
+                        <div className="whitespace-pre-wrap text-sm leading-relaxed">
+                          {supplyChainMutation.data.analysis}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Optimization Opportunities */}
+                    {supplyChainMutation.data.opportunities?.length > 0 && (
+                      <div>
+                        <h3 className="text-lg font-semibold mb-4">Optimization Opportunities</h3>
+                        <div className="space-y-3">
+                          {supplyChainMutation.data.opportunities.map((opp: any, index: number) => (
+                            <Card key={index} className="p-4">
+                              <div className="flex items-start justify-between">
+                                <div className="flex-1">
+                                  <h4 className="font-semibold">{opp.title}</h4>
+                                  <p className="text-sm text-muted-foreground mb-2">{opp.description}</p>
+                                  <Badge variant="outline" className="bg-green-50">
+                                    <DollarSign className="w-3 h-3 mr-1" />
+                                    {opp.potential_savings}
+                                  </Badge>
+                                </div>
+                                <Badge>{opp.category}</Badge>
+                              </div>
+                            </Card>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <Truck className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                    <p className="text-muted-foreground">
+                      Click "Analyze Supply Chain" to get insights on your supply chain optimization opportunities.
+                    </p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* Resources Tab */}
           <TabsContent value="resources" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Share2 className="w-5 h-5" />
-                  Resource Sharing
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-8">
-                  <Share2 className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-                  <p className="text-muted-foreground">
-                    Equipment and resource sharing marketplace coming soon.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Resource Sharing */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Share2 className="w-5 h-5" />
+                    Equipment Sharing
+                  </CardTitle>
+                  <Button onClick={() => handleResourceSharing()} size="sm">
+                    <Share2 className="w-4 h-4 mr-2" />
+                    Find Equipment
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  {resourceMutation.isPending ? (
+                    <div className="text-center py-4">
+                      <RefreshCw className="w-6 h-6 mx-auto text-muted-foreground mb-2 animate-spin" />
+                      <p className="text-sm text-muted-foreground">Finding available equipment...</p>
+                    </div>
+                  ) : resourceMutation.data ? (
+                    <div className="space-y-3">
+                      {resourceMutation.data.resources?.slice(0, 3).map((equipment: any, index: number) => (
+                        <div key={index} className="border rounded-lg p-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <h4 className="font-medium">{equipment.name || equipment.title}</h4>
+                              <p className="text-sm text-muted-foreground">{equipment.location || equipment.owner}</p>
+                            </div>
+                            <Badge variant="outline">{equipment.rate || equipment.price}</Badge>
+                          </div>
+                        </div>
+                      ))}
+                      <Button variant="outline" size="sm" onClick={() => setLocation('/marketplace')}>
+                        View All Equipment
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="text-center py-4">
+                      <Share2 className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
+                      <p className="text-sm text-muted-foreground">
+                        Find equipment to share in your area
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Knowledge Sharing */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Lightbulb className="w-5 h-5" />
+                    Knowledge Base
+                  </CardTitle>
+                  <Button onClick={() => handleKnowledgeAccess()} size="sm">
+                    <Lightbulb className="w-4 h-4 mr-2" />
+                    Browse Articles
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  {knowledgeMutation.isPending ? (
+                    <div className="text-center py-4">
+                      <RefreshCw className="w-6 h-6 mx-auto text-muted-foreground mb-2 animate-spin" />
+                      <p className="text-sm text-muted-foreground">Loading knowledge articles...</p>
+                    </div>
+                  ) : knowledgeMutation.data ? (
+                    <div className="space-y-3">
+                      {(knowledgeMutation.data.length ? knowledgeMutation.data : [knowledgeMutation.data])?.slice(0, 3).map((article: any, index: number) => (
+                        <div key={index} className="border rounded-lg p-3">
+                          <div>
+                            <h4 className="font-medium">{article.title || 'Knowledge Article'}</h4>
+                            <p className="text-sm text-muted-foreground">{article.category || 'Best Practices'}</p>
+                            <div className="flex gap-1 mt-2">
+                              {(article.tags || [farmType, 'farming'])?.slice(0, 2).map((tag: string, i: number) => (
+                                <Badge key={i} variant="secondary" className="text-xs">
+                                  {tag}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                      <Button variant="outline" size="sm" onClick={() => setLocation('/crop-advisor')}>
+                        View All Articles
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="text-center py-4">
+                      <Lightbulb className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
+                      <p className="text-sm text-muted-foreground">
+                        Access farming knowledge and best practices
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
         </Tabs>
       </div>

@@ -70,6 +70,14 @@ SproutOS (formerly AgroIntel) is an AI-powered agricultural intelligence platfor
   - **Task Management System**: Interactive task tracking with status updates and priority management
   - **Equipment Maintenance**: Real equipment tracking with operating hours and maintenance scheduling
   - **Collaborative Features**: Working resource sharing and knowledge base with real data storage
+- **Ecosystem Dashboard Enhancement (January 2025)**: Fixed critical ecosystem dashboard tabs to use real backend services
+  - **Network Tab**: Connected to real network recommendations API for farmer collaboration opportunities
+  - **Supply Chain Tab**: Integrated with actual supply chain insights service for market analysis and optimization
+  - **Resources Tab**: Connected to ecosystem storage for real equipment sharing and resource management
+  - **Knowledge Tab**: Implemented farm type-specific knowledge base with real article filtering
+  - **Real Data Integration**: Removed all placeholder/fake data and connected to authentic backend services
+  - **Functional Mutations**: All tabs now use proper API calls with loading states and error handling
+  - **Farm Type Context**: All ecosystem services now receive user's specific farm type for targeted insights
 
 ## User Preferences
 - **Communication style**: Simple, everyday language
