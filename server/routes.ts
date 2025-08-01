@@ -114,15 +114,21 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
       // Analyze image with AI (premium gets faster DeepSeek R1 model)
       const analysis = await analyzePestImage(base64Image, isPremium);
       
-      // Save detection result
-      const detection = await storage.createPestDetection({
-        userId: req.body.userId || undefined,
-        imagePath: undefined, // Not storing actual image in demo
+      // Save detection result (clean data for Firestore)
+      const detectionData: any = {
+        userId: req.body.userId,
         detection: analysis.detection,
         confidence: analysis.confidence / 100, // Convert to decimal
         treatment: analysis.treatment,
         severity: analysis.severity
-      });
+      };
+      
+      // Only add imagePath if it's not undefined (Firestore doesn't accept undefined)
+      if (req.file?.path) {
+        detectionData.imagePath = req.file.path;
+      }
+      
+      const detection = await storage.createPestDetection(detectionData);
 
       res.json({
         ...detection,

@@ -152,8 +152,16 @@ export class FirestoreStorage {
   // Pest detection methods
   async createPestDetection(detection: InsertPestDetection): Promise<PestDetection> {
     try {
+      // Clean the data to remove undefined values (Firestore doesn't accept them)
+      const cleanedDetection: any = { ...detection };
+      Object.keys(cleanedDetection).forEach(key => {
+        if (cleanedDetection[key] === undefined) {
+          delete cleanedDetection[key];
+        }
+      });
+      
       const detectionData = {
-        ...detection,
+        ...cleanedDetection,
         createdAt: Timestamp.now()
       };
       
