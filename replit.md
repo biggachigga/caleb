@@ -6,6 +6,10 @@ SproutOS (formerly AgroIntel) is an AI-powered agricultural intelligence platfor
 ## Recent Changes (January 2025)
 - **Complete Rebranding**: Transitioned from AgroIntel to SproutOS with new visual identity
 - **Logo Design**: Implemented sprouting plant icon with sun symbol in top corner throughout UI
+- **Enhanced Profile System**: Added camera capture and gallery selection for profile pictures
+- **Camera Integration**: Direct photo capture through app for profile pictures with modal interface
+- **Farm Selection Fix**: Removed problematic "Continue to Dashboard" button, added auto-navigation
+- **Storage Updates**: All localStorage keys updated to "sproutos" prefix for consistency
 - **Native App Permissions**: Added comprehensive permission system for camera, notifications, and location
 - **Permission Modal**: Created mobile app-style permission requests with privacy explanations
 - **Brand Consistency**: Updated all page titles, headers, and iconography to reflect SproutOS branding

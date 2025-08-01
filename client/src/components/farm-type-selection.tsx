@@ -117,12 +117,18 @@ export default function FarmTypeSelection({ onSelect }: FarmTypeSelectionProps) 
 
   const handleSelect = (type: FarmType) => {
     setSelectedType(type);
-    localStorage.setItem('agroai_farm_type', type);
-    onSelect(type);
+    localStorage.setItem('sproutos_farm_type', type);
+    if (onSelect) {
+      onSelect(type);
+    }
+    // Auto navigate to dashboard after selection
+    setTimeout(() => {
+      setLocation('/');
+    }, 500);
   };
 
   useEffect(() => {
-    const savedType = localStorage.getItem('agroai_farm_type') as FarmType | null;
+    const savedType = localStorage.getItem('sproutos_farm_type') as FarmType | null;
     if (savedType) {
       setSelectedType(savedType);
     }
@@ -233,21 +239,7 @@ export default function FarmTypeSelection({ onSelect }: FarmTypeSelectionProps) 
           </div>
         </div>
 
-        {selectedType && (
-          <div className="text-center">
-            <Button 
-              onClick={() => {
-                if (onSelect) {
-                  onSelect(selectedType);
-                }
-                setLocation('/');
-              }}
-              className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold px-8 py-3 text-lg"
-            >
-              Continue to Dashboard
-            </Button>
-          </div>
-        )}
+
       </div>
     </div>
   );
