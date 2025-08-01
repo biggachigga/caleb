@@ -118,13 +118,45 @@ export default function FarmTypeSelection({ onSelect }: FarmTypeSelectionProps) 
   const handleSelect = (type: FarmType) => {
     setSelectedType(type);
     localStorage.setItem('sproutos_farm_type', type);
+    
+    // Update AI memory and user preferences immediately
+    const currentUser = JSON.parse(localStorage.getItem('sproutos_current_user') || '{}');
+    if (currentUser.id) {
+      // Update user preferences with new farm type
+      const userPrefs = JSON.parse(localStorage.getItem('sproutos-user-preferences') || '{}');
+      userPrefs.farmType = type;
+      userPrefs.lastUpdated = new Date().toISOString();
+      localStorage.setItem('sproutos-user-preferences', JSON.stringify(userPrefs));
+      
+      // Update AI learning profile
+      const aiProfile = JSON.parse(localStorage.getItem(`sproutos-ai-profile-${currentUser.id}`) || '{}');
+      if (aiProfile) {
+        aiProfile.farmType = type;
+        aiProfile.lastUpdated = new Date().toISOString();
+        localStorage.setItem(`sproutos-ai-profile-${currentUser.id}`, JSON.stringify(aiProfile));
+      }
+      
+      // Notify all AI agents about the farm type change
+      const aiNotification = {
+        type: 'farm_type_update',
+        farmType: type,
+        userId: currentUser.id,
+        timestamp: new Date().toISOString(),
+        message: `User selected ${type} as their farm type`
+      };
+      
+      // Store notification for AI agents
+      const aiNotifications = JSON.parse(localStorage.getItem('sproutos-ai-notifications') || '[]');
+      aiNotifications.push(aiNotification);
+      localStorage.setItem('sproutos-ai-notifications', JSON.stringify(aiNotifications));
+    }
+    
     if (onSelect) {
       onSelect(type);
     }
-    // Auto navigate to dashboard after selection
-    setTimeout(() => {
-      setLocation('/');
-    }, 500);
+    
+    // Immediately navigate back to home page
+    setLocation('/');
   };
 
   useEffect(() => {

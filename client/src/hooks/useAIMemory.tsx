@@ -204,20 +204,31 @@ export function useAIMemory() {
   const getPersonalizedPrompt = (userMessage: string, context: string): string => {
     if (!userLearningProfile) return userMessage;
 
+    // Check for recent AI notifications (farm type changes, etc.)
+    const aiNotifications = JSON.parse(localStorage.getItem('sproutos-ai-notifications') || '[]');
+    const recentNotifications = aiNotifications.filter((notif: any) => 
+      notif.userId === currentUser?.id && 
+      new Date(notif.timestamp).getTime() > Date.now() - (24 * 60 * 60 * 1000) // Last 24 hours
+    );
+
+    // Get current farm type from localStorage (most up-to-date)
+    const currentFarmType = localStorage.getItem('sproutos_farm_type') || currentUser?.preferences?.farmType || 'general';
+
     const learningContext = {
-      farmType: currentUser?.preferences?.farmType || 'general',
+      farmType: currentFarmType,
       location: currentUser?.location || 'unknown',
       experience: userLearningProfile.farmingExperience,
       language: userLearningProfile.preferredLanguage,
       style: userLearningProfile.communicationStyle,
       interests: userLearningProfile.interests.slice(0, 5),
       commonQuestions: userLearningProfile.commonQuestions.slice(0, 3),
-      preferredTopics: userLearningProfile.learningPattern.preferredTopics.slice(0, 5)
+      preferredTopics: userLearningProfile.learningPattern.preferredTopics.slice(0, 5),
+      recentChanges: recentNotifications.map((notif: any) => notif.message).join('; ')
     };
 
     const systemPrompt = `
-You are an AI farming assistant. Based on the user's learning profile:
-- Farm Type: ${learningContext.farmType}
+You are an AI farming assistant for SproutOS. Based on the user's current profile:
+- Current Farm Type: ${learningContext.farmType}
 - Location: ${learningContext.location}
 - Experience Level: ${learningContext.experience}
 - Preferred Language: ${learningContext.language}
@@ -225,6 +236,9 @@ You are an AI farming assistant. Based on the user's learning profile:
 - Main Interests: ${learningContext.interests.join(', ')}
 - Common Questions: ${learningContext.commonQuestions.join(', ')}
 - Preferred Topics: ${learningContext.preferredTopics.join(', ')}
+${learningContext.recentChanges ? `- Recent Changes: ${learningContext.recentChanges}` : ''}
+
+IMPORTANT: The user has selected "${learningContext.farmType}" as their farm type. All advice should be specifically tailored to this type of farming operation.
 
 Please respond in ${learningContext.language} using a ${learningContext.style} tone. 
 Tailor your advice to their ${learningContext.experience} level and ${learningContext.farmType} farming.
