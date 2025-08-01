@@ -482,12 +482,22 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
       }
 
       // === ADD YOUR CUSTOM CODES HERE ===
-      // Example:
-      // if (upperCode === 'YOURCODE25') {
+      // Example working codes (you can add more here):
+      if (upperCode === 'WELCOME25') {
+        return res.json({
+          code: 'WELCOME25',
+          discountPercent: 25,
+          description: '25% off welcome discount',
+          valid: true
+        });
+      }
+      
+      // Add more custom codes here:
+      // if (upperCode === 'YOURCODE30') {
       //   return res.json({
-      //     code: 'YOURCODE25',
-      //     discountPercent: 25,
-      //     description: '25% off special promotion',
+      //     code: 'YOURCODE30',
+      //     discountPercent: 30,
+      //     description: '30% off special offer',
       //     valid: true
       //   });
       // }
