@@ -30,7 +30,7 @@ export default function HomePage() {
   const { requestNotificationPermission, PermissionModal } = usePermissions();
 
   useEffect(() => {
-    const savedType = localStorage.getItem('agroai_farm_type') as 'grain-crop' | 'vegetable-crop' | 'fruit-crop' | 'specialty-crop' | 'livestock' | 'dairy' | 'orchard' | 'vineyard' | 'aquaculture' | 'greenhouse' | 'mixed' | 'organic' | 'permaculture' | 'ranch' | 'home' | 'household' | null;
+    const savedType = localStorage.getItem('sproutos_farm_type') as 'grain-crop' | 'vegetable-crop' | 'fruit-crop' | 'specialty-crop' | 'livestock' | 'dairy' | 'orchard' | 'vineyard' | 'aquaculture' | 'greenhouse' | 'mixed' | 'organic' | 'permaculture' | 'ranch' | 'home' | 'household' | null;
     if (savedType) {
       setFarmType(savedType);
     }
@@ -40,11 +40,11 @@ export default function HomePage() {
       trackActivity('visit_home_page', { farmType: savedType || farmType });
       
       // Request notification permission on first visit
-      const hasRequestedNotifications = localStorage.getItem('agrointel-notifications-requested');
+      const hasRequestedNotifications = localStorage.getItem('sproutos-notifications-requested');
       if (!hasRequestedNotifications) {
         setTimeout(() => {
           requestNotificationPermission('Weather alerts and farming reminders');
-          localStorage.setItem('agrointel-notifications-requested', 'true');
+          localStorage.setItem('sproutos-notifications-requested', 'true');
         }, 3000); // Wait 3 seconds before asking
       }
     }
@@ -94,19 +94,23 @@ export default function HomePage() {
             <div className="flex items-center space-x-4">
               <div className="relative">
                 <div className="bg-gradient-to-br from-white/40 to-white/20 p-4 rounded-2xl glass-card floating-element shadow-2xl border-2 border-white/30 backdrop-blur-md">
-                  <Tractor className="w-12 h-12 text-yellow-300 icon-glow filter brightness-125 contrast-150 drop-shadow-2xl" />
+                  <div className="relative">
+                    <Sprout className="w-12 h-12 text-green-300 icon-glow filter brightness-125 contrast-150 drop-shadow-2xl" />
+                    <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full flex items-center justify-center">
+                      <div className="w-3 h-3 bg-yellow-300 rounded-full animate-pulse"></div>
+                    </div>
+                  </div>
                 </div>
-                <div className="absolute -top-2 -right-2 w-4 h-4 bg-gradient-to-r from-yellow-400 to-amber-400 rounded-full animate-pulse shadow-lg"></div>
                 <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-transparent via-white/10 to-transparent animate-pulse opacity-30"></div>
               </div>
               <div>
                 <h1 className="text-3xl font-bold tracking-wide text-white drop-shadow-lg">
                   <span className="bg-gradient-to-r from-white to-green-100 bg-clip-text text-transparent">
-                    Agro
+                    Sprout
                   </span>
-                  <span className="text-yellow-300">Intel</span>
+                  <span className="text-yellow-300">OS</span>
                 </h1>
-                <p className="text-green-100 text-sm font-medium">Smart Farming Intelligence</p>
+                <p className="text-green-100 text-sm font-medium">Smart Growing Operating System</p>
                 {currentUser?.subscription?.isPremium && (
                   <div className="flex items-center gap-2 mt-1">
                     <Crown className="w-4 h-4 text-yellow-300 animate-pulse" />
@@ -395,8 +399,11 @@ export default function HomePage() {
             >
               <CardHeader className="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white">
                 <CardTitle className="flex items-center gap-3">
-                  <div className="bg-white/20 p-2 rounded-lg floating-element">
+                  <div className="bg-white/20 p-2 rounded-lg floating-element relative">
                     <Tractor className="w-5 h-5" />
+                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full flex items-center justify-center">
+                      <div className="w-1 h-1 bg-yellow-300 rounded-full"></div>
+                    </div>
                   </div>
                   Equipment Marketplace
                 </CardTitle>

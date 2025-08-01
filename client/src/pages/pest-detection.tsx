@@ -122,7 +122,12 @@ export default function PestDetection() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-xl font-bold flex items-center gap-2">
-                <Camera className="w-5 h-5" />
+                <div className="relative">
+                  <Camera className="w-5 h-5" />
+                  <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full flex items-center justify-center">
+                    <div className="w-1 h-1 bg-yellow-300 rounded-full"></div>
+                  </div>
+                </div>
                 Pest & Disease Detection
               </h1>
               <p className="text-sm opacity-90">AI-powered plant health analysis</p>
@@ -146,7 +151,12 @@ export default function PestDetection() {
               </div>
             ) : (
               <div className="border-2 border-dashed border-gray-300 rounded-2xl p-8 text-center">
-                <Camera className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <div className="relative mx-auto mb-4 w-fit">
+                  <Camera className="w-12 h-12 text-gray-400" />
+                  <div className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full flex items-center justify-center">
+                    <div className="w-2 h-2 bg-yellow-300 rounded-full"></div>
+                  </div>
+                </div>
                 <p className="text-gray-600 mb-4">Take a photo of the affected plant or upload an image</p>
                 <div className="flex gap-3 justify-center">
                   <Button 

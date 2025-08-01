@@ -1,7 +1,14 @@
-# AgroIntel - Agricultural Intelligence Platform
+# SproutOS - Smart Growing Operating System
 
 ## Overview
-AgroIntel is an AI-powered agricultural intelligence platform for farmers and home gardeners, offering crop advisory, pest detection, and expense tracking. Its core purpose is to provide simplified, minimal, and AI-driven farming assistance without overwhelming complexity, featuring a modern design optimized for agricultural professionals. The platform aims to be a comprehensive solution for agricultural professionals and enthusiasts, leveraging AI for personalized insights and efficient farm management.
+SproutOS (formerly AgroIntel) is an AI-powered agricultural intelligence platform for farmers and home gardeners, offering crop advisory, pest detection, and expense tracking. Its core purpose is to provide simplified, minimal, and AI-driven farming assistance without overwhelming complexity, featuring a modern design optimized for agricultural professionals. The platform aims to be a comprehensive solution for agricultural professionals and enthusiasts, leveraging AI for personalized insights and efficient farm management.
+
+## Recent Changes (January 2025)
+- **Complete Rebranding**: Transitioned from AgroIntel to SproutOS with new visual identity
+- **Logo Design**: Implemented sprouting plant icon with sun symbol in top corner throughout UI
+- **Native App Permissions**: Added comprehensive permission system for camera, notifications, and location
+- **Permission Modal**: Created mobile app-style permission requests with privacy explanations
+- **Brand Consistency**: Updated all page titles, headers, and iconography to reflect SproutOS branding
 
 ## User Preferences
 - **Communication style**: Simple, everyday language

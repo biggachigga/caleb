@@ -257,12 +257,15 @@ export default function Marketplace() {
         <div className="container mx-auto px-4 py-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="bg-white/20 p-2 rounded-lg">
+              <div className="bg-white/20 p-2 rounded-lg relative">
                 <Tractor className="w-6 h-6" />
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full flex items-center justify-center">
+                  <div className="w-1 h-1 bg-yellow-300 rounded-full"></div>
+                </div>
               </div>
               <div>
-                <h1 className="text-xl font-bold">AgroIntel Marketplace</h1>
-                <p className="text-green-100 text-sm">🔒 Exclusive to AgroIntel app users</p>
+                <h1 className="text-xl font-bold">SproutOS Marketplace</h1>
+                <p className="text-green-100 text-sm">🔒 Exclusive to SproutOS app users</p>
               </div>
             </div>
             <Button
@@ -289,9 +292,9 @@ export default function Marketplace() {
                   <Tractor className="w-5 h-5 text-green-700" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-green-800">🌾 Exclusive AgroIntel Community</h3>
+                  <h3 className="font-bold text-green-800">🌾 Exclusive SproutOS Community</h3>
                   <p className="text-green-700 text-sm">
-                    This marketplace is only for verified AgroIntel app users. Connect with fellow farmers and gardeners you can trust.
+                    This marketplace is only for verified SproutOS app users. Connect with fellow farmers and gardeners you can trust.
                   </p>
                 </div>
               </div>
@@ -310,7 +313,7 @@ export default function Marketplace() {
                 <div>
                   <h3 className="text-xl font-bold text-red-800 mb-2">Marketplace Access Required</h3>
                   <p className="text-red-700 mb-4">
-                    This marketplace is exclusive to verified AgroIntel app users only. 
+                    This marketplace is exclusive to verified SproutOS app users only. 
                     Join our farming community to buy, sell and trade with trusted members.
                   </p>
                   <p className="text-sm text-red-600">
