@@ -47,9 +47,11 @@ export default function SettingsPage() {
   const [formData, setFormData] = useState(() => ({
     firstName: currentUser?.firstName || '',
     lastName: currentUser?.lastName || '',
+    fullName: currentUser?.fullName || '',
     email: currentUser?.email || '',
     location: currentUser?.location || '',
-    farmType: currentUser?.preferences?.farmType || '',
+    address: currentUser?.address || '',
+    farmType: currentUser?.preferences?.farmType || currentUser?.farmType || '',
     experience: currentUser?.preferences?.experience || '',
     interests: currentUser?.preferences?.interests || []
   }));
@@ -60,9 +62,11 @@ export default function SettingsPage() {
       setFormData({
         firstName: currentUser.firstName || '',
         lastName: currentUser.lastName || '',
+        fullName: currentUser.fullName || '',
         email: currentUser.email || '',
         location: currentUser.location || '',
-        farmType: currentUser.preferences?.farmType || '',
+        address: currentUser.address || '',
+        farmType: currentUser.preferences?.farmType || currentUser?.farmType || '',
         experience: currentUser.preferences?.experience || '',
         interests: currentUser.preferences?.interests || []
       });
@@ -216,6 +220,17 @@ export default function SettingsPage() {
             <Separator />
 
             {/* Basic Information */}
+            <div>
+              <Label htmlFor="fullName">Full Name</Label>
+              <Input
+                id="fullName"
+                value={formData.fullName}
+                onChange={(e) => setFormData(prev => ({ ...prev, fullName: e.target.value }))}
+                placeholder="Your complete full name"
+                className="mt-1"
+              />
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="firstName">First Name</Label>
@@ -247,6 +262,17 @@ export default function SettingsPage() {
                 value={formData.email}
                 onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
                 placeholder="your@email.com"
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="address">Address</Label>
+              <Input
+                id="address"
+                value={formData.address}
+                onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
+                placeholder="Street address, city, state, zip code"
                 className="mt-1"
               />
             </div>
