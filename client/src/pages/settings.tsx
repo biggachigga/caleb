@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +16,7 @@ export default function SettingsPage() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => ({
     firstName: currentUser?.firstName || '',
     lastName: currentUser?.lastName || '',
     email: currentUser?.email || '',
@@ -24,13 +24,33 @@ export default function SettingsPage() {
     farmType: currentUser?.preferences?.farmType || '',
     experience: currentUser?.preferences?.experience || '',
     interests: currentUser?.preferences?.interests || []
-  });
+  }));
+
+  // Update form data when currentUser changes
+  useEffect(() => {
+    if (currentUser) {
+      setFormData({
+        firstName: currentUser.firstName || '',
+        lastName: currentUser.lastName || '',
+        email: currentUser.email || '',
+        location: currentUser.location || '',
+        farmType: currentUser.preferences?.farmType || '',
+        experience: currentUser.preferences?.experience || '',
+        interests: currentUser.preferences?.interests || []
+      });
+    }
+  }, [currentUser]);
 
   const handleSaveChanges = async () => {
     setIsLoading(true);
     try {
+      console.log('🔧 Settings save started');
+      console.log('Current user:', currentUser?.id, currentUser?.firstName);
+      console.log('Form data to save:', formData);
+      
       // Update via localStorage (our current storage system)
       await updateUserPreferences(formData);
+      console.log('✅ localStorage update completed');
       
       // Also make API call for consistency (in production this would be the primary storage)
       if (currentUser?.id) {
@@ -48,6 +68,8 @@ export default function SettingsPage() {
           
           if (!response.ok) {
             console.warn('API profile update failed, but localStorage updated successfully');
+          } else {
+            console.log('✅ API update completed');
           }
         } catch (apiError) {
           console.warn('API call failed, but localStorage updated:', apiError);

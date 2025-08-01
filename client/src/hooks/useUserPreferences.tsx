@@ -62,17 +62,17 @@ export function useUserPreferences() {
     // Handle both preference updates and profile updates
     const updatedUser = {
       ...currentUser,
-      // Update basic profile fields if provided
-      ...(updates.firstName && { firstName: updates.firstName }),
-      ...(updates.lastName && { lastName: updates.lastName }),
-      ...(updates.email && { email: updates.email }),
-      ...(updates.location && { location: updates.location }),
+      // Update basic profile fields (allow empty strings)
+      ...(updates.firstName !== undefined && { firstName: updates.firstName }),
+      ...(updates.lastName !== undefined && { lastName: updates.lastName }),
+      ...(updates.email !== undefined && { email: updates.email }),
+      ...(updates.location !== undefined && { location: updates.location }),
       // Update preferences object
       preferences: {
         ...currentUser.preferences,
-        ...(updates.farmType && { farmType: updates.farmType }),
-        ...(updates.experience && { experience: updates.experience }),
-        ...(updates.interests && { interests: updates.interests }),
+        ...(updates.farmType !== undefined && { farmType: updates.farmType }),
+        ...(updates.experience !== undefined && { experience: updates.experience }),
+        ...(updates.interests !== undefined && { interests: updates.interests }),
         ...updates
       }
     };
