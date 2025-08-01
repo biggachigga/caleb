@@ -57,6 +57,16 @@ export default function WeatherAnalysis() {
     }
   }, []);
 
+  // Auto-fill location when detected
+  useEffect(() => {
+    if (location && !formData.location) {
+      const locationStr = getLocationString();
+      if (locationStr) {
+        setFormData(prev => ({ ...prev, location: locationStr }));
+      }
+    }
+  }, [location, getLocationString]);
+
   const analysisMutation = useMutation({
     mutationFn: async (data: any) => {
       const response = await apiRequest("POST", "/api/weather-analysis", data);
@@ -221,14 +231,17 @@ export default function WeatherAnalysis() {
                       onClick={async () => {
                         try {
                           await requestLocation();
-                          if (location) {
+                          // Wait a moment for location to be updated
+                          setTimeout(() => {
                             const locationStr = getLocationString();
-                            setFormData(prev => ({ ...prev, location: locationStr }));
-                            toast({
-                              title: "Location Detected",
-                              description: `Using your current location: ${locationStr}`,
-                            });
-                          }
+                            if (locationStr) {
+                              setFormData(prev => ({ ...prev, location: locationStr }));
+                              toast({
+                                title: "Location Detected",
+                                description: `Location filled: ${locationStr}`,
+                              });
+                            }
+                          }, 1000);
                         } catch (error) {
                           toast({
                             title: "Location Access",
