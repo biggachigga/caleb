@@ -13,6 +13,7 @@ import { useDataSync } from "@/hooks/useDataSync";
 import { useAppUpdates } from "@/hooks/useAppUpdates";
 import { useSeamlessUpdates } from "@/hooks/useSeamlessUpdates";
 import { useMicroInteractions } from "@/hooks/useMicroInteractions";
+import { usePermissions } from "@/hooks/usePermissions";
 
 export default function HomePage() {
   const [farmType, setFarmType] = useState<'grain-crop' | 'vegetable-crop' | 'fruit-crop' | 'specialty-crop' | 'livestock' | 'dairy' | 'orchard' | 'vineyard' | 'aquaculture' | 'greenhouse' | 'mixed' | 'organic' | 'permaculture' | 'ranch' | 'home' | 'household'>('grain-crop');
@@ -26,6 +27,7 @@ export default function HomePage() {
   const { updateAvailable, installUpdate } = useAppUpdates();
   const { updateAvailable: seamlessUpdateAvailable, installUpdate: installSeamlessUpdate } = useSeamlessUpdates();
   const { buttonClickAnimation, refreshAnimation, cardHoverAnimation } = useMicroInteractions();
+  const { requestNotificationPermission, PermissionModal } = usePermissions();
 
   useEffect(() => {
     const savedType = localStorage.getItem('agroai_farm_type') as 'grain-crop' | 'vegetable-crop' | 'fruit-crop' | 'specialty-crop' | 'livestock' | 'dairy' | 'orchard' | 'vineyard' | 'aquaculture' | 'greenhouse' | 'mixed' | 'organic' | 'permaculture' | 'ranch' | 'home' | 'household' | null;
@@ -33,11 +35,20 @@ export default function HomePage() {
       setFarmType(savedType);
     }
     
-    // Track home page visit
+    // Track home page visit and request notifications permission
     if (currentUser) {
       trackActivity('visit_home_page', { farmType: savedType || farmType });
+      
+      // Request notification permission on first visit
+      const hasRequestedNotifications = localStorage.getItem('agrointel-notifications-requested');
+      if (!hasRequestedNotifications) {
+        setTimeout(() => {
+          requestNotificationPermission('Weather alerts and farming reminders');
+          localStorage.setItem('agrointel-notifications-requested', 'true');
+        }, 3000); // Wait 3 seconds before asking
+      }
     }
-  }, [currentUser, farmType, trackActivity]);
+  }, [currentUser, farmType, trackActivity, requestNotificationPermission]);
 
   const isCommercial = farmType !== 'home' && farmType !== 'household';
   
@@ -412,6 +423,7 @@ export default function HomePage() {
       </Button>
 
       <BottomNavigation />
+      <PermissionModal />
     </div>
   );
 }

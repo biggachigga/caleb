@@ -13,6 +13,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { MarketplaceMap } from "@/components/marketplace-map";
 import { useMicroInteractions } from "@/hooks/useMicroInteractions";
+import { usePermissions } from '@/hooks/usePermissions';
 
 interface MarketplaceItem {
   id: string;
@@ -42,6 +43,7 @@ export default function Marketplace() {
   const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | undefined>();
   
   const { buttonClickAnimation, refreshAnimation } = useMicroInteractions();
+  const { requestLocationPermission, PermissionModal } = usePermissions();
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -354,9 +356,19 @@ export default function Marketplace() {
           <Button
             id="map-toggle-btn"
             variant={showMap ? "default" : "outline"}
-            onClick={() => {
+            onClick={async () => {
               buttonClickAnimation('map-toggle-btn');
-              setShowMap(!showMap);
+              if (!showMap) {
+                // Request location permission when switching to map view
+                const granted = await requestLocationPermission('Marketplace Map View');
+                if (granted) {
+                  setShowMap(true);
+                } else {
+                  return; // Don't show map if permission denied
+                }
+              } else {
+                setShowMap(false);
+              }
             }}
             className="w-full md:w-auto"
           >
@@ -692,6 +704,7 @@ export default function Marketplace() {
       </main>
 
       <BottomNavigation />
+      <PermissionModal />
     </div>
   );
 }

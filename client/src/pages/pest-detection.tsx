@@ -7,6 +7,7 @@ import BottomNavigation from "@/components/bottom-navigation";
 import CameraCapture from "@/components/camera-capture";
 import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { usePermissions } from "@/hooks/usePermissions";
 
 interface DetectionResult {
   detection: string;
@@ -19,6 +20,7 @@ export default function PestDetection() {
   const [showCamera, setShowCamera] = useState(false);
   const [result, setResult] = useState<DetectionResult | null>(null);
   const { toast } = useToast();
+  const { requestCameraPermission, hasPermission, PermissionModal } = usePermissions();
 
   const detectionMutation = useMutation({
     mutationFn: async (file: File) => {
@@ -87,6 +89,13 @@ export default function PestDetection() {
     detectionMutation.mutate(file);
   };
 
+  const handleCameraClick = async () => {
+    const granted = await requestCameraPermission('Pest Detection Camera');
+    if (granted) {
+      setShowCamera(true);
+    }
+  };
+
   const getSeverityColor = (severity: string) => {
     switch (severity) {
       case 'high': return 'bg-red-50 border-red-200 text-red-800';
@@ -141,8 +150,8 @@ export default function PestDetection() {
                 <p className="text-gray-600 mb-4">Take a photo of the affected plant or upload an image</p>
                 <div className="flex gap-3 justify-center">
                   <Button 
-                    onClick={() => setShowCamera(true)}
-                    className="bg-primary hover:bg-secondary text-white"
+                    onClick={handleCameraClick}
+                    className="bg-red-600 hover:bg-red-700"
                   >
                     <Camera className="w-4 h-4 mr-2" />
                     Take Photo
@@ -238,6 +247,7 @@ export default function PestDetection() {
       )}
 
       <BottomNavigation />
+      <PermissionModal />
     </div>
   );
 }
