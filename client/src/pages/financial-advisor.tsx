@@ -6,8 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
-import { TrendingUp, DollarSign, Target, PieChart, Lightbulb, Calculator, Loader2, AlertTriangle } from "lucide-react";
+import { TrendingUp, DollarSign, Target, PieChart, Lightbulb, Calculator, Loader2, AlertTriangle, ArrowLeft } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
+import { useLocation } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -40,6 +41,7 @@ interface FinancialAdvice {
 }
 
 export default function FinancialAdvisor() {
+  const [, setLocation] = useLocation();
   const { isPremiumUser } = useUserPreferences();
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const isUserPremium = isPremiumUser();
@@ -132,12 +134,22 @@ export default function FinancialAdvisor() {
       <header className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white shadow-lg sticky top-0 z-40">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-xl font-bold flex items-center gap-2">
-                <Calculator className="w-5 h-5" />
-                AI Financial Advisor
-              </h1>
-              <p className="text-sm opacity-90">Get personalized financial planning advice</p>
+            <div className="flex items-center gap-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setLocation('/')}
+                className="text-white hover:bg-white/10 p-2"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </Button>
+              <div>
+                <h1 className="text-xl font-bold flex items-center gap-2">
+                  <Calculator className="w-5 h-5" />
+                  AI Financial Advisor
+                </h1>
+                <p className="text-sm opacity-90">Get personalized financial planning advice</p>
+              </div>
             </div>
           </div>
         </div>

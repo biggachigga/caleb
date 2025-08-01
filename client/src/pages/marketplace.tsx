@@ -6,8 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, Plus, Search, Filter, MapPin, Calendar, DollarSign, Loader2, Tractor, Upload, X, Camera, Map } from "lucide-react";
+import { ShoppingCart, Plus, Search, Filter, MapPin, Calendar, DollarSign, Loader2, Tractor, Upload, X, Camera, Map, ArrowLeft } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
+import { useLocation } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -31,6 +32,7 @@ interface MarketplaceItem {
 }
 
 export default function Marketplace() {
+  const [, setLocation] = useLocation();
   const [userMode, setUserMode] = useState<'commercial' | 'home'>('commercial');
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -257,6 +259,14 @@ export default function Marketplace() {
         <div className="container mx-auto px-4 py-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setLocation('/')}
+                className="text-white hover:bg-white/10 p-2"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </Button>
               <div className="bg-white/20 p-2 rounded-lg relative">
                 <Tractor className="w-6 h-6" />
                 <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full flex items-center justify-center">
