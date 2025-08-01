@@ -182,7 +182,7 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
         const detectionData: any = {
           userId: req.body.userId || 'demo-user',
           detection: analysis.detection,
-          confidence: analysis.confidence / 100, // Convert to decimal
+          confidence: analysis.confidence / 100, // Store as decimal (0.85)
           treatment: analysis.treatment,
           severity: analysis.severity
         };
@@ -192,9 +192,14 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
         console.log('Detection saved:', detection);
 
         res.json({
-          ...detection,
-          severity: analysis.severity,
-          confidence: analysis.confidence // Send back as percentage
+          id: detection.id,
+          userId: detection.userId,
+          detection: detection.detection,
+          confidence: detection.confidence, // This is already decimal (0.85)
+          treatment: detection.treatment,
+          severity: detection.severity,
+          createdAt: detection.createdAt,
+          updatedAt: detection.updatedAt
         });
       } catch (aiError: any) {
         console.error('AI analysis error:', aiError);
@@ -225,9 +230,14 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
 
         const detection = await storage.createPestDetection(detectionData);
         return res.json({
-          ...detection,
-          severity: demoResponse.severity,
-          confidence: demoResponse.confidence
+          id: detection.id,
+          userId: detection.userId,
+          detection: detection.detection,
+          confidence: detection.confidence, // This is already decimal (0.85)
+          treatment: detection.treatment,
+          severity: detection.severity,
+          createdAt: detection.createdAt,
+          updatedAt: detection.updatedAt
         });
       }
     } catch (error: any) {
