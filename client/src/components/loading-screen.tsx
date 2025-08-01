@@ -36,7 +36,7 @@ export default function LoadingScreen() {
         {/* Loading Animation */}
         <div className="flex items-center justify-center space-x-2 mb-6">
           <Loader2 className="w-6 h-6 text-green-600 animate-spin" />
-          <span className="text-green-700 font-medium">Loading your farm dashboard...</span>
+          <span className="text-green-700 font-medium">Starting SproutOS...</span>
         </div>
 
         {/* Progress Dots */}

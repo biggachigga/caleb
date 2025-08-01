@@ -49,7 +49,7 @@ export default function HomePage() {
     if (farmType === 'permaculture') return 'Permaculture Garden';
     if (farmType === 'home') return 'Home Garden Dashboard';
     if (farmType === 'household') return 'House Plants Care';
-    return 'AgroIntel Dashboard';
+    return 'SproutOS Dashboard';
   };
 
   if (showFarmTypeSelection) {
@@ -71,7 +71,7 @@ export default function HomePage() {
                 <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-400 rounded-full animate-pulse"></div>
               </div>
               <div>
-                <h1 className="text-2xl font-bold">AgroIntel</h1>
+                <h1 className="text-2xl font-bold">SproutOS</h1>
                 <p className="text-green-100 text-sm">Smart Farming Assistant</p>
               </div>
             </div>
