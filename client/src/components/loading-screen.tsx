@@ -4,13 +4,13 @@ export default function LoadingScreen() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50 flex items-center justify-center">
       <div className="text-center">
-        {/* Animated Logo */}
+        {/* SproutOS Logo with Sun */}
         <div className="mb-8 relative">
-          <div className="w-24 h-24 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-2xl mx-auto animate-bounce">
-            <Sprout className="w-12 h-12 text-white" />
+          <div className="w-28 h-28 bg-gradient-to-br from-green-500 to-emerald-600 rounded-3xl flex items-center justify-center shadow-2xl mx-auto animate-bounce">
+            <Sprout className="w-14 h-14 text-white" />
           </div>
-          <div className="absolute -top-2 -right-2 w-8 h-8 bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full animate-pulse flex items-center justify-center">
-            <Sun className="w-4 h-4 text-yellow-100" />
+          <div className="absolute -top-3 -right-3 w-10 h-10 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full animate-spin flex items-center justify-center shadow-lg">
+            <Sun className="w-5 h-5 text-yellow-100" />
           </div>
           
           {/* Floating Elements */}
