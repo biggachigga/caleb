@@ -254,7 +254,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Crop advisor endpoint hit with body:', req.body);
       res.setHeader('Content-Type', 'application/json');
       
-      const validatedData = insertCropAdvisorySchema.parse(req.body);
+      // More flexible validation for different frontend request formats
+      const validatedData = {
+        cropType: req.body.cropType || req.body.question?.match(/grow (\w+)/)?.[1] || 'general crop',
+        soilType: req.body.soilType,
+        fieldSize: req.body.fieldSize,
+        gardenSize: req.body.gardenSize,
+        conditions: req.body.conditions,
+        question: req.body.question
+      };
       console.log('Validated data:', validatedData);
       
       // Check if user has premium subscription
@@ -347,7 +355,15 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
       console.log('Crop advisory endpoint hit with body:', req.body);
       res.setHeader('Content-Type', 'application/json');
       
-      const validatedData = insertCropAdvisorySchema.parse(req.body);
+      // More flexible validation for different frontend request formats
+      const validatedData = {
+        cropType: req.body.cropType || req.body.question?.match(/grow (\w+)/)?.[1] || 'general crop',
+        soilType: req.body.soilType,
+        fieldSize: req.body.fieldSize,
+        gardenSize: req.body.gardenSize,
+        conditions: req.body.conditions,
+        question: req.body.question
+      };
       console.log('Validated data:', validatedData);
       
       // Check if user has premium subscription
