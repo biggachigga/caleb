@@ -56,27 +56,43 @@ export function useUserPreferences() {
     loadCurrentUser();
   }, []);
 
-  const updateUserPreferences = useCallback((updates: Partial<UserPreferences>) => {
-    if (!currentUser) return;
+  const updateUserPreferences = useCallback((updates: any) => {
+    if (!currentUser) return Promise.resolve();
 
+    // Handle both preference updates and profile updates
     const updatedUser = {
       ...currentUser,
+      // Update basic profile fields if provided
+      ...(updates.firstName && { firstName: updates.firstName }),
+      ...(updates.lastName && { lastName: updates.lastName }),
+      ...(updates.email && { email: updates.email }),
+      ...(updates.location && { location: updates.location }),
+      // Update preferences object
       preferences: {
         ...currentUser.preferences,
+        ...(updates.farmType && { farmType: updates.farmType }),
+        ...(updates.experience && { experience: updates.experience }),
+        ...(updates.interests && { interests: updates.interests }),
         ...updates
       }
     };
 
     setCurrentUser(updatedUser);
     localStorage.setItem('agroai_current_user', JSON.stringify(updatedUser));
-
-    // Also update in users array
-    const savedUsers = JSON.parse(localStorage.getItem('agroai_users') || '[]');
-    const userIndex = savedUsers.findIndex((u: any) => u.id === currentUser.id);
-    if (userIndex !== -1) {
-      savedUsers[userIndex] = updatedUser;
-      localStorage.setItem('agroai_users', JSON.stringify(savedUsers));
+    
+    // Also update the users array
+    try {
+      const savedUsers = JSON.parse(localStorage.getItem('agroai_users') || '[]');
+      const userIndex = savedUsers.findIndex((u: any) => u.id === currentUser.id);
+      if (userIndex !== -1) {
+        savedUsers[userIndex] = updatedUser;
+        localStorage.setItem('agroai_users', JSON.stringify(savedUsers));
+      }
+    } catch (error) {
+      console.error('Error updating users array:', error);
     }
+    
+    return Promise.resolve();
   }, [currentUser]);
 
   const trackActivity = useCallback((action: string, data?: any) => {

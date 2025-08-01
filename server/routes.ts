@@ -638,6 +638,42 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
     }
   });
 
+  // User profile update endpoint
+  app.post("/api/user/profile", async (req, res) => {
+    try {
+      const { userId, firstName, lastName, email, location, farmType, experience, interests } = req.body;
+      
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
+      
+      // For demo purposes, we'll return success since we're using localStorage
+      // In production, this would update the database
+      const updatedProfile = {
+        userId,
+        firstName,
+        lastName,
+        email,
+        location,
+        preferences: {
+          farmType,
+          experience,
+          interests
+        },
+        updatedAt: new Date().toISOString()
+      };
+      
+      res.json({ 
+        success: true, 
+        message: "Profile updated successfully",
+        profile: updatedProfile 
+      });
+    } catch (error: any) {
+      console.error("Profile update error:", error);
+      res.status(500).json({ message: "Failed to update profile: " + error.message });
+    }
+  });
+
   // Discount code validation endpoint with Stripe integration
   app.post("/api/validate-discount", async (req, res) => {
     try {

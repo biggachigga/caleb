@@ -29,7 +29,31 @@ export default function SettingsPage() {
   const handleSaveChanges = async () => {
     setIsLoading(true);
     try {
+      // Update via localStorage (our current storage system)
       await updateUserPreferences(formData);
+      
+      // Also make API call for consistency (in production this would be the primary storage)
+      if (currentUser?.id) {
+        try {
+          const response = await fetch('/api/user/profile', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              userId: currentUser.id,
+              ...formData
+            })
+          });
+          
+          if (!response.ok) {
+            console.warn('API profile update failed, but localStorage updated successfully');
+          }
+        } catch (apiError) {
+          console.warn('API call failed, but localStorage updated:', apiError);
+        }
+      }
+      
       toast({
         title: "Settings Updated",
         description: "Your profile information has been saved successfully.",
