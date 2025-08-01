@@ -2,6 +2,13 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { 
+  authRateLimit, 
+  apiRateLimit, 
+  getFirewallStatus, 
+  blockIP, 
+  unblockIP 
+} from "./firewall";
+import { 
   getCropAdvice, 
   analyzePestImage, 
   generateBudgetInsights,
@@ -37,6 +44,66 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Firewall monitoring and admin routes
+  app.get('/api/admin/firewall/status', apiRateLimit, (req, res) => {
+    const status = getFirewallStatus();
+    res.json({
+      status: 'active',
+      timestamp: new Date().toISOString(),
+      ...status
+    });
+  });
+
+  app.post('/api/admin/firewall/block-ip', apiRateLimit, (req, res) => {
+    const { ip } = req.body;
+    if (!ip) {
+      return res.status(400).json({ error: 'IP address is required' });
+    }
+
+    try {
+      blockIP(ip);
+      res.json({ 
+        success: true, 
+        message: `IP ${ip} has been blocked`,
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      res.status(500).json({ 
+        error: 'Failed to block IP',
+        message: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  app.post('/api/admin/firewall/unblock-ip', apiRateLimit, (req, res) => {
+    const { ip } = req.body;
+    if (!ip) {
+      return res.status(400).json({ error: 'IP address is required' });
+    }
+
+    try {
+      unblockIP(ip);
+      res.json({ 
+        success: true, 
+        message: `IP ${ip} has been unblocked`,
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      res.status(500).json({ 
+        error: 'Failed to unblock IP',
+        message: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Apply authentication rate limiting to login/auth endpoints
+  app.use('/api/auth', authRateLimit);
+  app.use('/api/login', authRateLimit);
+  app.use('/api/signup', authRateLimit);
+
+  // Apply API rate limiting to all API routes
+  app.use('/api', apiRateLimit);
   
   // Health check endpoint  
   app.get("/api/health", (req, res) => {

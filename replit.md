@@ -19,6 +19,15 @@ SproutOS (formerly AgroIntel) is an AI-powered agricultural intelligence platfor
   - Completed notification system localStorage key updates
   - Updated data sync, app updates, and user preferences with consistent key naming
   - Resolved mode selection and farm type selection localStorage access issues
+- **Security Enhancement (January 2025)**: Added comprehensive firewall system for privacy protection
+  - Implemented rate limiting (general, authentication, and API-specific)
+  - Added IP filtering with automatic blocking of suspicious IPs
+  - Request validation for malicious patterns (XSS, SQL injection, path traversal)
+  - Security headers with Content Security Policy and HSTS
+  - CORS configuration for cross-origin protection
+  - Speed limiting with gradual slowdown for excessive requests
+  - Suspicious activity logging and monitoring
+  - Admin interface for firewall management at /admin/firewall
 
 ## User Preferences
 - **Communication style**: Simple, everyday language

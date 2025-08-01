@@ -1,10 +1,31 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { 
+  generalRateLimit, 
+  speedLimiter, 
+  securityHeaders, 
+  corsOptions, 
+  ipFilter, 
+  validateRequest 
+} from "./firewall";
+import cors from "cors";
 
 const app = express();
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+
+// Enable trust proxy for proper IP detection behind reverse proxies
+app.set('trust proxy', 1);
+
+// Apply firewall and security middleware
+app.use(securityHeaders);
+app.use(cors(corsOptions));
+app.use(ipFilter);
+app.use(validateRequest);
+app.use(speedLimiter);
+app.use(generalRateLimit);
+
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: false, limit: '1mb' }));
 
 app.use((req, res, next) => {
   const start = Date.now();

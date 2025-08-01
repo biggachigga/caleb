@@ -21,6 +21,7 @@ import DebugPage from "@/pages/debug";
 import CommodityMarkets from "@/pages/commodity-markets";
 import AdminDiscountCodes from "@/pages/admin-discount-codes";
 import SimpleDiscountSetup from "@/pages/simple-discount-setup";
+import AdminFirewall from "@/pages/admin-firewall";
 import WeatherAnalysis from "@/pages/weather-analysis";
 import EmailVerification from "@/pages/email-verification";
 import FarmTypeSelection from "@/components/farm-type-selection";
@@ -49,6 +50,7 @@ function Router() {
       <Route path="/debug" component={DebugPage} />
       <Route path="/admin/discount-codes" component={AdminDiscountCodes} />
       <Route path="/admin/simple-discount" component={SimpleDiscountSetup} />
+      <Route path="/admin/firewall" component={AdminFirewall} />
       <Route path="/email-verification" component={EmailVerification} />
       <Route path="/farm-selection">
         {() => <FarmTypeSelection onSelect={() => {}} />}
