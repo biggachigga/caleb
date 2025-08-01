@@ -51,7 +51,9 @@ function Router() {
       <Route path="/admin/discount-codes" component={AdminDiscountCodes} />
       <Route path="/admin/simple-discount" component={SimpleDiscountSetup} />
       <Route path="/admin/firewall" component={AdminFirewall} />
-      <Route path="/email-verification" component={EmailVerification} />
+      <Route path="/email-verification">
+        {() => <EmailVerification mode="verify" email="" />}
+      </Route>
       <Route path="/farm-selection">
         {() => <FarmTypeSelection onSelect={() => {}} />}
       </Route>
