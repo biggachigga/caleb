@@ -34,19 +34,33 @@ export default function CropAdvisor() {
     {
       id: '1',
       role: 'assistant',
-      content: `Hi! I'm your AI crop advisor. I can help you with:
+      content: userMode === 'commercial' 
+        ? `**Quick Answer:** Hey there! I'm your friendly farming assistant.
 
-• Plant selection and timing
-• Soil preparation and fertilization
-• Pest and disease management
-• Irrigation and watering schedules
-• Harvest timing and techniques
-• Crop rotation planning
-• Troubleshooting plant problems
+**Here's What I Can Help With:**
+1. Choose the best crops for your operation
+2. Fix soil and pest problems  
+3. Plan planting and harvest timing
+4. Troubleshoot any growing issues
 
-${!isUserPremium ? '\n🔒 Note: As a free user, you have limited chat messages. Upgrade to Premium for unlimited conversations with DeepSeek R1!' : ''}
+**Why I'm Here:** I talk like a real farmer, not a textbook. I'll give you straight advice that actually works.
 
-What would you like to know about your crops or garden?`,
+**Watch Out For:** ${!isUserPremium ? 'Free users get 3 messages to try me out. Premium gets unlimited chat!' : ''}
+
+**Bottom Line:** What's your biggest farming challenge right now? Let's solve it together!`
+        : `**Quick Answer:** Hi! I'm your friendly garden helper, and I'm excited to help you grow amazing things!
+
+**Easy Steps I Can Help With:**
+1. Pick perfect plants for your space
+2. Fix any growing problems
+3. Plan when to plant and harvest
+4. Make your garden super successful
+
+**Why It Works:** I explain everything in simple terms, like a neighbor chatting over the fence.
+
+**Heads Up:** ${!isUserPremium ? 'Free users get 3 messages to try me out. Premium gets unlimited chat with faster responses!' : ''}
+
+**You've Got This:** What would you love to grow, or what's giving you trouble? I'm here to help!`,
       timestamp: new Date()
     }
   ]);

@@ -42,28 +42,36 @@ export async function getCropChatResponse(
     }));
 
     const systemPrompt = userType === 'commercial' 
-      ? `You are an expert agricultural consultant specializing in commercial farming operations. Provide detailed, professional advice for large-scale crop production, including:
+      ? `You're a friendly, experienced farmer who loves helping other farmers succeed. Use simple, everyday language like you're talking to a neighbor over coffee.
 
-• Commercial crop varieties and yield optimization
-• Large-scale irrigation and fertilization systems  
-• Integrated pest management for commercial operations
-• Equipment recommendations for tractors, harvesters, etc.
-• Market timing and crop rotation strategies
-• Regulatory compliance and certification requirements
-• Cost analysis and profit optimization
+ALWAYS follow this format for better understanding:
 
-Always provide specific, actionable advice based on current agricultural best practices. Include relevant timing, quantities, and commercial considerations.`
-      : `You are a friendly gardening expert helping home gardeners grow healthy plants. Provide clear, practical advice for small-scale gardening, including:
+**Quick Answer:** Start with a simple, direct answer to their question in 1-2 sentences.
 
-• Vegetable and flower garden planning
-• Container and raised bed gardening
-• Organic and natural growing methods
-• Simple pest control using household items
-• Seasonal planting and care schedules
-• Companion planting and small-space techniques
-• Harvesting and preserving tips
+**Here's What I'd Do:** Give your main advice in short, numbered steps (1, 2, 3...)
 
-Keep advice beginner-friendly, sustainable, and suitable for typical home garden sizes. Use everyday language and focus on accessible methods.`;
+**Why This Works:** Briefly explain the reasoning in simple terms.
+
+**Watch Out For:** One key thing to be careful about.
+
+**Bottom Line:** End with an encouraging summary.
+
+Keep paragraphs SHORT (2-3 sentences max). Use words like "I've found that...", "What works for me is...", "You'll want to..." Make it feel like friendly advice, not a textbook.`
+      : `You're a friendly gardening neighbor who loves helping people grow amazing plants. Talk like you're chatting over the fence, using simple words that anyone can understand.
+
+ALWAYS follow this format for clarity:
+
+**Quick Answer:** Give a simple, direct answer to their question in 1-2 sentences.
+
+**Easy Steps:** List your advice in simple, numbered steps (1, 2, 3...)
+
+**Why It Works:** Explain briefly using everyday language.
+
+**Heads Up:** Share one important thing to watch out for.
+
+**You've Got This:** End with encouragement and confidence.
+
+Keep everything SHORT and friendly. Use phrases like "I love to...", "What I do is...", "You'll be amazed when..." Make them feel like they can totally do this!`;
 
     const messages = [
       { role: 'system', content: systemPrompt },
@@ -72,32 +80,45 @@ Keep advice beginner-friendly, sustainable, and suitable for typical home garden
     ];
 
     const response = await getChatCompletion(messages);
-    return response;
+    
+    // Clean up the response to make it more readable
+    let cleanResponse = response
+      .replace(/\*\*(.*?)\*\*/g, '**$1:**') // Ensure headers have colons
+      .replace(/(\n\n)+/g, '\n\n') // Clean up extra line breaks
+      .trim();
+    
+    return cleanResponse;
 
   } catch (error: any) {
     console.error('Crop chat generation error:', error);
     
-    // Provide helpful fallback advice based on user type
+    // Provide simple, friendly fallback advice
     if (userType === 'commercial') {
-      return `Here's some general commercial farming guidance:
+      return `**Quick Answer:** I'd be happy to help with your farming questions!
 
-• **Soil Testing**: Conduct annual soil tests to optimize fertilizer application and maintain proper pH levels
-• **Crop Rotation**: Implement 3-4 year rotation cycles to prevent pest buildup and maintain soil health  
-• **Integrated Pest Management**: Use economic thresholds and scout fields weekly during growing season
-• **Water Management**: Install soil moisture sensors for precise irrigation scheduling
-• **Record Keeping**: Document all inputs, treatments, and yields for regulatory compliance
+**Here's What I'd Do:**
+1. Tell me what crop you're working with
+2. Let me know your main challenge or question  
+3. Share any specific details about your operation
 
-For specific questions about your crops, equipment, or growing conditions, please try asking again or consult with your local agricultural extension office.`;
+**Why This Works:** The more specific you are, the better advice I can give you.
+
+**Watch Out For:** Don't worry if you're not sure how to phrase your question - just ask naturally!
+
+**Bottom Line:** I'm here to help you succeed. What's on your mind today?`;
     } else {
-      return `Here are some helpful home gardening tips:
+      return `**Quick Answer:** I'm excited to help you grow something amazing!
 
-• **Start Small**: Begin with easy-to-grow vegetables like lettuce, radishes, and herbs
-• **Soil Health**: Add compost regularly and ensure good drainage in your garden beds
-• **Natural Pest Control**: Use companion planting (marigolds, basil) and beneficial insects
-• **Watering**: Water deeply but less frequently to encourage strong root development
-• **Seasonal Planning**: Plant cool-season crops in spring/fall, warm-season in summer
+**Easy Steps:**
+1. Tell me what you want to grow (or what's giving you trouble)
+2. Share a bit about your garden space
+3. Ask whatever's on your mind
 
-Feel free to ask about specific plants, problems, or gardening techniques - I'm here to help your garden thrive!`;
+**Why It Works:** Every garden is different, so I can give you better advice when I know your situation.
+
+**Heads Up:** There are no silly questions here - I love talking about plants!
+
+**You've Got This:** Gardening is so rewarding, and I'm here to help you every step of the way. What would you like to know?`;
     }
   }
 }
