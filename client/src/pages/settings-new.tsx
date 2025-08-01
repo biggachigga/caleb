@@ -17,9 +17,8 @@ import { useNotifications } from "@/hooks/useNotifications";
 import { useLocation } from "wouter";
 import { 
   Settings, User, MapPin, Briefcase, LogOut, ArrowLeft, Save, Crown, 
-  Bell, Cloud, Palette, Download, Upload, RefreshCw, MessageSquare, 
-  HelpCircle, Shield, Database, Sun, Moon, Monitor, Camera, Check,
-  Loader2, Star, AlertTriangle, Info
+  Bell, Palette, MessageSquare, HelpCircle, Shield, Sun, Moon, Monitor, Camera, Check,
+  Loader2, Star, Info
 } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
 import { ProfilePictureUpload } from "@/components/profile-picture-upload";
@@ -33,27 +32,9 @@ export default function SettingsPage() {
   
   // New hooks for advanced features
   const { theme, changeTheme, isDark } = useTheme();
-  const { 
-    isSyncing, 
-    lastSync, 
-    autoSync, 
-    syncData, 
-    restoreFromBackup, 
-    exportData, 
-    importData, 
-    toggleAutoSync 
-  } = useDataSync();
-  const { 
-    updateAvailable, 
-    updateInfo, 
-    isChecking, 
-    autoCheck, 
-    checkForUpdates, 
-    installUpdate, 
-    dismissUpdate, 
-    toggleAutoCheck,
-    performMaintenance 
-  } = useAppUpdates();
+  // Keep data sync and updates hooks for background functionality
+  useDataSync(); // Auto-sync continues running in background
+  useAppUpdates(); // Auto-updates continue running in background
   const { notifications, unreadCount, addNotification } = useNotifications();
   
   // State for settings sections
@@ -121,12 +102,7 @@ export default function SettingsPage() {
     }
   };
 
-  const handleFileImport = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      importData(file);
-    }
-  };
+
 
   const handleFeedbackSubmit = () => {
     if (!feedbackText.trim()) {
@@ -199,8 +175,6 @@ export default function SettingsPage() {
     { id: 'profile', label: 'Profile', icon: User },
     { id: 'appearance', label: 'Appearance', icon: Palette },
     { id: 'notifications', label: 'Notifications', icon: Bell },
-    { id: 'data', label: 'Data & Backup', icon: Database },
-    { id: 'updates', label: 'Updates', icon: RefreshCw },
     { id: 'feedback', label: 'Feedback & Support', icon: MessageSquare },
     { id: 'privacy', label: 'Privacy & Security', icon: Shield }
   ];
@@ -388,135 +362,7 @@ export default function SettingsPage() {
           </div>
         );
 
-      case 'data':
-        return (
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold mb-4">Data Synchronization</h3>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-medium">Auto Sync</h4>
-                    <p className="text-sm text-gray-600">Automatically backup your data every 5 minutes</p>
-                  </div>
-                  <Switch checked={autoSync} onCheckedChange={toggleAutoSync} />
-                </div>
 
-                {lastSync && (
-                  <div className="text-sm text-gray-600">
-                    Last sync: {formatDistanceToNow(lastSync, { addSuffix: true })}
-                  </div>
-                )}
-
-                <div className="flex gap-2">
-                  <Button onClick={syncData} disabled={isSyncing} variant="outline">
-                    {isSyncing ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Syncing...
-                      </>
-                    ) : (
-                      <>
-                        <Cloud className="w-4 h-4 mr-2" />
-                        Sync Now
-                      </>
-                    )}
-                  </Button>
-                  <Button onClick={exportData} variant="outline">
-                    <Download className="w-4 h-4 mr-2" />
-                    Export Data
-                  </Button>
-                </div>
-              </div>
-            </div>
-
-            <Separator />
-
-            <div>
-              <h3 className="text-lg font-semibold mb-4">Backup & Restore</h3>
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="backup-file">Import Backup File</Label>
-                  <input
-                    id="backup-file"
-                    type="file"
-                    accept=".json"
-                    onChange={handleFileImport}
-                    className="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-green-50 file:text-green-700 hover:file:bg-green-100"
-                  />
-                </div>
-                <Button onClick={restoreFromBackup} variant="outline">
-                  <Upload className="w-4 h-4 mr-2" />
-                  Restore from Backup
-                </Button>
-              </div>
-            </div>
-          </div>
-        );
-
-      case 'updates':
-        return (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-semibold">Automatic Updates</h3>
-                <p className="text-sm text-gray-600">Keep AgroIntel up to date automatically</p>
-              </div>
-              <Switch checked={autoCheck} onCheckedChange={toggleAutoCheck} />
-            </div>
-
-            {updateAvailable && updateInfo && (
-              <Card className="border-orange-200 bg-orange-50">
-                <CardContent className="p-4">
-                  <div className="flex items-start gap-3">
-                    <AlertTriangle className="w-5 h-5 text-orange-600 mt-0.5" />
-                    <div className="flex-1">
-                      <h4 className="font-medium text-orange-800">Update Available</h4>
-                      <p className="text-sm text-orange-700 mt-1">
-                        Version {updateInfo.version} is ready to install
-                      </p>
-                      <div className="mt-3 space-y-2">
-                        {updateInfo.releaseNotes.map((note, index) => (
-                          <div key={index} className="text-xs text-orange-600">
-                            • {note}
-                          </div>
-                        ))}
-                      </div>
-                      <div className="flex gap-2 mt-4">
-                        <Button size="sm" onClick={installUpdate}>
-                          Install Update
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={dismissUpdate}>
-                          Later
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            <div className="flex gap-2">
-              <Button onClick={checkForUpdates} disabled={isChecking} variant="outline">
-                {isChecking ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Checking...
-                  </>
-                ) : (
-                  <>
-                    <RefreshCw className="w-4 h-4 mr-2" />
-                    Check for Updates
-                  </>
-                )}
-              </Button>
-              <Button onClick={performMaintenance} variant="outline">
-                <Settings className="w-4 h-4 mr-2" />
-                Run Maintenance
-              </Button>
-            </div>
-          </div>
-        );
 
       case 'feedback':
         return (
