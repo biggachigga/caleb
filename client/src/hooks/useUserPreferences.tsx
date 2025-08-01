@@ -264,20 +264,34 @@ export function useUserPreferences() {
   }, [currentUser]);
 
   const subscribeToPremium = useCallback(() => {
-    if (!currentUser) return;
+    console.log('subscribeToPremium called, currentUser:', currentUser);
+    
+    // Set premium status immediately in localStorage regardless of currentUser state
+    localStorage.setItem('sproutos_subscription_active', 'true');
+    localStorage.setItem('sproutos_premium_plan', 'premium');
+    localStorage.setItem('sproutos_subscription_date', new Date().toISOString());
+    
+    if (!currentUser) {
+      console.log('No current user, but subscription status saved to localStorage');
+      return;
+    }
     
     const updatedUser = {
       ...currentUser,
       subscription: {
         isPremium: true,
         plan: 'premium',
-        startDate: new Date().toISOString(),
+        startDate: new Date().toISOString(),  
         expiryDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString() // 1 year
       }
     };
     
+    console.log('Updated user with subscription:', updatedUser);
+    
     setCurrentUser(updatedUser);
     localStorage.setItem('sproutos_current_user', JSON.stringify(updatedUser));
+    
+    console.log('Premium subscription saved to localStorage and user state');
   }, [currentUser]);
 
   const logout = useCallback(() => {
@@ -291,7 +305,22 @@ export function useUserPreferences() {
   }, []);
 
   const isPremiumUser = useCallback(() => {
-    return currentUser?.subscription?.isPremium || false;
+    // Check subscription status and also check localStorage for subscription info
+    const hasSubscription = currentUser?.subscription?.isPremium || false;
+    
+    // Also check if there's a subscription stored separately in localStorage
+    const storedSubscription = localStorage.getItem('sproutos_subscription_active');
+    const hasStoredSubscription = storedSubscription === 'true';
+    
+    // Console log for debugging
+    console.log('Premium check:', {
+      hasSubscription,
+      hasStoredSubscription,
+      currentUserSub: currentUser?.subscription,
+      result: hasSubscription || hasStoredSubscription
+    });
+    
+    return hasSubscription || hasStoredSubscription;
   }, [currentUser]);
 
   return {

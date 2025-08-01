@@ -24,6 +24,8 @@ const SubscribeForm = ({ onSuccess }: { onSuccess: () => void }) => {
   const elements = useElements();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [, setLocation] = useLocation();
+  const { subscribeToPremium } = useUserPreferences();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,13 +56,15 @@ const SubscribeForm = ({ onSuccess }: { onSuccess: () => void }) => {
             variant: "destructive",
           });
         } else {
-          // Mark user as premium and redirect
+          // Mark user as premium and redirect  
           subscribeToPremium();
           toast({
-            title: "Welcome to AgroIntel Premium!",
-            description: "Your 2-week free trial has started.",
+            title: "Welcome to SproutOS Premium!",
+            description: "Your 2-week free trial has started. The page will refresh to apply changes.",
           });
-          setTimeout(() => setLocation('/'), 2000);
+          setTimeout(() => {
+            window.location.href = '/';
+          }, 2000);
         }
       } else {
         // For regular payment, confirm the payment
@@ -235,15 +239,19 @@ export default function SubscriptionPage() {
       // Handle 100% off case - no payment needed
       if (data.isFree && !data.clientSecret) {
         // Mark user as premium subscriber
+        console.log('Activating premium subscription for user...');
         subscribeToPremium();
+        console.log('Premium subscription activated successfully');
         
         toast({
-          title: "Welcome to AgroIntel Premium!",
-          description: "Your free premium subscription is now active!",
+          title: "Welcome to SproutOS Premium!",
+          description: "Your free premium subscription is now active! The page will refresh to apply changes.",
           duration: 5000,
         });
-        // Redirect to home page after success
-        setTimeout(() => setLocation('/'), 2000);
+        // Force page refresh to ensure premium status is recognized
+        setTimeout(() => {
+          window.location.href = '/';
+        }, 2000);
         return;
       }
       
