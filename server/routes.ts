@@ -1,7 +1,13 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { getCropAdvice, analyzePestImage, generateBudgetInsights } from "./services/deepseek";
+import { 
+  getCropAdvice, 
+  analyzePestImage, 
+  generateBudgetInsights,
+  generateWeatherInsights,
+  generateMarketplaceRecommendations 
+} from "./services/deepseek";
 import { getFinancialAdvice } from "./services/financial-advisor";
 import { analyzeWeatherForCrops } from "./services/weather-analysis";
 // import { getCropChatResponse } from "./services/crop-chat";
@@ -289,16 +295,46 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
     }
   });
 
-  // Budget insights endpoint
+  // Budget insights endpoint - Enhanced with real AI analysis
   app.post("/api/budget-insights", async (req, res) => {
     try {
       const { expenses, isPremium } = req.body;
+      console.log(`Processing budget insights request: ${expenses?.length} expenses, premium: ${isPremium}`);
+      
       // Premium users get faster insights with DeepSeek R1 model
       const insights = await generateBudgetInsights(expenses, isPremium || false);
       res.json({ insights });
     } catch (error) {
       console.error("Budget insights error:", error);
       res.status(500).json({ message: "Failed to generate insights" });
+    }
+  });
+
+  // Weather insights endpoint - New AI-powered feature
+  app.post("/api/weather-insights", async (req, res) => {
+    try {
+      const { weatherData, location, isPremium } = req.body;
+      console.log(`Generating AI weather insights for ${location}`);
+      
+      const insights = await generateWeatherInsights(weatherData, location, isPremium || false);
+      res.json({ insights });
+    } catch (error) {
+      console.error("Weather insights error:", error);
+      res.status(500).json({ message: "Failed to generate weather insights" });
+    }
+  });
+
+  // Marketplace recommendations endpoint - New AI-powered feature
+  app.post("/api/marketplace-recommendations", async (req, res) => {
+    try {
+      const { userProfile, isPremium } = req.body;
+      console.log(`Generating AI marketplace recommendations for user`);
+      
+      const recommendations = await generateMarketplaceRecommendations(userProfile, isPremium || false);
+      res.json({ recommendations });
+    } catch (error) {
+      console.error("Marketplace recommendations error:", error);
+      res.status(500).json({ message: "Failed to generate recommendations" });
     }
   });
 

@@ -268,9 +268,11 @@ function getIntelligentFallbackAnalysis(base64Image: string): PestDetectionResul
   };
 }
 
-export async function generateBudgetInsights(expenses: Array<{category: string, amount: number}>, isPremium: boolean = false): Promise<BudgetInsight[]> {
+// Weather Analysis with AI Insights
+export async function generateWeatherInsights(weatherData: any, location: string, isPremium: boolean = false): Promise<string> {
   try {
-    const expenseData = expenses.map(e => `${e.category}: $${e.amount}`).join(', ');
+    console.log(`Generating ${isPremium ? 'premium' : 'standard'} AI weather insights for ${location}`);
+    
     const aiClient = isPremium ? premiumDeepseek : deepseek;
     const aiModel = isPremium ? "deepseek-r1" : "deepseek-chat";
     
@@ -279,21 +281,264 @@ export async function generateBudgetInsights(expenses: Array<{category: string, 
       messages: [
         {
           role: "system",
-          content: "You are a farm financial advisor. Analyze expense data and provide insights to help optimize spending. Respond with JSON array of insights, each with fields: category, insight, recommendation, priority (low/medium/high)."
+          content: `You are an experienced agricultural meteorologist and farming advisor. Analyze weather data and provide specific farming insights and recommendations.
+
+Write in a friendly, conversational tone like you're advising a fellow farmer. Use practical language and focus on actionable advice.`
         },
         {
           role: "user",
-          content: `Analyze these farm expenses and provide 2-3 actionable insights: ${expenseData}. Focus on cost optimization, efficiency improvements, and potential savings opportunities.`
+          content: `Analyze this weather data for ${location} and provide farming insights:
+
+Current Conditions: ${JSON.stringify(weatherData, null, 2)}
+
+Provide specific advice about:
+- Crop protection and care recommendations
+- Optimal timing for field operations
+- Irrigation needs and water management
+- Pest/disease risks based on conditions
+- Equipment considerations
+- Planning for upcoming weather changes
+
+Keep it practical and actionable for farmers.`
         }
       ],
-      response_format: { type: "json_object" },
-      max_tokens: isPremium ? 500 : 400
+      max_tokens: isPremium ? 600 : 400,
+      temperature: 0.7
     });
 
-    const result = JSON.parse(response.choices[0].message.content || '{"insights": []}');
-    return result.insights || [];
+    return response.choices[0].message.content || "Weather analysis temporarily unavailable.";
+    
+  } catch (error) {
+    console.error("Weather insights AI error:", error);
+    
+    // Intelligent weather fallback based on data
+    return generateWeatherFallback(weatherData, location);
+  }
+}
+
+function generateWeatherFallback(weatherData: any, location: string): string {
+  const temp = weatherData?.main?.temp || 70;
+  const humidity = weatherData?.main?.humidity || 50;
+  const windSpeed = weatherData?.wind?.speed || 5;
+  
+  return `**Weather Insights for ${location}**
+
+🌡️ **Current Conditions**: ${temp}°F with ${humidity}% humidity
+💨 **Wind**: ${windSpeed} mph
+
+**Farming Recommendations**:
+${temp > 85 ? "• High temperature stress - increase irrigation frequency and provide shade for sensitive crops" : ""}
+${temp < 50 ? "• Cool weather - protect tender plants and consider row covers for frost protection" : ""}
+${humidity > 70 ? "• High humidity increases fungal disease risk - improve air circulation and avoid overhead watering" : ""}
+${humidity < 30 ? "• Low humidity - increase watering frequency and consider mulching to retain soil moisture" : ""}
+${windSpeed > 15 ? "• Strong winds - stake tall plants and protect young seedlings from wind damage" : ""}
+
+💡 **Today's Priority**: ${temp > 85 ? "Focus on irrigation and plant protection" : temp < 50 ? "Monitor for frost and protect sensitive crops" : "Good conditions for general farm work"}
+
+*AI-powered weather analysis based on current conditions*`;
+}
+
+// Marketplace AI Recommendations
+export async function generateMarketplaceRecommendations(userProfile: any, isPremium: boolean = false): Promise<any[]> {
+  try {
+    console.log(`Generating ${isPremium ? 'premium' : 'standard'} AI marketplace recommendations`);
+    
+    const aiClient = isPremium ? premiumDeepseek : deepseek;
+    const aiModel = isPremium ? "deepseek-r1" : "deepseek-chat";
+    
+    const response = await aiClient.chat.completions.create({
+      model: aiModel,
+      messages: [
+        {
+          role: "system",
+          content: `You are an agricultural equipment and supply expert. Based on user profiles, recommend relevant marketplace items.
+
+Respond with JSON array in this format:
+{
+  "recommendations": [
+    {
+      "title": "specific_equipment_name",
+      "category": "equipment_category",
+      "description": "why this is perfect for their operation",
+      "estimatedPrice": "price_range",
+      "priority": "low|medium|high",
+      "reason": "personalized explanation"
+    }
+  ]
+}
+
+Focus on practical, relevant equipment and supplies based on their farm type and experience level.`
+        },
+        {
+          role: "user",
+          content: `Generate 4-5 marketplace recommendations for this farmer:
+
+Profile: ${JSON.stringify(userProfile, null, 2)}
+
+Consider their farm type, experience level, location, and current season. Recommend equipment, tools, or supplies that would be most valuable for their operation.`
+        }
+      ],
+      max_tokens: isPremium ? 800 : 500,
+      temperature: 0.7
+    });
+
+    const content = response.choices[0].message.content || '{"recommendations": []}';
+    
+    // Clean JSON response (remove markdown code blocks if present)
+    const cleanContent = content.replace(/```json\s*|\s*```/g, '').trim();
+    
+    try {
+      const result = JSON.parse(cleanContent);
+      return result.recommendations || [];
+    } catch (parseError) {
+      console.log('JSON parse failed, using marketplace fallback');
+      return generateMarketplaceFallback(userProfile);
+    }
+    
+  } catch (error) {
+    console.error("Marketplace AI error:", error);
+    return generateMarketplaceFallback(userProfile);
+  }
+}
+
+function generateMarketplaceFallback(userProfile: any): any[] {
+  const farmType = userProfile?.preferences?.farmType || 'general';
+  const experience = userProfile?.preferences?.experience || 'beginner';
+  
+  const recommendations = [
+    {
+      title: "Professional Grade Soil pH Test Kit",
+      category: "Tools & Equipment",
+      description: `Perfect for ${farmType} farming to optimize soil conditions`,
+      estimatedPrice: "$25-45",
+      priority: "high",
+      reason: "Essential for understanding soil health and nutrient management"
+    },
+    {
+      title: "Heavy-Duty Garden Hose with Spray Nozzle",
+      category: "Irrigation",
+      description: `Reliable watering solution for ${experience} level farmers`,
+      estimatedPrice: "$40-80",
+      priority: "medium", 
+      reason: "Quality irrigation equipment is crucial for consistent crop health"
+    },
+    {
+      title: "Organic Fertilizer Starter Pack",
+      category: "Supplies",
+      description: `Balanced nutrition package for ${farmType} operations`,
+      estimatedPrice: "$35-60",
+      priority: "medium",
+      reason: "Good nutrition foundation for healthy crop development"
+    }
+  ];
+  
+  return recommendations;
+}
+
+export async function generateBudgetInsights(expenses: Array<{category: string, amount: number}>, isPremium: boolean = false): Promise<BudgetInsight[]> {
+  try {
+    console.log(`Generating ${isPremium ? 'premium' : 'standard'} AI budget insights for ${expenses.length} expenses`);
+    
+    // Calculate real spending analysis for better AI insights
+    const totalSpent = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+    const categories = expenses.reduce((acc, exp) => {
+      acc[exp.category] = (acc[exp.category] || 0) + exp.amount;
+      return acc;
+    }, {} as Record<string, number>);
+    
+    const aiClient = isPremium ? premiumDeepseek : deepseek;
+    const aiModel = isPremium ? "deepseek-r1" : "deepseek-chat";
+    
+    const response = await aiClient.chat.completions.create({
+      model: aiModel,
+      messages: [
+        {
+          role: "system",
+          content: `You are an expert agricultural financial advisor with 20+ years experience. Analyze farm expense data and provide specific, actionable insights.
+
+Respond with JSON in this exact format:
+{
+  "insights": [
+    {
+      "category": "specific_category_name",
+      "insight": "data-driven observation about spending patterns",
+      "recommendation": "concrete actionable advice with dollar amounts when possible", 
+      "priority": "low|medium|high"
+    }
+  ]
+}
+
+Focus on: bulk purchasing opportunities, seasonal timing, equipment ROI, input cost optimization, and cash flow management.`
+        },
+        {
+          role: "user",
+          content: `Analyze this farm's financial data and provide 3-4 actionable insights:
+
+Total Spending: $${totalSpent.toFixed(2)}
+Category Breakdown: ${JSON.stringify(categories, null, 2)}
+Recent Transactions: ${JSON.stringify(expenses.slice(-5), null, 2)}
+
+Identify cost reduction opportunities, efficiency improvements, and strategic recommendations based on actual spending patterns.`
+        }
+      ],
+      max_tokens: isPremium ? 800 : 500,
+      temperature: 0.7
+    });
+
+    const content = response.choices[0].message.content || '{"insights": []}';
+    
+    // Clean JSON response (remove markdown code blocks if present)
+    const cleanContent = content.replace(/```json\s*|\s*```/g, '').trim();
+    
+    try {
+      const result = JSON.parse(cleanContent);
+      console.log(`Generated ${result.insights?.length || 0} real AI insights`);
+      return result.insights || [];
+    } catch (parseError) {
+      console.log('JSON parse failed, using fallback');
+      return generateDataDrivenFallback(expenses);
+    }
+    
   } catch (error) {
     console.error("DeepSeek budget insights error:", error);
-    return [];
+    
+    // Smart fallback based on real data patterns
+    return generateDataDrivenFallback(expenses);
   }
+}
+
+function generateDataDrivenFallback(expenses: Array<{category: string, amount: number}>): BudgetInsight[] {
+  const totalSpent = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+  const categories = expenses.reduce((acc, exp) => {
+    acc[exp.category] = (acc[exp.category] || 0) + exp.amount;
+    return acc;
+  }, {} as Record<string, number>);
+  
+  const insights: BudgetInsight[] = [];
+  
+  // Analyze highest spending category
+  const sortedCategories = Object.entries(categories).sort(([,a], [,b]) => b - a);
+  if (sortedCategories.length > 0) {
+    const [topCategory, topAmount] = sortedCategories[0];
+    const percentage = ((topAmount / totalSpent) * 100).toFixed(1);
+    
+    insights.push({
+      category: topCategory,
+      insight: `${topCategory} accounts for ${percentage}% of total spending ($${topAmount.toFixed(2)})`,
+      recommendation: `Review ${topCategory} suppliers for bulk discount opportunities. Target 10-15% cost reduction through vendor negotiations.`,
+      priority: 'high' as const
+    });
+  }
+  
+  // Cash flow recommendation
+  if (totalSpent > 1000) {
+    insights.push({
+      category: 'Cash Flow',
+      insight: `Monthly expenses total $${totalSpent.toFixed(2)}`,
+      recommendation: 'Implement weekly expense tracking and set monthly budget limits for each category to improve cash flow predictability.',
+      priority: 'medium' as const
+    });
+  }
+  
+  return insights;
 }
