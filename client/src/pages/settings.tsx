@@ -80,7 +80,7 @@ export default function SettingsPage() {
     }
     
     // Load profile picture
-    const savedImage = localStorage.getItem('agrointel-profile-picture');
+    const savedImage = localStorage.getItem('sproutos_profile_picture');
     if (savedImage) {
       setProfileImage(savedImage);
     }

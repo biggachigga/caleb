@@ -1,8 +1,9 @@
 import { useState, useRef } from 'react';
-import { Camera, Upload, User, X } from 'lucide-react';
+import { Camera, Upload, User, X, ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { toast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
+import { useCamera } from '@/hooks/use-camera';
 
 interface ProfilePictureUploadProps {
   currentImage?: string;
@@ -17,7 +18,18 @@ export function ProfilePictureUpload({
 }: ProfilePictureUploadProps) {
   const [previewImage, setPreviewImage] = useState<string | null>(currentImage || null);
   const [isUploading, setIsUploading] = useState(false);
+  const [showOptions, setShowOptions] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+  const { 
+    videoRef, 
+    canvasRef, 
+    startCamera, 
+    stopCamera, 
+    capture, 
+    isActive, 
+    hasPermission 
+  } = useCamera();
 
   const sizeClasses = {
     sm: 'w-16 h-16',
@@ -58,7 +70,7 @@ export function ProfilePictureUpload({
       setPreviewImage(result);
       
       // Store in localStorage for persistence
-      localStorage.setItem('agrointel-profile-picture', result);
+      localStorage.setItem('sproutos_profile_picture', result);
       onImageChange(result);
       
       setIsUploading(false);
@@ -81,9 +93,46 @@ export function ProfilePictureUpload({
     reader.readAsDataURL(file);
   };
 
+  const handleCameraCapture = async () => {
+    try {
+      setShowOptions(false);
+      setIsUploading(true);
+      
+      await startCamera();
+      // Give camera time to start
+      setTimeout(async () => {
+        const imageData = capture();
+        if (imageData) {
+          setPreviewImage(imageData);
+          localStorage.setItem('sproutos_profile_picture', imageData);
+          onImageChange(imageData);
+          
+          toast({
+            title: 'Photo Captured',
+            description: 'Your profile picture has been updated.',
+          });
+        }
+        stopCamera();
+        setIsUploading(false);
+      }, 1000);
+    } catch (error) {
+      setIsUploading(false);
+      toast({
+        title: 'Camera Error',
+        description: 'Unable to access camera. Please try uploading from gallery.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleGallerySelect = () => {
+    setShowOptions(false);
+    fileInputRef.current?.click();
+  };
+
   const removeImage = () => {
     setPreviewImage(null);
-    localStorage.removeItem('agrointel-profile-picture');
+    localStorage.removeItem('sproutos_profile_picture');
     onImageChange(null);
     
     if (fileInputRef.current) {
@@ -124,31 +173,73 @@ export function ProfilePictureUpload({
           </Button>
         )}
 
-        <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+        <div 
+          className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+          onClick={() => setShowOptions(true)}
+        >
           <Camera className="w-6 h-6 text-white" />
         </div>
       </div>
 
-      <div className="flex gap-2">
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          onChange={handleFileSelect}
-          className="hidden"
-        />
-        
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={isUploading}
-          className="flex items-center gap-2"
-        >
-          <Upload className="w-4 h-4" />
-          {isUploading ? 'Uploading...' : 'Upload Photo'}
-        </Button>
+      {/* Photo Options Modal */}
+      {showOptions && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <Card className="w-80 mx-4">
+            <CardContent className="p-6">
+              <h3 className="text-lg font-semibold mb-4 text-center">Choose Photo Source</h3>
+              <div className="space-y-3">
+                <Button
+                  onClick={handleCameraCapture}
+                  disabled={isUploading}
+                  className="w-full flex items-center gap-3 justify-start"
+                  variant="outline"
+                >
+                  <Camera className="w-5 h-5" />
+                  Take Photo with Camera
+                </Button>
+                <Button
+                  onClick={handleGallerySelect}
+                  disabled={isUploading}
+                  className="w-full flex items-center gap-3 justify-start"
+                  variant="outline"
+                >
+                  <ImageIcon className="w-5 h-5" />
+                  Choose from Gallery
+                </Button>
+                <Button
+                  onClick={() => setShowOptions(false)}
+                  variant="ghost"
+                  className="w-full"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileSelect}
+        className="hidden"
+      />
+      
+      {/* Camera Elements */}
+      <video ref={videoRef} className="hidden" autoPlay />
+      <canvas ref={canvasRef} className="hidden" />
+
+      <div className="text-center">
+        <Button
+          onClick={() => setShowOptions(true)}
+          disabled={isUploading}
+          className="mb-2"
+        >
+          {isUploading ? 'Processing...' : previewImage ? 'Change Photo' : 'Add Photo'}
+        </Button>
+        
         {previewImage && (
           <Button
             variant="outline"
@@ -163,7 +254,7 @@ export function ProfilePictureUpload({
       </div>
 
       <p className="text-xs text-gray-500 text-center max-w-xs">
-        Upload a profile picture to personalize your AgroIntel experience. 
+        Upload a profile picture to personalize your SproutOS experience. 
         Supported formats: JPG, PNG, GIF (max 5MB)
       </p>
     </div>
