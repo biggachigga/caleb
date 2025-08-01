@@ -12,7 +12,8 @@ import { getFinancialAdvice } from "./services/financial-advisor";
 import { analyzeWeatherForCrops } from "./services/weather-analysis";
 // import { getCropChatResponse } from "./services/crop-chat";
 import { requireAgroIntelMembership, isVerifiedAgroIntelUser, getUserById, registerUser } from "./auth";
-import { insertCropAdvisorySchema, insertPestDetectionSchema, insertExpenseSchema, insertMarketplaceItemSchema, insertMarketplaceInquirySchema, insertFinancialPlanSchema, insertDiscountCodeSchema } from "@shared/schema";
+import { insertCropAdvisorySchema, insertPestDetectionSchema, insertExpenseSchema, insertMarketplaceItemSchema, insertMarketplaceInquirySchema, insertFinancialPlanSchema, insertDiscountCodeSchema, emailVerificationSchema, resendVerificationSchema, signUpSchema } from "@shared/schema";
+import { emailService } from "./email-service";
 import multer from "multer";
 import Stripe from "stripe";
 import OpenAI from "openai";
@@ -47,10 +48,131 @@ export async function registerRoutes(app: Express): Promise<Server> {
       services: {
         deepseek: !!process.env.DEEPSEEK_API_KEY,
         stripe: !!process.env.STRIPE_SECRET_KEY,
-        database: !!process.env.DATABASE_URL
+        database: !!process.env.DATABASE_URL,
+        email: !!(process.env.GMAIL_USER && process.env.GMAIL_PASS)
       },
       routes: "API routes are working"
     });
+  });
+
+  // Email verification endpoints
+  app.post("/api/verify-email", async (req, res) => {
+    try {
+      const validatedData = emailVerificationSchema.parse(req.body);
+      const { email, verificationCode } = validatedData;
+
+      // Get user by email
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Check if code matches and hasn't expired
+      if (user.emailVerificationCode !== verificationCode) {
+        return res.status(400).json({ error: "Invalid verification code" });
+      }
+
+      if (user.verificationCodeExpiry && user.verificationCodeExpiry < new Date()) {
+        return res.status(400).json({ error: "Verification code has expired" });
+      }
+
+      // Update user as verified and clear verification code
+      const updatedUser = await storage.updateUser(user.id, {
+        isEmailVerified: true,
+        emailVerificationCode: undefined,
+        verificationCodeExpiry: undefined
+      });
+
+      // Send welcome email
+      await emailService.sendWelcomeEmail(email, user.username, user.wantsPromotionalEmails);
+
+      res.json({ 
+        success: true, 
+        message: "Email verified successfully",
+        user: { ...updatedUser, passwordHash: undefined } // Don't return password hash
+      });
+    } catch (error) {
+      console.error('Email verification error:', error);
+      res.status(500).json({ error: "Failed to verify email" });
+    }
+  });
+
+  app.post("/api/resend-verification", async (req, res) => {
+    try {
+      const validatedData = resendVerificationSchema.parse(req.body);
+      const { email } = validatedData;
+
+      // Get user by email
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      if (user.isEmailVerified) {
+        return res.status(400).json({ error: "Email already verified" });
+      }
+
+      // Generate new verification code
+      const verificationCode = emailService.generateVerificationCode();
+      const verificationCodeExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+      // Update user with new code
+      await storage.updateUser(user.id, {
+        emailVerificationCode: verificationCode,
+        verificationCodeExpiry
+      });
+
+      // Send verification email
+      await emailService.sendVerificationEmail(email, verificationCode, user.username);
+
+      res.json({ 
+        success: true, 
+        message: "Verification code sent successfully" 
+      });
+    } catch (error) {
+      console.error('Resend verification error:', error);
+      res.status(500).json({ error: "Failed to resend verification code" });
+    }
+  });
+
+  app.post("/api/signup-with-verification", async (req, res) => {
+    try {
+      const validatedData = signUpSchema.parse(req.body);
+      const { username, email, password, wantsPromotionalEmails } = validatedData;
+
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ error: "User already exists with this email" });
+      }
+
+      // Generate verification code
+      const verificationCode = emailService.generateVerificationCode();
+      const verificationCodeExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+      // Create user with verification fields
+      const newUser = await storage.createUser({
+        username,
+        email,
+        password,
+        isEmailVerified: false,
+        emailVerificationCode: verificationCode,
+        verificationCodeExpiry,
+        wantsPromotionalEmails
+      });
+
+      // Send verification email
+      await emailService.sendVerificationEmail(email, verificationCode, username);
+
+      res.json({ 
+        success: true, 
+        message: "Account created successfully. Please check your email for verification code.",
+        user: { ...newUser, passwordHash: undefined, emailVerificationCode: undefined } // Don't return sensitive data
+      });
+    } catch (error) {
+      console.error('Signup with verification error:', error);
+      res.status(500).json({ error: "Failed to create account" });
+    }
   });
   
   // Crop Advisory endpoint

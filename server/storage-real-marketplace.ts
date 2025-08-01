@@ -36,10 +36,14 @@ export class RealMarketplaceStorage implements IStorage {
     const user: User = {
       id: nanoid(),
       username: userData.username,
-      email: userData.username + "@agroai.com", // Demo email
+      email: userData.email || userData.username + "@agroai.com", // Use provided email or demo
       passwordHash: userData.password, // In production, hash this
       farmType: userData.userType === 'commercial' ? 'Commercial Farm' : 'Home Garden',
       location: "Iowa, USA", // Default location
+      isEmailVerified: userData.isEmailVerified || false,
+      emailVerificationCode: userData.emailVerificationCode,
+      verificationCodeExpiry: userData.verificationCodeExpiry,
+      wantsPromotionalEmails: userData.wantsPromotionalEmails || false,
       ...userData,
       createdAt: new Date(),
       updatedAt: new Date()
@@ -52,8 +56,28 @@ export class RealMarketplaceStorage implements IStorage {
     return Array.from(this.users.values()).find(u => u.username === username);
   }
 
-  async getUserById(id: string): Promise<User | undefined> {
+  async getUser(id: string): Promise<User | undefined> {
     return this.users.get(id);
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(u => u.email === email);
+  }
+
+  async updateUser(id: string, updates: Partial<User>): Promise<User> {
+    const existingUser = this.users.get(id);
+    if (!existingUser) {
+      throw new Error('User not found');
+    }
+
+    const updatedUser: User = {
+      ...existingUser,
+      ...updates,
+      updatedAt: new Date()
+    };
+
+    this.users.set(id, updatedUser);
+    return updatedUser;
   }
 
   // Crop advisory methods

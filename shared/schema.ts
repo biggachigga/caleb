@@ -1,5 +1,22 @@
 import { z } from "zod";
 
+// Email verification schemas
+export const emailVerificationSchema = z.object({
+  email: z.string().email("Valid email is required"),
+  verificationCode: z.string().length(6, "Verification code must be 6 digits"),
+});
+
+export const resendVerificationSchema = z.object({
+  email: z.string().email("Valid email is required"),
+});
+
+export const signUpSchema = z.object({
+  username: z.string().min(3, "Username must be at least 3 characters"),
+  email: z.string().email("Valid email is required"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  wantsPromotionalEmails: z.boolean().default(false),
+});
+
 // Firebase Firestore schema definitions
 export interface User {
   id: string;
@@ -12,6 +29,10 @@ export interface User {
   stripeCustomerId?: string;
   stripeSubscriptionId?: string;
   subscriptionStatus?: 'free' | 'active' | 'canceled';
+  isEmailVerified: boolean;
+  emailVerificationCode?: string;
+  verificationCodeExpiry?: Date;
+  wantsPromotionalEmails: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -130,8 +151,15 @@ export interface DiscountCode {
 // Zod schemas for validation
 export const insertUserSchema = z.object({
   username: z.string().min(1),
+  email: z.string().email().optional(),
   password: z.string().min(1),
   userType: z.enum(['commercial', 'home']).default('commercial'),
+  farmType: z.string().optional(),
+  location: z.string().optional(),
+  isEmailVerified: z.boolean().optional(),
+  emailVerificationCode: z.string().optional(),
+  verificationCodeExpiry: z.date().optional(),
+  wantsPromotionalEmails: z.boolean().optional(),
 });
 
 export const insertCropAdvisorySchema = z.object({
@@ -236,6 +264,9 @@ export const insertFinancialPlanSchema = z.object({
 });
 
 // Type definitions for inserts
+export type EmailVerification = z.infer<typeof emailVerificationSchema>;
+export type ResendVerification = z.infer<typeof resendVerificationSchema>;
+export type SignUp = z.infer<typeof signUpSchema>;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertCropAdvisory = z.infer<typeof insertCropAdvisorySchema>;
 export type InsertPestDetection = z.infer<typeof insertPestDetectionSchema>;
