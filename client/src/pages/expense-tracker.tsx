@@ -38,7 +38,7 @@ export default function ExpenseTracker() {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
+    const savedMode = localStorage.getItem('sproutos_mode') as 'commercial' | 'home' | null;
     if (savedMode) {
       setUserMode(savedMode);
     }

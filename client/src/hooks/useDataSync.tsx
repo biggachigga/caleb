@@ -16,7 +16,7 @@ export function useDataSync() {
   const [autoSync, setAutoSync] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem('agrointel-sync-settings');
+    const stored = localStorage.getItem('sproutos_sync_settings');
     if (stored) {
       const settings = JSON.parse(stored);
       setAutoSync(settings.autoSync);
@@ -37,11 +37,11 @@ export function useDataSync() {
 
   const collectLocalData = (): SyncData => {
     return {
-      userPreferences: JSON.parse(localStorage.getItem('agrointel-user-preferences') || '{}'),
-      cropData: JSON.parse(localStorage.getItem('agrointel-crop-data') || '[]'),
-      expenseData: JSON.parse(localStorage.getItem('agrointel-expense-data') || '[]'),
-      notifications: JSON.parse(localStorage.getItem('agrointel-notifications') || '[]'),
-      settings: JSON.parse(localStorage.getItem('agrointel-settings') || '{}'),
+      userPreferences: JSON.parse(localStorage.getItem('sproutos_user_preferences') || '{}'),
+      cropData: JSON.parse(localStorage.getItem('sproutos_crop_data') || '[]'),
+      expenseData: JSON.parse(localStorage.getItem('sproutos_expense_data') || '[]'),
+      notifications: JSON.parse(localStorage.getItem('sproutos_notifications') || '[]'),
+      settings: JSON.parse(localStorage.getItem('sproutos_settings') || '{}'),
       lastSync: new Date()
     };
   };
@@ -148,11 +148,11 @@ export function useDataSync() {
           }
 
           // Restore data
-          if (data.userPreferences) localStorage.setItem('agrointel-user-preferences', JSON.stringify(data.userPreferences));
-          if (data.cropData) localStorage.setItem('agrointel-crop-data', JSON.stringify(data.cropData));
-          if (data.expenseData) localStorage.setItem('agrointel-expense-data', JSON.stringify(data.expenseData));
-          if (data.notifications) localStorage.setItem('agrointel-notifications', JSON.stringify(data.notifications));
-          if (data.settings) localStorage.setItem('agrointel-settings', JSON.stringify(data.settings));
+          if (data.userPreferences) localStorage.setItem('sproutos_user_preferences', JSON.stringify(data.userPreferences));
+          if (data.cropData) localStorage.setItem('sproutos_crop_data', JSON.stringify(data.cropData));
+          if (data.expenseData) localStorage.setItem('sproutos_expense_data', JSON.stringify(data.expenseData));
+          if (data.notifications) localStorage.setItem('sproutos_notifications', JSON.stringify(data.notifications));
+          if (data.settings) localStorage.setItem('sproutos_settings', JSON.stringify(data.settings));
 
           toast({
             title: 'Data Imported',

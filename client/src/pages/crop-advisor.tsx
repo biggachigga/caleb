@@ -32,7 +32,7 @@ export default function CropAdvisor() {
   const { isPremiumUser } = useUserPreferences();
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const isUserPremium = isPremiumUser();
-  const userMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' || 'home';
+  const userMode = localStorage.getItem('sproutos_mode') as 'commercial' | 'home' || 'home';
   
   // New hooks for AI memory and language support
   const { 
@@ -174,7 +174,7 @@ export default function CropAdvisor() {
                   <Sprout className="w-6 h-6" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold">AgroIntel AI Expert</h2>
+                  <h2 className="text-xl font-bold">SproutOS AI Expert</h2>
                   <p className="text-green-100 text-sm">
                     {userMode === 'commercial' ? 'Commercial Farming Assistant' : 'Home Garden Advisor'}
                   </p>

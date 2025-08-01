@@ -88,13 +88,13 @@ export default function SettingsPage() {
     }
     
     // Load profile picture
-    const savedImage = localStorage.getItem('agrointel-profile-picture');
+    const savedImage = localStorage.getItem('sproutos_profile_picture');
     if (savedImage) {
       setProfileImage(savedImage);
     }
 
     // Load notification settings
-    const notifSettings = localStorage.getItem('agrointel-notification-settings');
+    const notifSettings = localStorage.getItem('sproutos_notification_settings');
     if (notifSettings) {
       const settings = JSON.parse(notifSettings);
       setNotificationsEnabled(settings.enabled);

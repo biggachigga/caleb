@@ -39,16 +39,16 @@ export default function SignUpForm({ onComplete }: SignUpFormProps) {
       const userId = `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       
       // Save user data to localStorage for demo purposes
-      localStorage.setItem('agroai_user_id', userId);
-      localStorage.setItem('agroai_user_data', JSON.stringify({
+      localStorage.setItem('sproutos_user_id', userId);
+      localStorage.setItem('sproutos_user_data', JSON.stringify({
         ...formData,
         userId,
         signupDate: new Date().toISOString()
       }));
-      localStorage.setItem('agroai_signed_up', 'true');
+      localStorage.setItem('sproutos_signed_up', 'true');
 
       toast({
-        title: "Welcome to AgroIntel!",
+        title: "Welcome to SproutOS!",
         description: "Your account has been created successfully.",
       });
 
