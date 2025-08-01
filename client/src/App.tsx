@@ -12,6 +12,8 @@ import ExpenseTracker from "@/pages/expense-tracker";
 import SubscriptionPage from "@/pages/subscription-premium";
 import Marketplace from "@/pages/marketplace";
 import MarketplacePost from "@/pages/marketplace-post";
+import MarketplaceAdvanced from "@/pages/marketplace-advanced";
+import UserProfile from "@/pages/user-profile";
 import FinancialAdvisor from "@/pages/financial-advisor";
 import CropAdvisor from "@/pages/crop-advisor";
 import SettingsPage from "@/pages/settings";
@@ -35,6 +37,8 @@ function Router() {
       <Route path="/subscription" component={SubscriptionPage} />
       <Route path="/marketplace" component={Marketplace} />
       <Route path="/marketplace/post" component={MarketplacePost} />
+      <Route path="/marketplace/advanced" component={MarketplaceAdvanced} />
+      <Route path="/profile" component={UserProfile} />
       <Route path="/financial-advisor" component={FinancialAdvisor} />
       <Route path="/crop-advisor" component={CropAdvisor} />
       <Route path="/weather-analysis" component={WeatherAnalysis} />

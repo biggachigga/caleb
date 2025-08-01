@@ -32,6 +32,10 @@ export default function Marketplace() {
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
+  const [priceRange, setPriceRange] = useState({ min: "", max: "" });
+  const [locationFilter, setLocationFilter] = useState("");
+  const [conditionFilter, setConditionFilter] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
     description: "",

@@ -182,6 +182,38 @@ export const insertMarketplaceInquirySchema = z.object({
   message: z.string().min(10, "Message must be at least 10 characters"),
 });
 
+// User Profile interface for marketplace
+export interface UserProfile {
+  id: string;
+  username: string;
+  email: string;
+  farmType: string;
+  location: string;
+  rating: number;
+  reviewCount: number;
+  joinedDate: string;
+  bio?: string;
+  profileImage?: string;
+}
+
+// Message system for marketplace communication
+export interface MarketplaceMessage {
+  id: string;
+  inquiryId: string;
+  senderId: string;
+  receiverId: string;
+  message: string;
+  timestamp: string;
+  isRead: boolean;
+}
+
+export const insertMarketplaceMessageSchema = z.object({
+  inquiryId: z.string().min(1),
+  senderId: z.string().min(1),
+  receiverId: z.string().min(1),
+  message: z.string().min(1, "Message cannot be empty"),
+});
+
 export const insertDiscountCodeSchema = z.object({
   code: z.string().min(1),
   discountPercent: z.number().min(0).max(100),
