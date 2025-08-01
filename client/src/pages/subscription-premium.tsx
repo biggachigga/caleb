@@ -220,6 +220,18 @@ export default function SubscriptionPage() {
       const data = await response.json();
       console.log('Subscription response:', data);
       
+      // Handle 100% off case - no payment needed
+      if (data.isFree && !data.clientSecret) {
+        toast({
+          title: "Welcome to AgroIntel Premium!",
+          description: "Your free premium subscription is now active!",
+          duration: 5000,
+        });
+        // Redirect to home page after success
+        setTimeout(() => setLocation('/'), 2000);
+        return;
+      }
+      
       if (!data.clientSecret) {
         throw new Error('No client secret received from server');
       }

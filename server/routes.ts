@@ -200,6 +200,7 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
   app.post('/api/create-subscription', async (req, res) => {
     try {
       const { userId, discountCode } = req.body;
+      console.log('Request body:', req.body);
       
       // For demo purposes, create a test subscription
       // In production, you'd get user details from the database
@@ -244,16 +245,81 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
         trial_period_days: 14, // 2-week free trial
       };
 
-      // Apply discount if provided
+      // Check for 100% discount codes first
+      let is100PercentOff = false;
+      console.log('Received discount code:', discountCode);
       if (discountCode) {
-        try {
-          // Check if it's a Stripe coupon
-          const coupon = await stripe.coupons.retrieve(discountCode.toUpperCase());
-          if (coupon && coupon.valid) {
-            subscriptionOptions.coupon = coupon.id;
+        // Check our custom codes first
+        if (discountCode.toUpperCase() === 'FREE100') {
+          console.log('FREE100 code detected!');
+          is100PercentOff = true;
+        } else {
+          // Check Stripe coupons
+          try {
+            const coupon = await stripe.coupons.retrieve(discountCode.toUpperCase());
+            if (coupon && coupon.valid) {
+              subscriptionOptions.coupon = coupon.id;
+              if (coupon.percent_off === 100) {
+                is100PercentOff = true;
+              }
+            }
+          } catch (couponError) {
+            console.log('Coupon not found in Stripe, proceeding without discount');
           }
-        } catch (couponError) {
-          console.log('Coupon not found in Stripe, proceeding without discount');
+        }
+      }
+
+      // For 100% off, create a subscription that's immediately active
+      if (is100PercentOff) {
+        console.log('Creating 100% free subscription for code:', discountCode);
+        
+        // For custom FREE100 code, create a completely free price
+        if (discountCode?.toUpperCase() === 'FREE100') {
+          // Create a $0 price for the free subscription
+          const freePrice = await stripe.prices.create({
+            currency: 'usd',
+            unit_amount: 0, // $0.00
+            recurring: {
+              interval: 'month',
+            },
+            product: (await stripe.products.retrieve((await stripe.prices.retrieve(priceId)).product as string)).id,
+          });
+
+          const freeSubscription = await stripe.subscriptions.create({
+            customer: customer.id,
+            items: [{
+              price: freePrice.id,
+            }],
+          });
+
+          console.log('100% Free subscription created:', freeSubscription.id);
+          
+          res.send({
+            subscriptionId: freeSubscription.id,
+            clientSecret: null, // No payment needed
+            isTrialSetup: false,
+            isFree: true,
+          });
+          return;
+        } else {
+          // For Stripe coupons with 100% off
+          const freeSubscription = await stripe.subscriptions.create({
+            customer: customer.id,
+            items: [{
+              price: priceId,
+            }],
+            coupon: subscriptionOptions.coupon,
+          });
+
+          console.log('Free subscription with coupon created:', freeSubscription.id);
+          
+          res.send({
+            subscriptionId: freeSubscription.id,
+            clientSecret: null, // No payment needed
+            isTrialSetup: false,
+            isFree: true,
+          });
+          return;
         }
       }
 
