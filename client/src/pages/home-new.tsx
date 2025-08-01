@@ -169,7 +169,7 @@ export default function HomePage() {
         {/* Main Feature Cards - Rectangle Layout */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
           {/* AI Crop Expert */}
-          <Card className="group hover:shadow-2xl transition-all duration-300 overflow-hidden border-0 shadow-lg">
+          <Card className="group hover:shadow-2xl card-animate overflow-hidden border-0 shadow-lg">
             <div className="bg-gradient-to-br from-green-500 to-emerald-600 p-8 text-white relative">
               <div className="flex items-center justify-center mb-6">
                 <MessageCircle className="w-10 h-10" />
@@ -181,7 +181,7 @@ export default function HomePage() {
             <CardContent className="p-8">
               <Button 
                 onClick={() => setLocation('/crop-advisor')}
-                className="w-full bg-green-600 hover:bg-green-700 text-white py-4 text-lg font-semibold group-hover:scale-105 transition-transform shadow-lg"
+                className="w-full bg-green-600 hover:bg-green-700 text-white py-4 text-lg font-semibold shadow-lg"
               >
                 Start Chat
               </Button>
@@ -189,7 +189,7 @@ export default function HomePage() {
           </Card>
 
           {/* Budget Tracker */}
-          <Card className="group hover:shadow-2xl transition-all duration-300 overflow-hidden border-0 shadow-lg">
+          <Card className="group hover:shadow-2xl card-animate overflow-hidden border-0 shadow-lg">
             <div className="bg-gradient-to-br from-amber-500 to-orange-600 p-8 text-white relative">
               <div className="flex items-center justify-center mb-6">
                 <DollarSign className="w-10 h-10" />
@@ -201,7 +201,7 @@ export default function HomePage() {
             <CardContent className="p-8">
               <Button 
                 onClick={() => setLocation('/expense-tracker')}
-                className="w-full bg-amber-600 hover:bg-amber-700 text-white py-4 text-lg font-semibold group-hover:scale-105 transition-transform shadow-lg"
+                className="w-full bg-amber-600 hover:bg-amber-700 text-white py-4 text-lg font-semibold shadow-lg"
               >
                 Track Budget
               </Button>
@@ -209,7 +209,7 @@ export default function HomePage() {
           </Card>
 
           {/* Plant Health Scanner */}
-          <Card className="group hover:shadow-2xl transition-all duration-300 overflow-hidden border-0 shadow-lg">
+          <Card className="group hover:shadow-2xl card-animate overflow-hidden border-0 shadow-lg">
             <div className="bg-gradient-to-br from-red-500 to-rose-600 p-8 text-white relative">
               <div className="flex items-center justify-center mb-6">
                 <Bug className="w-10 h-10" />
@@ -221,7 +221,7 @@ export default function HomePage() {
             <CardContent className="p-8">
               <Button 
                 onClick={() => setLocation('/pest-detection')}
-                className="w-full bg-red-600 hover:bg-red-700 text-white py-4 text-lg font-semibold group-hover:scale-105 transition-transform shadow-lg"
+                className="w-full bg-red-600 hover:bg-red-700 text-white py-4 text-lg font-semibold shadow-lg"
               >
                 Scan Plant
               </Button>
@@ -229,7 +229,7 @@ export default function HomePage() {
           </Card>
 
           {/* Financial Advisor */}
-          <Card className="group hover:shadow-2xl transition-all duration-300 overflow-hidden border-0 shadow-lg">
+          <Card className="group hover:shadow-2xl card-animate overflow-hidden border-0 shadow-lg">
             <div className="bg-gradient-to-br from-purple-500 to-indigo-600 p-8 text-white relative">
               <div className="flex items-center justify-center mb-6">
                 <TrendingUp className="w-10 h-10" />
@@ -241,7 +241,7 @@ export default function HomePage() {
             <CardContent className="p-8">
               <Button 
                 onClick={() => setLocation('/financial-advisor')}
-                className="w-full bg-purple-600 hover:bg-purple-700 text-white py-4 text-lg font-semibold group-hover:scale-105 transition-transform shadow-lg"
+                className="w-full bg-purple-600 hover:bg-purple-700 text-white py-4 text-lg font-semibold shadow-lg"
               >
                 Get Advice
               </Button>
