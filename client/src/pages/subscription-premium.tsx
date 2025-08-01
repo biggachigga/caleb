@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import BottomNavigation from "@/components/bottom-navigation";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import { useUserPreferences } from "@/hooks/useUserPreferences";
 
 // Make sure to call `loadStripe` outside of a component's render to avoid
 // recreating the `Stripe` object on every render.
@@ -53,11 +54,13 @@ const SubscribeForm = ({ onSuccess }: { onSuccess: () => void }) => {
             variant: "destructive",
           });
         } else {
+          // Mark user as premium and redirect
+          subscribeToPremium();
           toast({
             title: "Welcome to AgroIntel Premium!",
             description: "Your 2-week free trial has started.",
           });
-          onSuccess();
+          setTimeout(() => setLocation('/'), 2000);
         }
       } else {
         // For regular payment, confirm the payment
@@ -75,11 +78,13 @@ const SubscribeForm = ({ onSuccess }: { onSuccess: () => void }) => {
             variant: "destructive",
           });
         } else {
+          // Mark user as premium and redirect
+          subscribeToPremium();
           toast({
             title: "Welcome to AgroIntel Premium!",
             description: "Your subscription is now active.",
           });
-          onSuccess();
+          setTimeout(() => setLocation('/'), 2000);
         }
       }
     } catch (error: any) {
@@ -128,6 +133,13 @@ export default function SubscriptionPage() {
   const [discountError, setDiscountError] = useState("");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { currentUser, subscribeToPremium, isPremiumUser } = useUserPreferences();
+
+  // Redirect premium users to home page
+  if (isPremiumUser()) {
+    setLocation('/');
+    return null;
+  }
 
   // Apply discount code
   const applyDiscountCode = async () => {
@@ -222,6 +234,9 @@ export default function SubscriptionPage() {
       
       // Handle 100% off case - no payment needed
       if (data.isFree && !data.clientSecret) {
+        // Mark user as premium subscriber
+        subscribeToPremium();
+        
         toast({
           title: "Welcome to AgroIntel Premium!",
           description: "Your free premium subscription is now active!",

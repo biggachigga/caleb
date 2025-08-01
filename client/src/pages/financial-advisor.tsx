@@ -11,6 +11,8 @@ import BottomNavigation from "@/components/bottom-navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useUserPreferences } from "@/hooks/useUserPreferences";
+import PremiumLockModal from "@/components/premium-lock-modal";
 
 interface FinancialPlan {
   monthlyBudget: number;
@@ -38,6 +40,10 @@ interface FinancialAdvice {
 }
 
 export default function FinancialAdvisor() {
+  const { isPremiumUser } = useUserPreferences();
+  const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const isUserPremium = isPremiumUser();
+  
   const [userMode, setUserMode] = useState<'commercial' | 'home'>('commercial');
   const [formData, setFormData] = useState({
     monthlyBudget: "",
@@ -81,6 +87,12 @@ export default function FinancialAdvisor() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Check premium status for advanced financial planning
+    if (!isUserPremium) {
+      setShowPremiumModal(true);
+      return;
+    }
     
     if (!formData.monthlyBudget || !formData.currentIncome || !formData.riskTolerance) {
       toast({
@@ -385,6 +397,12 @@ export default function FinancialAdvisor() {
       </main>
 
       <BottomNavigation />
+      
+      <PremiumLockModal 
+        isOpen={showPremiumModal}
+        onClose={() => setShowPremiumModal(false)}
+        featureName="AI Financial Advisor"
+      />
     </div>
   );
 }

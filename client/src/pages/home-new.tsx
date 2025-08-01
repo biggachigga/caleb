@@ -18,7 +18,8 @@ export default function HomePage() {
   const [, setLocation] = useLocation();
   const [showFarmTypeSelection, setShowFarmTypeSelection] = useState(false);
   const { 
-    currentUser
+    currentUser,
+    isPremiumUser
   } = useUserPreferences();
   
   // Get farm type from localStorage 

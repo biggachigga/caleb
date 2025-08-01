@@ -274,6 +274,10 @@ export function useUserPreferences() {
     window.location.reload();
   }, []);
 
+  const isPremiumUser = useCallback(() => {
+    return currentUser?.subscription?.isPremium || false;
+  }, [currentUser]);
+
   return {
     currentUser,
     isLoading,
@@ -283,6 +287,7 @@ export function useUserPreferences() {
     trackActivity,
     getPersonalizedRecommendations,
     subscribeToPremium,
+    isPremiumUser,
     logout,
     isAuthenticated: !!currentUser
   };

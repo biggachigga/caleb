@@ -9,6 +9,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import BottomNavigation from "@/components/bottom-navigation";
+import { useUserPreferences } from "@/hooks/useUserPreferences";
+import PremiumLockModal from "@/components/premium-lock-modal";
 
 interface ChatMessage {
   id: string;
@@ -24,6 +26,10 @@ interface CropChatRequest {
 }
 
 export default function CropAdvisor() {
+  const { isPremiumUser } = useUserPreferences();
+  const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const isUserPremium = isPremiumUser();
+  
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: '1',
@@ -37,6 +43,8 @@ export default function CropAdvisor() {
 • Harvest timing and techniques
 • Crop rotation planning
 • Troubleshooting plant problems
+
+${!isUserPremium ? '\n🔒 Note: As a free user, you have limited chat messages. Upgrade to Premium for unlimited conversations with DeepSeek R1!' : ''}
 
 What would you like to know about your crops or garden?`,
       timestamp: new Date()
@@ -88,6 +96,13 @@ What would you like to know about your crops or garden?`,
 
   const handleSendMessage = () => {
     if (!inputMessage.trim()) return;
+
+    // Check if free user has exceeded message limit
+    const userMessages = messages.filter(m => m.role === 'user').length;
+    if (!isUserPremium && userMessages >= 3) {
+      setShowPremiumModal(true);
+      return;
+    }
 
     const userMessage: ChatMessage = {
       id: Date.now().toString(),
@@ -265,6 +280,12 @@ What would you like to know about your crops or garden?`,
       </div>
       
       <BottomNavigation />
+      
+      <PremiumLockModal 
+        isOpen={showPremiumModal}
+        onClose={() => setShowPremiumModal(false)}
+        featureName="Unlimited AI Chat"
+      />
     </div>
   );
 }
