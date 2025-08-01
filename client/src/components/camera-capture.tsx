@@ -10,6 +10,7 @@ interface CameraCaptureProps {
 
 export default function CameraCapture({ onImageCapture, onClose }: CameraCaptureProps) {
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { videoRef, canvasRef, startCamera, stopCamera, captureImage, isActive } = useCamera();
 
@@ -17,12 +18,12 @@ export default function CameraCapture({ onImageCapture, onClose }: CameraCapture
     const imageDataUrl = captureImage();
     if (imageDataUrl) {
       setCapturedImage(imageDataUrl);
-      // Convert data URL to File
+      // Convert data URL to File and store for analysis
       fetch(imageDataUrl)
         .then(res => res.blob())
         .then(blob => {
           const file = new File([blob], 'captured-image.jpg', { type: 'image/jpeg' });
-          onImageCapture(file);
+          setSelectedFile(file);
         });
     }
   };
@@ -30,12 +31,24 @@ export default function CameraCapture({ onImageCapture, onClose }: CameraCapture
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      onImageCapture(file);
+      // Show preview first
       const reader = new FileReader();
       reader.onload = (e) => {
         setCapturedImage(e.target?.result as string);
       };
       reader.readAsDataURL(file);
+      
+      // Store file for later analysis
+      setSelectedFile(file);
+      
+      // Reset input
+      event.target.value = '';
+    }
+  };
+
+  const handleAnalyze = () => {
+    if (selectedFile) {
+      onImageCapture(selectedFile);
     }
   };
 
@@ -68,17 +81,20 @@ export default function CameraCapture({ onImageCapture, onClose }: CameraCapture
             />
             <div className="flex gap-2">
               <Button 
-                onClick={() => setCapturedImage(null)}
+                onClick={() => {
+                  setCapturedImage(null);
+                  setSelectedFile(null);
+                }}
                 variant="outline"
                 className="flex-1"
               >
                 Retake
               </Button>
               <Button 
-                onClick={onClose}
-                className="flex-1 bg-primary hover:bg-secondary"
+                onClick={handleAnalyze}
+                className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
               >
-                Analyze
+                Analyze Plant
               </Button>
             </div>
           </div>
@@ -106,7 +122,7 @@ export default function CameraCapture({ onImageCapture, onClose }: CameraCapture
                 <div className="flex gap-3 justify-center">
                   <Button 
                     onClick={handleStartCamera}
-                    className="bg-primary hover:bg-secondary text-white"
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white"
                   >
                     <Camera className="w-4 h-4 mr-2" />
                     Camera
