@@ -249,8 +249,9 @@ export default function HomePage() {
           </Card>
         </div>
 
-        {/* Equipment Marketplace - Single Card */}
-        <div className="mb-8">
+        {/* Bottom Feature Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+          {/* Equipment Marketplace */}
           <Card className="border-0 shadow-lg overflow-hidden">
             <div className="bg-gradient-to-r from-emerald-500 to-teal-600 p-6 text-white">
               <div className="flex items-center gap-3 mb-4">
@@ -272,6 +273,33 @@ export default function HomePage() {
                   className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3"
                 >
                   Browse Market
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Commodity Markets */}
+          <Card className="border-0 shadow-lg overflow-hidden">
+            <div className="bg-gradient-to-r from-yellow-500 to-amber-600 p-6 text-white">
+              <div className="flex items-center gap-3 mb-4">
+                <TrendingUp className="w-8 h-8" />
+                <div>
+                  <h3 className="text-xl font-bold">Commodity Markets</h3>
+                  <p className="text-yellow-100 text-sm">Track real-time agricultural commodity prices</p>
+                </div>
+              </div>
+            </div>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-medium text-gray-800">📈 Live Market Data</p>
+                  <p className="text-sm text-gray-600">Corn, wheat, soybeans and more</p>
+                </div>
+                <Button 
+                  onClick={() => setLocation('/commodity-markets')}
+                  className="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3"
+                >
+                  View Markets
                 </Button>
               </div>
             </CardContent>

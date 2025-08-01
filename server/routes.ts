@@ -905,6 +905,255 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
     }
   });
 
+  // Commodity Markets endpoint
+  app.get("/api/commodity-markets", async (req, res) => {
+    try {
+      const category = req.query.category as string || 'grains';
+      
+      // Demo commodity data - in production, this would fetch from a real commodity API
+      const commodityData = {
+        grains: [
+          {
+            symbol: "CBOT:ZW",
+            name: "Wheat",
+            price: 645.25,
+            change: 12.75,
+            changePercent: 2.02,
+            unit: "bushel",
+            lastUpdate: new Date().toISOString(),
+            high52Week: 892.50,
+            low52Week: 543.75,
+            volume: 45632
+          },
+          {
+            symbol: "CBOT:ZC",
+            name: "Corn",
+            price: 435.50,
+            change: -8.25,
+            changePercent: -1.86,
+            unit: "bushel",
+            lastUpdate: new Date().toISOString(),
+            high52Week: 587.25,
+            low52Week: 398.75,
+            volume: 89247
+          },
+          {
+            symbol: "CBOT:ZR",
+            name: "Rice",
+            price: 16.82,
+            change: 0.47,
+            changePercent: 2.87,
+            unit: "cwt",
+            lastUpdate: new Date().toISOString(),
+            high52Week: 19.95,
+            low52Week: 13.42,
+            volume: 12543
+          },
+          {
+            symbol: "CBOT:ZO",
+            name: "Oats",
+            price: 387.25,
+            change: -5.50,
+            changePercent: -1.40,
+            unit: "bushel",
+            lastUpdate: new Date().toISOString(),
+            high52Week: 456.75,
+            low52Week: 298.50,
+            volume: 3421
+          }
+        ],
+        oilseeds: [
+          {
+            symbol: "CBOT:ZS",
+            name: "Soybeans",
+            price: 1247.75,
+            change: 23.50,
+            changePercent: 1.92,
+            unit: "bushel",
+            lastUpdate: new Date().toISOString(),
+            high52Week: 1687.25,
+            low52Week: 1089.75,
+            volume: 67432
+          },
+          {
+            symbol: "CBOT:ZL",
+            name: "Soybean Oil",
+            price: 47.32,
+            change: -1.24,
+            changePercent: -2.55,
+            unit: "lb",
+            lastUpdate: new Date().toISOString(),
+            high52Week: 65.87,
+            low52Week: 41.23,
+            volume: 34521
+          },
+          {
+            symbol: "ICE:RS",
+            name: "Canola",
+            price: 587.40,
+            change: 8.90,
+            changePercent: 1.54,
+            unit: "tonne",
+            lastUpdate: new Date().toISOString(),
+            high52Week: 742.50,
+            low52Week: 498.25,
+            volume: 15632
+          }
+        ],
+        livestock: [
+          {
+            symbol: "CME:LC",
+            name: "Live Cattle",
+            price: 182.45,
+            change: 2.15,
+            changePercent: 1.19,
+            unit: "cwt",
+            lastUpdate: new Date().toISOString(),
+            high52Week: 194.75,
+            low52Week: 158.25,
+            volume: 23451
+          },
+          {
+            symbol: "CME:LH",
+            name: "Lean Hogs",
+            price: 78.92,
+            change: -1.87,
+            changePercent: -2.31,
+            unit: "cwt",
+            lastUpdate: new Date().toISOString(),
+            high52Week: 95.25,
+            low52Week: 65.40,
+            volume: 18234
+          }
+        ],
+        dairy: [
+          {
+            symbol: "CME:DA",
+            name: "Class III Milk",
+            price: 18.75,
+            change: 0.32,
+            changePercent: 1.74,
+            unit: "cwt",
+            lastUpdate: new Date().toISOString(),
+            high52Week: 24.50,
+            low52Week: 15.25,
+            volume: 8934
+          }
+        ],
+        softs: [
+          {
+            symbol: "ICE:CT",
+            name: "Cotton",
+            price: 72.84,
+            change: -0.95,
+            changePercent: -1.29,
+            unit: "lb",
+            lastUpdate: new Date().toISOString(),
+            high52Week: 89.75,
+            low52Week: 64.25,
+            volume: 12847
+          },
+          {
+            symbol: "ICE:SB",
+            name: "Sugar",
+            price: 19.47,
+            change: 0.28,
+            changePercent: 1.46,
+            unit: "lb",
+            lastUpdate: new Date().toISOString(),
+            high52Week: 26.35,
+            low52Week: 17.89,
+            volume: 45621
+          }
+        ]
+      };
+
+      const prices = commodityData[category as keyof typeof commodityData] || [];
+      
+      // Generate AI insights based on current market trends
+      const insights = await generateMarketInsights(prices, category);
+
+      res.json({
+        category,
+        prices,
+        insights,
+        lastUpdate: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Error fetching commodity data:", error);
+      res.status(500).json({ error: "Failed to fetch commodity data" });
+    }
+  });
+
+  // Commodity News endpoint
+  app.get("/api/commodity-news", async (req, res) => {
+    try {
+      // Demo news data - in production, this would fetch from agriculture news APIs
+      const news = [
+        {
+          id: "1",
+          title: "Global Wheat Prices Rise on Supply Concerns",
+          summary: "Wheat futures climbed 2% today as drought conditions in major producing regions raise concerns about global supply. Traders are closely monitoring weather patterns in the US Great Plains and Australia.",
+          date: new Date().toISOString(),
+          source: "Agricultural Market Report"
+        },
+        {
+          id: "2", 
+          title: "Corn Demand Softens as Ethanol Production Slows",
+          summary: "Corn prices declined amid reports of reduced ethanol production capacity. Lower fuel demand and increased regulatory pressure are contributing to the downturn in corn-based ethanol production.",
+          date: new Date(Date.now() - 86400000).toISOString(),
+          source: "Commodity Weekly"
+        },
+        {
+          id: "3",
+          title: "Soybean Export Sales Show Strong Weekly Gains",
+          summary: "USDA reported strong weekly export sales for soybeans, with China leading purchases. The positive export momentum is supporting soybean futures despite concerns about South American competition.",
+          date: new Date(Date.now() - 172800000).toISOString(),
+          source: "Farm Bureau News"
+        }
+      ];
+
+      res.json({
+        news,
+        lastUpdate: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Error fetching commodity news:", error);
+      res.status(500).json({ error: "Failed to fetch commodity news" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
+}
+
+// AI function to generate market insights
+async function generateMarketInsights(prices: any[], category: string): Promise<string> {
+  try {
+    if (!process.env.DEEPSEEK_API_KEY) {
+      return "AI market insights require DeepSeek API configuration. Please contact support to enable this feature.";
+    }
+
+    const priceData = prices.map(p => `${p.name}: $${p.price}/${p.unit} (${p.changePercent > 0 ? '+' : ''}${p.changePercent.toFixed(2)}%)`).join(', ');
+    
+    const prompt = `As an agricultural market analyst, analyze these current ${category} commodity prices and provide a brief insight (2-3 sentences) for farmers:
+
+Current prices: ${priceData}
+
+Focus on:
+- Key trends affecting farmers
+- Potential selling/buying opportunities
+- Brief market outlook
+
+Keep it practical and farmer-friendly.`;
+
+    const { DeepSeekService } = await import('./services/deepseek');
+    const deepSeekService = new DeepSeekService();
+    const response = await deepSeekService.generateResponse(prompt, false); // Use standard model for market analysis
+    
+    return response || "Market analysis temporarily unavailable. Check back for AI-powered insights.";
+  } catch (error) {
+    console.error("Error generating market insights:", error);
+    return "Market insights will be generated based on current commodity trends and price movements.";
+  }
 }

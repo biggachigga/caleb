@@ -18,6 +18,7 @@ import FinancialAdvisor from "@/pages/financial-advisor";
 import CropAdvisor from "@/pages/crop-advisor";
 import SettingsPage from "@/pages/settings";
 import DebugPage from "@/pages/debug";
+import CommodityMarkets from "@/pages/commodity-markets";
 import AdminDiscountCodes from "@/pages/admin-discount-codes";
 import SimpleDiscountSetup from "@/pages/simple-discount-setup";
 import WeatherAnalysis from "@/pages/weather-analysis";
@@ -42,6 +43,7 @@ function Router() {
       <Route path="/financial-advisor" component={FinancialAdvisor} />
       <Route path="/crop-advisor" component={CropAdvisor} />
       <Route path="/weather-analysis" component={WeatherAnalysis} />
+      <Route path="/commodity-markets" component={CommodityMarkets} />
       <Route path="/settings" component={SettingsPage} />
       <Route path="/debug" component={DebugPage} />
       <Route path="/admin/discount-codes" component={AdminDiscountCodes} />
