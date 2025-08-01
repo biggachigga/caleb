@@ -6,10 +6,12 @@ export default function LoadingScreen() {
       <div className="text-center">
         {/* Animated Logo */}
         <div className="mb-8 relative">
-          <div className="w-24 h-24 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-2xl flex items-center justify-center shadow-2xl mx-auto animate-bounce">
-            <Tractor className="w-12 h-12 text-white" />
+          <div className="w-24 h-24 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-2xl mx-auto animate-bounce">
+            <Sprout className="w-12 h-12 text-white" />
           </div>
-          <div className="absolute -top-2 -right-2 w-6 h-6 bg-green-400 rounded-full animate-pulse"></div>
+          <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full animate-pulse flex items-center justify-center">
+            <div className="w-3 h-3 bg-yellow-300 rounded-full"></div>
+          </div>
           
           {/* Floating Elements */}
           <div className="absolute -left-8 top-4">
@@ -22,10 +24,10 @@ export default function LoadingScreen() {
 
         {/* App Name */}
         <h1 className="text-4xl font-bold text-green-800 mb-2">
-          AgroIntel
+          SproutOS
         </h1>
         <p className="text-lg text-green-600 mb-2">
-          Smart Farming Assistant
+          Smart Growing Operating System
         </p>
         <p className="text-sm text-green-500 italic mb-8">
           Made with farmers, used by farmers
