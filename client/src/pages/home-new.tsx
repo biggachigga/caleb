@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +32,28 @@ export default function HomePage() {
 
   const isCommercial = farmType && !['home', 'household'].includes(farmType);
 
+  // Check if user needs to select farm type on first visit
+  useEffect(() => {
+    console.log('Home-new useEffect running');
+    console.log('Current farmType:', farmType);
+    console.log('Current showFarmTypeSelection:', showFarmTypeSelection);
+    
+    const storedFarmType = localStorage.getItem('sproutos_farm_type');
+    const hasSelectedFarmType = localStorage.getItem('sproutos_farm_type_selected');
+    
+    console.log('storedFarmType:', storedFarmType);
+    console.log('hasSelectedFarmType:', hasSelectedFarmType);
+    
+    // Show farm type selection if no farm type has been set or if it's the default 'home' and user hasn't explicitly selected it
+    if (!storedFarmType || (storedFarmType === 'home' && !hasSelectedFarmType)) {
+      console.log('Setting showFarmTypeSelection to true');
+      setShowFarmTypeSelection(true);
+    } else {
+      console.log('Not showing farm type selection');
+      setShowFarmTypeSelection(false);
+    }
+  }, []);
+
   const getFarmTitle = () => {
     if (farmType === 'grain-crop') return 'Grain Crops Dashboard';
     if (farmType === 'vegetable-crop') return 'Vegetable Farm Dashboard';
@@ -53,7 +75,10 @@ export default function HomePage() {
   };
 
   if (showFarmTypeSelection) {
-    return <FarmTypeSelection />;
+    return <FarmTypeSelection onSelect={(type) => {
+      console.log('Farm type selected in home-new:', type);
+      setShowFarmTypeSelection(false);
+    }} />;
   }
 
   return (

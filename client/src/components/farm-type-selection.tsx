@@ -121,6 +121,7 @@ export default function FarmTypeSelection({ onSelect }: FarmTypeSelectionProps) 
     try {
       setSelectedType(type);
       localStorage.setItem('sproutos_farm_type', type);
+      localStorage.setItem('sproutos_farm_type_selected', 'true');
       console.log('Farm type saved to localStorage');
       
       // Update AI memory and user preferences immediately
