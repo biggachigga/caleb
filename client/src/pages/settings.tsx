@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 import { useLocation } from "wouter";
-import { Settings, User, MapPin, Briefcase, LogOut, ArrowLeft, Save } from "lucide-react";
+import { Settings, User, MapPin, Briefcase, LogOut, ArrowLeft, Save, Crown } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
 
 export default function SettingsPage() {
