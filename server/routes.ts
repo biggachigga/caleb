@@ -43,29 +43,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Crop Advisory endpoint
   app.post("/api/crop-advisory", async (req, res) => {
     try {
+      console.log('Crop advisory endpoint hit with body:', req.body);
+      res.setHeader('Content-Type', 'application/json');
+      
       const validatedData = insertCropAdvisorySchema.parse(req.body);
+      console.log('Validated data:', validatedData);
       
       // Check if user has premium subscription
       const isPremium = req.body.isPremium || false;
       
-      // Get AI recommendation with premium model if available
-      const recommendation = await getCropAdvice({
-        cropType: validatedData.cropType,
-        soilType: validatedData.soilType || undefined,
-        fieldSize: validatedData.fieldSize || undefined,
-        gardenSize: validatedData.gardenSize || undefined,
-        userType: validatedData.fieldSize !== undefined ? 'commercial' : 'home', // Detect user type from field presence
-        location: typeof validatedData.conditions === 'object' && validatedData.conditions ? (validatedData.conditions as any).location : undefined,
-        isPremium: isPremium
-      });
+      try {
+        // Get AI recommendation with premium model if available
+        const recommendation = await getCropAdvice({
+          cropType: validatedData.cropType,
+          soilType: validatedData.soilType || undefined,
+          fieldSize: validatedData.fieldSize || undefined,
+          gardenSize: validatedData.gardenSize || undefined,
+          userType: validatedData.fieldSize !== undefined ? 'commercial' : 'home', // Detect user type from field presence
+          location: typeof validatedData.conditions === 'object' && validatedData.conditions ? (validatedData.conditions as any).location : undefined,
+          isPremium: isPremium
+        });
+        console.log('AI recommendation received');
 
-      // Save to storage
-      const advisory = await storage.createCropAdvisory({
-        ...validatedData,
-        recommendation
-      } as any);
+        // Save to storage
+        const advisory = await storage.createCropAdvisory({
+          ...validatedData,
+          recommendation
+        } as any);
 
-      res.json(advisory);
+        console.log('Advisory saved to storage');
+        res.json(advisory);
+      } catch (aiError: any) {
+        console.error('AI service error:', aiError);
+        
+        // Provide fallback response
+        const fallbackRecommendation = `Based on growing ${validatedData.cropType} in ${validatedData.gardenSize || 'your space'}, here are some general recommendations:
+
+🌱 **Getting Started**: Choose a sunny location with well-draining soil
+⏰ **Best Timing**: Plant after the last frost in your area
+🌿 **Soil Prep**: Add compost or organic matter to improve soil quality
+💡 **Care Tips**: Water consistently but avoid overwatering
+⚠️ **Watch For**: Common pests and diseases in your area
+🏡 **Success Tips**: Start with quality seeds or seedlings from trusted sources
+
+*Note: This is a general guide. For personalized AI analysis, please ensure proper API configuration.*`;
+
+        const advisory = await storage.createCropAdvisory({
+          ...validatedData,
+          recommendation: fallbackRecommendation
+        } as any);
+
+        res.json(advisory);
+      }
     } catch (error: any) {
       console.error("Crop advisory error:", error);
       

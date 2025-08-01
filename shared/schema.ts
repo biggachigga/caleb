@@ -4,24 +4,29 @@ import { z } from "zod";
 export interface User {
   id: string;
   username: string;
-  password: string;
-  userType: 'commercial' | 'home';
+  email?: string;
+  passwordHash: string;
+  farmType?: string;
+  location?: string;
+  userType?: 'commercial' | 'home';
   stripeCustomerId?: string;
   stripeSubscriptionId?: string;
-  subscriptionStatus: 'free' | 'active' | 'canceled';
+  subscriptionStatus?: 'free' | 'active' | 'canceled';
   createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface CropAdvisory {
   id: string;
   userId?: string; // Optional for demo purposes
   cropType: string;
-  soilType?: string;
-  fieldSize?: number; // For commercial farming (acres)
-  gardenSize?: string; // For home gardening (descriptive)
+  soilType?: string | null;
+  fieldSize?: number | null; // For commercial farming (acres)
+  gardenSize?: string | null; // For home gardening (descriptive)
   conditions?: any; // Weather, location, etc.
   recommendation: string;
   createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface PestDetection {
@@ -31,8 +36,9 @@ export interface PestDetection {
   detection: string;
   confidence: number;
   treatment: string;
-  severity: string;
+  severity: 'low' | 'medium' | 'high';
   createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface Expense {
@@ -41,7 +47,9 @@ export interface Expense {
   category: string;
   amount: number;
   description?: string;
+  date: Date;
   createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface MarketplaceItem {
@@ -52,25 +60,43 @@ export interface MarketplaceItem {
   category: string;
   condition: 'new' | 'like-new' | 'good' | 'fair' | 'poor';
   price: number;
-  type: 'sell' | 'trade';
+  type?: 'sell' | 'trade';
   location: string;
   seller: string;
+  contactInfo?: string;
   images?: string[];
   createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface FinancialPlan {
   id: string;
   userId: string;
-  monthlyBudget: number;
-  currentIncome: number;
-  expectedExpenses: number;
+  monthlyIncome?: number;
+  monthlyExpenses?: number;
+  monthlyBudget?: number;
+  currentIncome?: number;
+  expectedExpenses?: number;
   savingsGoal: number;
   riskTolerance: 'low' | 'medium' | 'high';
-  timeHorizon: number;
-  farmType: 'commercial' | 'home';
+  timeframe?: string;
+  timeHorizon?: number;
+  farmType?: 'commercial' | 'home';
   advice: string;
   createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface DiscountCode {
+  id: string;
+  code: string;
+  discountPercent: number;
+  description: string;
+  maxUses?: number;
+  currentUses: number;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface DiscountCode {

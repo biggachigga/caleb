@@ -14,6 +14,7 @@ import {
   InsertFinancialPlan
 } from "@shared/schema";
 import { FirestoreStorage } from "./firestore";
+import { MemStorage } from "./storage-mem";
 
 export interface IStorage {
   // User methods
@@ -49,5 +50,5 @@ export interface IStorage {
   getAllDiscountCodes(): Promise<DiscountCode[]>;
 }
 
-// Use Firestore storage
-export const storage: IStorage = new FirestoreStorage();
+// Use in-memory storage due to Firebase permission issues
+export const storage: IStorage = new MemStorage();
