@@ -115,6 +115,22 @@ function App() {
     return () => clearTimeout(timer);
   }, [isLoading, currentUser]);
 
+  // DEVELOPER MODE: Skip all auth screens and go straight to app
+  const devMode = true;
+  
+  if (devMode && !appLoading) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <div className="min-h-screen bg-earth-light">
+            <Toaster />
+            <Router />
+          </div>
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+  }
+
   if (appLoading) {
     return <LoadingScreen />;
   }
