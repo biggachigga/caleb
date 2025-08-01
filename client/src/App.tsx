@@ -16,7 +16,7 @@ import MarketplaceAdvanced from "@/pages/marketplace-advanced";
 import UserProfile from "@/pages/user-profile";
 import FinancialAdvisor from "@/pages/financial-advisor";
 import CropAdvisor from "@/pages/crop-advisor";
-import SettingsPage from "@/pages/settings";
+import SettingsPage from "@/pages/settings-new";
 import DebugPage from "@/pages/debug";
 import CommodityMarkets from "@/pages/commodity-markets";
 import AdminDiscountCodes from "@/pages/admin-discount-codes";

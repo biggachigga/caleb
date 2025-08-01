@@ -7,20 +7,25 @@ import {
   MessageCircle, Bug, DollarSign, CloudRain, 
   TrendingUp, ShoppingCart, User, Settings,
   Home, Tractor, Sprout, AlertTriangle,
-  Lightbulb, Crown, Zap, Star
+  Lightbulb, Crown, Zap, Star, Bell
 } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
+import { NotificationsPanel } from "@/components/notifications-panel";
 
 import { useUserPreferences } from "@/hooks/useUserPreferences";
+import { useNotifications } from "@/hooks/useNotifications";
 import FarmTypeSelection from "@/components/farm-type-selection";
 
 export default function HomePage() {
   const [, setLocation] = useLocation();
   const [showFarmTypeSelection, setShowFarmTypeSelection] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
   const { 
     currentUser,
     isPremiumUser
   } = useUserPreferences();
+  
+  const { unreadCount, generateCropReminder, generateWeatherAlert } = useNotifications();
   
   // Get farm type from localStorage 
   const farmType = localStorage.getItem('agroai_farm_type') || 'home';
@@ -73,6 +78,23 @@ export default function HomePage() {
             
             {/* User Controls */}
             <div className="flex items-center gap-3">
+              {/* Notification Bell */}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="relative bg-white/10 hover:bg-white/20 text-white border border-white/20"
+                onClick={() => setShowNotifications(true)}
+              >
+                <Bell className="w-5 h-5" />
+                {unreadCount > 0 && (
+                  <Badge 
+                    variant="destructive" 
+                    className="absolute -top-2 -right-2 w-5 h-5 p-0 flex items-center justify-center text-xs"
+                  >
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </Badge>
+                )}
+              </Button>
               <Button 
                 onClick={() => setShowFarmTypeSelection(true)}
                 className="bg-white/20 hover:bg-white/30 backdrop-blur-sm border border-white/30 px-4 py-2 flex items-center gap-2"
@@ -310,6 +332,12 @@ export default function HomePage() {
       </main>
 
       <BottomNavigation />
+      
+      {/* Notifications Panel */}
+      <NotificationsPanel 
+        isOpen={showNotifications} 
+        onClose={() => setShowNotifications(false)} 
+      />
     </div>
   );
 }

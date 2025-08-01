@@ -4,17 +4,56 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
+import { useDataSync } from "@/hooks/useDataSync";
+import { useTheme } from "@/hooks/useTheme";
+import { useAppUpdates } from "@/hooks/useAppUpdates";
+import { useNotifications } from "@/hooks/useNotifications";
 import { useLocation } from "wouter";
-import { Settings, User, MapPin, Briefcase, LogOut, ArrowLeft, Save, Crown } from "lucide-react";
+import { Settings, User, MapPin, Briefcase, LogOut, ArrowLeft, Save, Crown, Bell, Cloud, Palette, Download, Upload, RefreshCw, MessageSquare, HelpCircle, Shield, Database, Sun, Moon, Monitor, Camera } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
+import { ProfilePictureUpload } from "@/components/profile-picture-upload";
 
 export default function SettingsPage() {
   const { currentUser, updateUserPreferences, logout } = useUserPreferences();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  
+  // New hooks for advanced features
+  const { theme, changeTheme, isDark } = useTheme();
+  const { 
+    isSyncing, 
+    lastSync, 
+    autoSync, 
+    syncData, 
+    restoreFromBackup, 
+    exportData, 
+    importData, 
+    toggleAutoSync 
+  } = useDataSync();
+  const { 
+    updateAvailable, 
+    updateInfo, 
+    isChecking, 
+    autoCheck, 
+    checkForUpdates, 
+    installUpdate, 
+    dismissUpdate, 
+    toggleAutoCheck,
+    performMaintenance 
+  } = useAppUpdates();
+  const { notifications, unreadCount } = useNotifications();
+  
+  // State for settings sections
+  const [activeSection, setActiveSection] = useState('profile');
+  const [profileImage, setProfileImage] = useState<string | null>(null);
+  const [feedbackText, setFeedbackText] = useState('');
+  const [feedbackType, setFeedbackType] = useState('suggestion');
 
   const [formData, setFormData] = useState(() => ({
     firstName: currentUser?.firstName || '',
@@ -38,6 +77,12 @@ export default function SettingsPage() {
         experience: currentUser.preferences?.experience || '',
         interests: currentUser.preferences?.interests || []
       });
+    }
+    
+    // Load profile picture
+    const savedImage = localStorage.getItem('agrointel-profile-picture');
+    if (savedImage) {
+      setProfileImage(savedImage);
     }
   }, [currentUser]);
 
