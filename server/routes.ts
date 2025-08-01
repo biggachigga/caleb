@@ -462,23 +462,42 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
       }
       
       const upperCode = code.toUpperCase();
-      console.log("Validating discount code with Stripe:", upperCode);
+      console.log("Validating discount code with Stripe:", code);
       
-      // Check if it's a Stripe coupon
+      // Check if it's a Stripe coupon first (use uppercase for coupons)
       try {
         const coupon = await stripe.coupons.retrieve(upperCode);
         
         if (coupon && coupon.valid) {
           return res.json({
             code: coupon.id,
-            discountPercent: coupon.percent_off || Math.round((1 - (coupon.amount_off / 1500)) * 100), // Convert amount to percent based on $15 price
+            discountPercent: coupon.percent_off || Math.round((1 - (coupon.amount_off / 1500)) * 100),
             description: coupon.name || `${coupon.percent_off || Math.round((1 - (coupon.amount_off / 1500)) * 100)}% off`,
             valid: true,
             stripeId: coupon.id
           });
         }
       } catch (stripeError: any) {
-        console.log("Stripe coupon not found, checking custom codes:", stripeError.message);
+        console.log("Stripe coupon not found, trying promotion code:", stripeError.message);
+      }
+
+      // Check if it's a Stripe promotion code (use original case for promo codes)
+      try {
+        const promotionCode = await stripe.promotionCodes.retrieve(code);
+        
+        if (promotionCode && promotionCode.active && promotionCode.coupon) {
+          const coupon = promotionCode.coupon;
+          return res.json({
+            code: promotionCode.code,
+            discountPercent: coupon.percent_off || Math.round((1 - (coupon.amount_off / 1500)) * 100),
+            description: coupon.name || `${coupon.percent_off || Math.round((1 - (coupon.amount_off / 1500)) * 100)}% off`,
+            valid: true,
+            stripeId: promotionCode.id,
+            stripeCouponId: coupon.id
+          });
+        }
+      } catch (promoError: any) {
+        console.log("Stripe promotion code not found:", promoError.message);
       }
 
       // === ADD YOUR CUSTOM CODES HERE ===
