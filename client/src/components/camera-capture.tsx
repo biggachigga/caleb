@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Camera, Upload, X } from "lucide-react";
+import { Camera, Upload, X, AlertCircle } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useCamera } from "@/hooks/use-camera";
 
 interface CameraCaptureProps {
@@ -11,8 +12,9 @@ interface CameraCaptureProps {
 export default function CameraCapture({ onImageCapture, onClose }: CameraCaptureProps) {
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [cameraError, setCameraError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { videoRef, canvasRef, startCamera, stopCamera, captureImage, isActive } = useCamera();
+  const { videoRef, canvasRef, startCamera, stopCamera, captureImage, isActive, error } = useCamera();
 
   const handleCapture = () => {
     const imageDataUrl = captureImage();
@@ -54,9 +56,11 @@ export default function CameraCapture({ onImageCapture, onClose }: CameraCapture
 
   const handleStartCamera = async () => {
     try {
+      setCameraError(null);
       await startCamera();
-    } catch (error) {
-      console.error("Camera access denied:", error);
+    } catch (error: any) {
+      console.error("Camera access error:", error);
+      setCameraError(error.message || "Unable to access camera");
     }
   };
 
@@ -72,6 +76,26 @@ export default function CameraCapture({ onImageCapture, onClose }: CameraCapture
           )}
         </div>
 
+        {/* Error Display */}
+        {(cameraError || error) && (
+          <Alert className="mb-4">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              {cameraError || error}
+              {(cameraError || error)?.includes('permission') && (
+                <div className="mt-2 text-sm">
+                  <strong>To fix this:</strong>
+                  <ol className="mt-1 ml-4 list-decimal">
+                    <li>Click the camera icon in your browser's address bar</li>
+                    <li>Select "Allow" for camera access</li>
+                    <li>Refresh the page and try again</li>
+                  </ol>
+                </div>
+              )}
+            </AlertDescription>
+          </Alert>
+        )}
+
         {capturedImage ? (
           <div className="space-y-4">
             <img 
@@ -84,6 +108,7 @@ export default function CameraCapture({ onImageCapture, onClose }: CameraCapture
                 onClick={() => {
                   setCapturedImage(null);
                   setSelectedFile(null);
+                  setCameraError(null);
                 }}
                 variant="outline"
                 className="flex-1"
@@ -123,18 +148,25 @@ export default function CameraCapture({ onImageCapture, onClose }: CameraCapture
                   <Button 
                     onClick={handleStartCamera}
                     className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                    disabled={isActive}
                   >
                     <Camera className="w-4 h-4 mr-2" />
-                    Camera
+                    {isActive ? 'Camera Active' : 'Open Camera'}
                   </Button>
                   <Button 
-                    onClick={() => fileInputRef.current?.click()}
+                    onClick={() => {
+                      setCameraError(null);
+                      fileInputRef.current?.click();
+                    }}
                     variant="outline"
                   >
                     <Upload className="w-4 h-4 mr-2" />
-                    Upload
+                    Upload Photo
                   </Button>
                 </div>
+                <p className="text-xs text-gray-500 mt-3">
+                  Camera not working? Try uploading a photo instead
+                </p>
               </div>
             )}
 
