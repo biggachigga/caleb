@@ -78,8 +78,15 @@ export default function HomePage() {
     setFarmType(newType);
     localStorage.setItem('sproutos_farm_type', newType);
     setShowFarmTypeSelection(false);
-    // Force a page refresh to update all components
-    window.location.reload();
+    
+    // Track the farm type change activity
+    if (currentUser) {
+      trackActivity('farm_type_changed', { 
+        oldType: farmType, 
+        newType, 
+        timestamp: new Date().toISOString() 
+      });
+    }
   };
 
   if (showFarmTypeSelection) {
