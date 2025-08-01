@@ -76,6 +76,7 @@ export default function HomePage() {
 
   const handleFarmTypeChange = (newType: typeof farmType) => {
     setFarmType(newType);
+    localStorage.setItem('sproutos_farm_type', newType);
     setShowFarmTypeSelection(false);
     // Force a page refresh to update all components
     window.location.reload();
@@ -379,9 +380,6 @@ export default function HomePage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-5">
-                <p className="text-gray-700 mb-4 font-medium">
-                  📈 Personalized financial planning and investment strategies
-                </p>
                 <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 smooth-button">
                   Plan Finances
                 </Button>
@@ -409,9 +407,6 @@ export default function HomePage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-5">
-                <p className="text-gray-700 mb-4 font-medium">
-                  🚜 Buy, sell & trade farming equipment with other farmers
-                </p>
                 <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 smooth-button">
                   Browse Equipment
                 </Button>

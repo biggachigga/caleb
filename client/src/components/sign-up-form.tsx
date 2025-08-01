@@ -78,8 +78,8 @@ export default function SignUpForm({ onComplete }: SignUpFormProps) {
               <Sprout className="w-8 h-8" />
             </div>
           </div>
-          <CardTitle className="text-3xl font-bold">Join AgroIntel</CardTitle>
-          <p className="text-green-100 text-lg">Create your farming intelligence account</p>
+          <CardTitle className="text-3xl font-bold">Join SproutOS</CardTitle>
+          <p className="text-green-100 text-lg">Create your smart growing account</p>
         </CardHeader>
         
         <CardContent className="p-8">

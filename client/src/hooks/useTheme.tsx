@@ -7,7 +7,7 @@ export function useTheme() {
 
   useEffect(() => {
     // Load saved theme
-    const savedTheme = localStorage.getItem('agrointel-theme') as Theme;
+    const savedTheme = localStorage.getItem('sproutos-theme') as Theme;
     if (savedTheme) {
       setTheme(savedTheme);
       applyTheme(savedTheme);
@@ -41,7 +41,7 @@ export function useTheme() {
 
   const changeTheme = (newTheme: Theme) => {
     setTheme(newTheme);
-    localStorage.setItem('agrointel-theme', newTheme);
+    localStorage.setItem('sproutos-theme', newTheme);
     
     if (newTheme === 'system') {
       const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';

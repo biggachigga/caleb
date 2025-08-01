@@ -333,7 +333,7 @@ export default function SubscriptionPage() {
                 <div className="mx-auto w-16 h-16 bg-gradient-to-r from-emerald-500 to-green-500 rounded-full flex items-center justify-center mb-4">
                   <Crown className="w-8 h-8 text-white" />
                 </div>
-                <CardTitle className="text-2xl text-emerald-800">AgroIntel Premium</CardTitle>
+                <CardTitle className="text-2xl text-emerald-800">SproutOS Premium</CardTitle>
                 <div className="mt-4">
                   <Badge className="bg-gradient-to-r from-emerald-100 to-green-100 text-emerald-800 px-6 py-2 text-sm font-semibold">
                     🎉 2 Weeks FREE Trial

@@ -169,8 +169,8 @@ export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
               <Sprout className="w-8 h-8" />
             </div>
           </div>
-          <CardTitle className="text-3xl font-bold">AgroIntel</CardTitle>
-          <p className="text-green-100 text-lg">Smart Farming Intelligence Platform</p>
+          <CardTitle className="text-3xl font-bold">SproutOS</CardTitle>
+          <p className="text-green-100 text-lg">Smart Growing Operating System</p>
         </CardHeader>
         
         <CardContent className="p-4 md:p-8">
