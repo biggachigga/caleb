@@ -45,6 +45,10 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Test route to verify API routing works
+  app.get("/api/test", (req, res) => {
+    res.json({ message: "API routes are working!", timestamp: new Date().toISOString() });
+  });
   
   // Firewall monitoring and admin routes
   app.get('/api/admin/firewall/status', apiRateLimit, (req, res) => {
@@ -244,7 +248,100 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // Crop Advisory endpoint
+  // Crop Advisory endpoint (dual routes for compatibility)
+  app.post("/api/crop-advisor", async (req, res) => {
+    try {
+      console.log('Crop advisor endpoint hit with body:', req.body);
+      res.setHeader('Content-Type', 'application/json');
+      
+      const validatedData = insertCropAdvisorySchema.parse(req.body);
+      console.log('Validated data:', validatedData);
+      
+      // Check if user has premium subscription
+      const isPremium = req.body.isPremium || false;
+      
+      try {
+        // Get AI recommendation with premium model if available
+        const recommendation = await getCropAdvice({
+          cropType: validatedData.cropType,
+          soilType: validatedData.soilType || undefined,
+          fieldSize: validatedData.fieldSize || undefined,
+          gardenSize: validatedData.gardenSize || undefined,
+          userType: validatedData.fieldSize !== undefined ? 'commercial' : 'home', // Detect user type from field presence
+          farmType: req.body.farmType || 'general', // Include specific farm type
+          location: typeof validatedData.conditions === 'object' && validatedData.conditions ? (validatedData.conditions as any).location : undefined,
+          isPremium: isPremium
+        });
+        console.log('AI recommendation received');
+
+        // Save to storage
+        const advisory = await storage.createCropAdvisory({
+          ...validatedData,
+          recommendation
+        } as any);
+
+        console.log('Advisory saved to storage');
+        res.json(advisory);
+      } catch (aiError: any) {
+        console.error('AI service error:', aiError);
+        
+        // Provide fallback response
+        const fallbackRecommendation = `Based on growing ${validatedData.cropType} in ${validatedData.gardenSize || 'your space'}, here are some general recommendations:
+
+🌱 **Getting Started**: Choose a sunny location with well-draining soil
+⏰ **Best Timing**: Plant after the last frost in your area
+🌿 **Soil Prep**: Add compost or organic matter to improve soil quality
+💡 **Care Tips**: Water consistently but avoid overwatering
+⚠️ **Watch For**: Common pests and diseases in your area
+🏡 **Success Tips**: Start with quality seeds or seedlings from trusted sources
+
+*Note: This is a general guide. For personalized AI analysis, please ensure proper API configuration.*`;
+
+        const advisory = await storage.createCropAdvisory({
+          ...validatedData,
+          recommendation: fallbackRecommendation
+        } as any);
+
+        res.json(advisory);
+      }
+    } catch (error: any) {
+      console.error("Crop advisor error:", error);
+      
+      // Handle OpenAI quota exceeded with demo response
+      if (error.status === 429 || error.code === 'insufficient_quota') {
+        const demoAdvice = `Demo Response for ${req.body.cropType || 'your crop'}:
+
+Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key recommendations:
+
+🌱 **Planting**: Plant ${req.body.cropType || 'crops'} in well-draining soil with 6-8 hours of sunlight daily.
+
+💧 **Watering**: Water deeply 2-3 times per week, keeping soil consistently moist but not waterlogged.
+
+🌿 **Fertilizing**: Use balanced fertilizer (10-10-10) monthly during growing season.
+
+⚠️ **Common Issues**: Watch for pests and diseases. Remove affected leaves immediately.
+
+📅 **Timeline**: Expect harvest in 70-90 days from planting date.
+
+*This is a demo response. For full AI analysis, premium subscription required.*`;
+
+        try {
+          const advisory = await storage.createCropAdvisory({
+            ...req.body,
+            recommendation: demoAdvice
+          });
+          return res.json(advisory);
+        } catch (dbError) {
+          console.error("Database error:", dbError);
+        }
+      }
+      
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to generate crop advice" 
+      });
+    }
+  });
+
   app.post("/api/crop-advisory", async (req, res) => {
     try {
       console.log('Crop advisory endpoint hit with body:', req.body);
@@ -485,6 +582,37 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
   });
 
   app.get("/api/expenses/:userId/:month/:year", async (req, res) => {
+    try {
+      const month = parseInt(req.params.month);
+      const year = parseInt(req.params.year);
+      const expenses = await storage.getExpensesByUserAndMonth(req.params.userId, month, year);
+      res.json(expenses);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch monthly expenses" });
+    }
+  });
+
+  // Expense tracker endpoints (dual routes for compatibility)
+  app.post("/api/expense-tracker", async (req, res) => {
+    try {
+      const validatedData = insertExpenseSchema.parse(req.body);
+      const expense = await storage.createExpense(validatedData);
+      res.json(expense);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid expense data" });
+    }
+  });
+
+  app.get("/api/expense-tracker/:userId", async (req, res) => {
+    try {
+      const expenses = await storage.getExpensesByUser(req.params.userId);
+      res.json(expenses);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch expenses" });
+    }
+  });
+
+  app.get("/api/expense-tracker/:userId/:month/:year", async (req, res) => {
     try {
       const month = parseInt(req.params.month);
       const year = parseInt(req.params.year);

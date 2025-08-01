@@ -83,20 +83,15 @@ export default function SettingsPage() {
   }, [currentUser]);
 
   const handleSaveChanges = async () => {
-    console.log('handleSaveChanges called with formData:', formData);
-    console.log('currentUser before update:', currentUser);
-    
     setIsLoading(true);
     try {
-      const result = await updateUserPreferences(formData);
-      console.log('updateUserPreferences result:', result);
+      await updateUserPreferences(formData);
       
       toast({
         title: "Settings Updated",
         description: "Your profile information has been saved successfully.",
       });
     } catch (error) {
-      console.error('Settings save error:', error);
       toast({
         title: "Update Failed",
         description: "Unable to save changes. Please try again.",
