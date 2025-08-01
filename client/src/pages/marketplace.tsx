@@ -6,11 +6,13 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, Plus, Search, Filter, MapPin, Calendar, DollarSign, Loader2, Tractor, Upload, X, Camera } from "lucide-react";
+import { ShoppingCart, Plus, Search, Filter, MapPin, Calendar, DollarSign, Loader2, Tractor, Upload, X, Camera, Map } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { MarketplaceMap } from "@/components/marketplace-map";
+import { useMicroInteractions } from "@/hooks/useMicroInteractions";
 
 interface MarketplaceItem {
   id: string;
@@ -36,6 +38,10 @@ export default function Marketplace() {
   const [locationFilter, setLocationFilter] = useState("");
   const [conditionFilter, setConditionFilter] = useState("");
   const [showFilters, setShowFilters] = useState(false);
+  const [showMap, setShowMap] = useState(false);
+  const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | undefined>();
+  
+  const { buttonClickAnimation, refreshAnimation } = useMicroInteractions();
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -50,6 +56,23 @@ export default function Marketplace() {
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Get user location for distance calculations
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation({
+            lat: position.coords.latitude,
+            lng: position.coords.longitude
+          });
+        },
+        (error) => {
+          console.log('Location access denied:', error);
+        }
+      );
+    }
+  }, []);
 
   useEffect(() => {
     const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
@@ -328,6 +351,18 @@ export default function Marketplace() {
               ))}
             </SelectContent>
           </Select>
+          <Button
+            id="map-toggle-btn"
+            variant={showMap ? "default" : "outline"}
+            onClick={() => {
+              buttonClickAnimation('map-toggle-btn');
+              setShowMap(!showMap);
+            }}
+            className="w-full md:w-auto"
+          >
+            <Map className="w-4 h-4 mr-2" />
+            {showMap ? 'List View' : 'Map View'}
+          </Button>
         </div>
 
         {/* Add Item Form */}
@@ -530,8 +565,28 @@ export default function Marketplace() {
           </Card>
         )}
 
+        {/* Map View */}
+        {showMap && !error && !isLoading && (
+          <div className="mb-6">
+            <MarketplaceMap 
+              items={filteredItems.map(item => ({
+                ...item,
+                seller: { name: item.seller, rating: 4.5 },
+                coordinates: { 
+                  lat: 40.7128 + Math.random() * 0.1 - 0.05, 
+                  lng: -74.0060 + Math.random() * 0.1 - 0.05 
+                }
+              }))}
+              userLocation={userLocation}
+              onItemSelect={(item) => {
+                console.log('Selected item:', item);
+              }}
+            />
+          </div>
+        )}
+
         {/* Marketplace Items */}
-        {!error && !isLoading && (
+        {!showMap && !error && !isLoading && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredItems.length === 0 ? (
               <div className="col-span-full text-center py-12">
@@ -558,7 +613,7 @@ export default function Marketplace() {
               </div>
             ) : (
               filteredItems.map((item) => (
-                <Card key={item.id} className="hover:shadow-xl transition-all border-2 border-gray-200 hover:border-green-300">
+                <Card key={item.id} className="hover:shadow-xl transition-all border-2 border-gray-200 hover:border-green-300 card-animate">
                   <CardContent className="p-0">
                     {item.images && item.images.length > 0 ? (
                       <div className="relative h-48 overflow-hidden">

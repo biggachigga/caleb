@@ -2,18 +2,30 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tractor, Home, Sprout, DollarSign, CloudRain, AlertTriangle, Plus, TrendingUp, Settings, LogOut, User } from "lucide-react";
+import { Tractor, Home, Sprout, DollarSign, CloudRain, AlertTriangle, Plus, TrendingUp, Settings, LogOut, User, Crown } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
 import CropAdvisoryForm from "@/components/crop-advisor-form";
 import FarmTypeSelection from "@/components/farm-type-selection";
 import { useLocation } from "wouter";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
+import { useNotifications } from "@/hooks/useNotifications";
+import { useDataSync } from "@/hooks/useDataSync";
+import { useAppUpdates } from "@/hooks/useAppUpdates";
+import { useSeamlessUpdates } from "@/hooks/useSeamlessUpdates";
+import { useMicroInteractions } from "@/hooks/useMicroInteractions";
 
 export default function HomePage() {
   const [farmType, setFarmType] = useState<'grain-crop' | 'vegetable-crop' | 'fruit-crop' | 'specialty-crop' | 'livestock' | 'dairy' | 'orchard' | 'vineyard' | 'aquaculture' | 'greenhouse' | 'mixed' | 'organic' | 'permaculture' | 'ranch' | 'home' | 'household'>('grain-crop');
   const [showFarmTypeSelection, setShowFarmTypeSelection] = useState(false);
   const [, setLocation] = useLocation();
+  
+  // Core hooks
   const { currentUser, trackActivity, getPersonalizedRecommendations, logout } = useUserPreferences();
+  const { unreadCount } = useNotifications();
+  const { isSyncing, lastSync, syncData } = useDataSync();
+  const { updateAvailable, installUpdate } = useAppUpdates();
+  const { updateAvailable: seamlessUpdateAvailable, installUpdate: installSeamlessUpdate } = useSeamlessUpdates();
+  const { buttonClickAnimation, refreshAnimation, cardHoverAnimation } = useMicroInteractions();
 
   useEffect(() => {
     const savedType = localStorage.getItem('agroai_farm_type') as 'grain-crop' | 'vegetable-crop' | 'fruit-crop' | 'specialty-crop' | 'livestock' | 'dairy' | 'orchard' | 'vineyard' | 'aquaculture' | 'greenhouse' | 'mixed' | 'organic' | 'permaculture' | 'ranch' | 'home' | 'household' | null;

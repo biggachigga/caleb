@@ -6,9 +6,12 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Sprout, Mail, Lock, User, MapPin, Phone } from "lucide-react";
+import { Sprout, Mail, Lock, User, MapPin, Phone, Globe } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { LanguageSelector } from "@/components/language-selector";
+import { useLanguageSelection } from "@/hooks/useLanguageSelection";
+import { useMicroInteractions } from "@/hooks/useMicroInteractions";
 
 interface AuthScreenProps {
   onAuthSuccess: (userData: any) => void;
@@ -17,7 +20,10 @@ interface AuthScreenProps {
 export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
   const [activeTab, setActiveTab] = useState("signup");
   const [isLoading, setIsLoading] = useState(false);
+  const [showLanguageSelector, setShowLanguageSelector] = useState(false);
   const { toast } = useToast();
+  const { selectedLanguage, getTranslation } = useLanguageSelection();
+  const { buttonClickAnimation, successAnimation } = useMicroInteractions();
 
   // Login form state
   const [loginData, setLoginData] = useState({

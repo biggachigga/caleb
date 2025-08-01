@@ -11,6 +11,9 @@ import { useToast } from "@/hooks/use-toast";
 import BottomNavigation from "@/components/bottom-navigation";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 import PremiumLockModal from "@/components/premium-lock-modal";
+import { useAIMemory } from "@/hooks/useAIMemory";
+import { useLanguageSelection } from "@/hooks/useLanguageSelection";
+import { useMicroInteractions } from "@/hooks/useMicroInteractions";
 
 interface ChatMessage {
   id: string;
@@ -30,6 +33,16 @@ export default function CropAdvisor() {
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const isUserPremium = isPremiumUser();
   const userMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' || 'home';
+  
+  // New hooks for AI memory and language support
+  const { 
+    saveConversation, 
+    getPersonalizedPrompt, 
+    getConversationHistory,
+    extractTopics 
+  } = useAIMemory();
+  const { getAILanguagePrompt, getTranslation } = useLanguageSelection();
+  const { chatOpenAnimation, buttonClickAnimation } = useMicroInteractions();
   
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
