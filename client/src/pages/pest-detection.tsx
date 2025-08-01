@@ -22,21 +22,39 @@ export default function PestDetection() {
 
   const detectionMutation = useMutation({
     mutationFn: async (file: File) => {
+      console.log('Starting image analysis with file:', file.name, file.type, file.size);
+      
+      // Validate file before sending
+      if (!file) {
+        throw new Error('No file selected');
+      }
+      
+      if (file.size > 10 * 1024 * 1024) {
+        throw new Error('Image file is too large. Please select an image under 10MB.');
+      }
+
       const formData = new FormData();
       formData.append('image', file);
       formData.append('userId', 'demo-user');
+      formData.append('isPremium', 'false'); // Add premium status
+
+      console.log('Sending FormData to /api/pest-detection');
 
       const response = await fetch('/api/pest-detection', {
         method: 'POST',
         body: formData,
       });
 
+      console.log('Response status:', response.status);
+
       if (!response.ok) {
-        const error = await response.json();
+        const error = await response.json().catch(() => ({ message: `Server error: ${response.status}` }));
         throw new Error(error.message || 'Failed to analyze image');
       }
 
-      return response.json();
+      const result = await response.json();
+      console.log('Analysis result:', result);
+      return result;
     },
     onSuccess: (data) => {
       setResult(data);
@@ -57,6 +75,15 @@ export default function PestDetection() {
   });
 
   const handleImageCapture = (file: File) => {
+    console.log('Handling image capture:', file);
+    if (!file) {
+      toast({
+        title: "No Image Selected",
+        description: "Please select an image to analyze.",
+        variant: "destructive",
+      });
+      return;
+    }
     detectionMutation.mutate(file);
   };
 

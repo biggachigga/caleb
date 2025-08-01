@@ -33,17 +33,35 @@ export default function CameraCapture({ onImageCapture, onClose }: CameraCapture
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      // Validate file type
+      const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/heic', 'image/heif'];
+      if (!validTypes.includes(file.type) && !file.name.toLowerCase().match(/\.(jpg|jpeg|png|gif|webp|heic|heif)$/)) {
+        setCameraError('Please select a valid image file (JPG, PNG, GIF, WebP, HEIC)');
+        return;
+      }
+
+      // Validate file size (10MB max)
+      if (file.size > 10 * 1024 * 1024) {
+        setCameraError('Image file is too large. Please select an image under 10MB.');
+        return;
+      }
+
+      setCameraError(null);
+      
       // Show preview first
       const reader = new FileReader();
       reader.onload = (e) => {
         setCapturedImage(e.target?.result as string);
+      };
+      reader.onerror = () => {
+        setCameraError('Error reading the image file. Please try another image.');
       };
       reader.readAsDataURL(file);
       
       // Store file for later analysis
       setSelectedFile(file);
       
-      // Reset input
+      // Reset input for next selection
       event.target.value = '';
     }
   };
@@ -156,7 +174,12 @@ export default function CameraCapture({ onImageCapture, onClose }: CameraCapture
                   <Button 
                     onClick={() => {
                       setCameraError(null);
-                      fileInputRef.current?.click();
+                      console.log('Upload button clicked'); // Debug log
+                      if (fileInputRef.current) {
+                        fileInputRef.current.click();
+                      } else {
+                        console.error('File input ref not found');
+                      }
                     }}
                     variant="outline"
                   >
@@ -173,9 +196,11 @@ export default function CameraCapture({ onImageCapture, onClose }: CameraCapture
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*"
+              accept="image/*,image/heic,image/heif,.jpg,.jpeg,.png,.gif,.webp"
               onChange={handleFileUpload}
               className="hidden"
+              capture="environment"
+              multiple={false}
             />
             <canvas ref={canvasRef} className="hidden" />
           </div>
