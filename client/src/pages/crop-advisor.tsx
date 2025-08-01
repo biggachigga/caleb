@@ -26,6 +26,7 @@ interface CropChatRequest {
   messages: ChatMessage[];
   userId: string;
   userType: 'commercial' | 'home';
+  farmType?: string;
 }
 
 export default function CropAdvisor() {
@@ -145,7 +146,8 @@ export default function CropAdvisor() {
     chatMutation.mutate({
       messages: [...messages, userMessage],
       userId: 'demo-user',
-      userType: userMode
+      userType: userMode,
+      farmType: localStorage.getItem('sproutos_farm_type') || 'general'
     });
   };
 

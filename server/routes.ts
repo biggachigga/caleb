@@ -222,6 +222,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         username,
         email,
         password,
+        userType: 'home', // Default to home user
         isEmailVerified: false,
         emailVerificationCode: verificationCode,
         verificationCodeExpiry,
@@ -377,8 +378,9 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
       
       try {
         console.log('Analyzing image with AI...');
-        // Analyze image with AI (premium gets faster DeepSeek R1 model)
-        const analysis = await analyzePestImage(base64Image, isPremium);
+        // Include farm type context in pest analysis
+        const farmType = req.body.farmType || 'general';
+        const analysis = await analyzePestImage(base64Image, isPremium, farmType);
         console.log('AI analysis result:', analysis);
         
         // Save detection result (clean data for Firestore)
@@ -495,11 +497,11 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
   // Budget insights endpoint - Enhanced with real AI analysis
   app.post("/api/budget-insights", async (req, res) => {
     try {
-      const { expenses, isPremium } = req.body;
-      console.log(`Processing budget insights request: ${expenses?.length} expenses, premium: ${isPremium}`);
+      const { expenses, isPremium, farmType } = req.body;
+      console.log(`Processing budget insights request: ${expenses?.length} expenses, premium: ${isPremium}, farm type: ${farmType}`);
       
       // Premium users get faster insights with DeepSeek R1 model
-      const insights = await generateBudgetInsights(expenses, isPremium || false);
+      const insights = await generateBudgetInsights(expenses, isPremium || false, farmType || 'general');
       res.json({ insights });
     } catch (error) {
       console.error("Budget insights error:", error);
@@ -510,10 +512,10 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
   // Weather insights endpoint - New AI-powered feature
   app.post("/api/weather-insights", async (req, res) => {
     try {
-      const { weatherData, location, isPremium } = req.body;
-      console.log(`Generating AI weather insights for ${location}`);
+      const { weatherData, location, isPremium, farmType } = req.body;
+      console.log(`Generating AI weather insights for ${location}, farm type: ${farmType}`);
       
-      const insights = await generateWeatherInsights(weatherData, location, isPremium || false);
+      const insights = await generateWeatherInsights(weatherData, location, isPremium || false, farmType || 'general');
       res.json({ insights });
     } catch (error) {
       console.error("Weather insights error:", error);
@@ -524,10 +526,10 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
   // Marketplace recommendations endpoint - New AI-powered feature
   app.post("/api/marketplace-recommendations", async (req, res) => {
     try {
-      const { userProfile, isPremium } = req.body;
-      console.log(`Generating AI marketplace recommendations for user`);
+      const { userProfile, isPremium, farmType } = req.body;
+      console.log(`Generating AI marketplace recommendations for user, farm type: ${farmType}`);
       
-      const recommendations = await generateMarketplaceRecommendations(userProfile, isPremium || false);
+      const recommendations = await generateMarketplaceRecommendations(userProfile, isPremium || false, farmType || 'general');
       res.json({ recommendations });
     } catch (error) {
       console.error("Marketplace recommendations error:", error);
@@ -840,7 +842,7 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
   // Crop chat endpoint
   app.post("/api/chat/crop-advice", async (req, res) => {
     try {
-      const { messages, userId, userType } = req.body;
+      const { messages, userId, userType, farmType } = req.body;
       
       // Get the last user message
       const lastMessage = messages[messages.length - 1];
@@ -850,7 +852,7 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
 
       // Import getCropChatResponse dynamically to avoid build errors
       const { getCropChatResponse } = await import("./services/crop-chat");
-      const response = await getCropChatResponse(lastMessage.content, userType, messages);
+      const response = await getCropChatResponse(lastMessage.content, userType, messages, farmType || 'general');
       
       res.json({ response });
     } catch (error: any) {

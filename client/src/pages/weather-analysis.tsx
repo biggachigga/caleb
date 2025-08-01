@@ -122,6 +122,7 @@ export default function WeatherAnalysis() {
       cropType: formData.cropType === 'other' ? formData.customCrop : formData.cropType,
       location: formData.location || "General Region",
       userType: userMode,
+      farmType: localStorage.getItem('sproutos_farm_type') || 'general',
     });
   };
 

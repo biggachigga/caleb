@@ -146,7 +146,7 @@ You've got this! ${request.cropType} is forgiving and you're going to do great. 
   }
 }
 
-export async function analyzePestImage(base64Image: string, isPremium: boolean = false): Promise<PestDetectionResult> {
+export async function analyzePestImage(base64Image: string, isPremium: boolean = false, farmType: string = 'general'): Promise<PestDetectionResult> {
   try {
     // Use OpenAI for image analysis since DeepSeek doesn't support vision
     console.log("Using OpenAI GPT-4 Vision for real pest analysis");
@@ -162,7 +162,7 @@ export async function analyzePestImage(base64Image: string, isPremium: boolean =
         messages: [
           {
             role: "system",
-            content: `You are an expert agricultural botanist and plant pathologist. Analyze the uploaded plant image and provide a detailed pest/disease assessment. Respond with JSON in this exact format:
+            content: `You are an expert agricultural botanist and plant pathologist specializing in ${farmType} operations. Analyze the uploaded plant image and provide a detailed pest/disease assessment tailored for ${farmType} farming. Respond with JSON in this exact format:
 
 {
   "detection": "specific pest or disease name, or 'Healthy Plant' if no issues",
@@ -295,7 +295,7 @@ function getIntelligentFallbackAnalysis(base64Image: string): PestDetectionResul
 }
 
 // Weather Analysis with AI Insights
-export async function generateWeatherInsights(weatherData: any, location: string, isPremium: boolean = false): Promise<string> {
+export async function generateWeatherInsights(weatherData: any, location: string, isPremium: boolean = false, farmType: string = 'general'): Promise<string> {
   try {
     console.log(`Generating ${isPremium ? 'premium' : 'standard'} AI weather insights for ${location}`);
     
@@ -307,7 +307,7 @@ export async function generateWeatherInsights(weatherData: any, location: string
       messages: [
         {
           role: "system",
-          content: `You are an experienced agricultural meteorologist and farming advisor. Analyze weather data and provide specific farming insights and recommendations.
+          content: `You are an experienced agricultural meteorologist and farming advisor specializing in ${farmType} operations. Analyze weather data and provide specific farming insights and recommendations tailored for ${farmType} farming.
 
 Write in a friendly, conversational tone like you're advising a fellow farmer. Use practical language and focus on actionable advice.`
         },
@@ -365,7 +365,7 @@ ${windSpeed > 15 ? "• Strong winds - stake tall plants and protect young seedl
 }
 
 // Marketplace AI Recommendations
-export async function generateMarketplaceRecommendations(userProfile: any, isPremium: boolean = false): Promise<any[]> {
+export async function generateMarketplaceRecommendations(userProfile: any, isPremium: boolean = false, farmType: string = 'general'): Promise<any[]> {
   try {
     console.log(`Generating ${isPremium ? 'premium' : 'standard'} AI marketplace recommendations`);
     
@@ -377,7 +377,7 @@ export async function generateMarketplaceRecommendations(userProfile: any, isPre
       messages: [
         {
           role: "system",
-          content: `You are an agricultural equipment and supply expert. Based on user profiles, recommend relevant marketplace items.
+          content: `You are an agricultural equipment and supply expert specializing in ${farmType} operations. Based on user profiles, recommend relevant marketplace items specifically for ${farmType} farming.
 
 Respond with JSON array in this format:
 {
@@ -461,7 +461,7 @@ function generateMarketplaceFallback(userProfile: any): any[] {
   return recommendations;
 }
 
-export async function generateBudgetInsights(expenses: Array<{category: string, amount: number}>, isPremium: boolean = false): Promise<BudgetInsight[]> {
+export async function generateBudgetInsights(expenses: Array<{category: string, amount: number}>, isPremium: boolean = false, farmType: string = 'general'): Promise<BudgetInsight[]> {
   try {
     console.log(`Generating ${isPremium ? 'premium' : 'standard'} AI budget insights for ${expenses.length} expenses`);
     
@@ -480,7 +480,7 @@ export async function generateBudgetInsights(expenses: Array<{category: string, 
       messages: [
         {
           role: "system",
-          content: `You are an expert agricultural financial advisor with 20+ years experience. Analyze farm expense data and provide specific, actionable insights.
+          content: `You are an expert agricultural financial advisor with 20+ years experience specializing in ${farmType} operations. Analyze farm expense data and provide specific, actionable insights tailored for ${farmType} farming.
 
 Respond with JSON in this exact format:
 {

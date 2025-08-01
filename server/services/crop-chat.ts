@@ -32,7 +32,8 @@ interface ChatMessage {
 export async function getCropChatResponse(
   userMessage: string, 
   userType: 'commercial' | 'home',
-  conversationHistory: ChatMessage[] = []
+  conversationHistory: ChatMessage[] = [],
+  farmType: string = 'general'
 ): Promise<string> {
   try {
     // Build conversation context
@@ -41,8 +42,33 @@ export async function getCropChatResponse(
       content: msg.content
     }));
 
+    // Get farm type specific context
+    const getFarmTypeContext = (farmType: string) => {
+      const contexts = {
+        'grain-crop': 'grain crop farming (corn, wheat, soybeans, rice)',
+        'vegetable-crop': 'vegetable farming (tomatoes, lettuce, peppers, carrots)',
+        'fruit-crop': 'fruit crop farming (berries, melons, orchard fruits)',
+        'specialty-crop': 'specialty crop farming (herbs, flowers, medicinal plants)',
+        'livestock': 'livestock farming operations',
+        'dairy': 'dairy farming operations',
+        'orchard': 'orchard management and tree fruit production',
+        'vineyard': 'vineyard management and grape production',
+        'aquaculture': 'aquaculture and fish farming operations',
+        'greenhouse': 'greenhouse operations and controlled environment agriculture',
+        'ranch': 'ranch management and cattle operations',
+        'mixed': 'mixed farming operations combining crops and livestock',
+        'organic': 'organic farming practices and certification',
+        'permaculture': 'permaculture design and sustainable agriculture',
+        'home': 'home gardening and small-scale growing',
+        'household': 'household plant care and indoor growing'
+      };
+      return contexts[farmType as keyof typeof contexts] || 'general farming';
+    };
+
+    const farmTypeContext = getFarmTypeContext(farmType);
+
     const systemPrompt = userType === 'commercial' 
-      ? `You're a friendly, experienced farmer who loves helping other farmers succeed. Use simple, everyday language like you're talking to a neighbor over coffee.
+      ? `You're a friendly, experienced farmer who specializes in ${farmTypeContext} and loves helping other farmers succeed. Use simple, everyday language like you're talking to a neighbor over coffee.
 
 ALWAYS follow this format for better understanding:
 
@@ -57,7 +83,7 @@ ALWAYS follow this format for better understanding:
 **Bottom Line:** End with an encouraging summary.
 
 Keep paragraphs SHORT (2-3 sentences max). Use words like "I've found that...", "What works for me is...", "You'll want to..." Make it feel like friendly advice, not a textbook.`
-      : `You're a friendly gardening neighbor who loves helping people grow amazing plants. Talk like you're chatting over the fence, using simple words that anyone can understand.
+      : `You're a friendly gardening neighbor who specializes in ${farmTypeContext} and loves helping people grow amazing plants. Talk like you're chatting over the fence, using simple words that anyone can understand.
 
 ALWAYS follow this format for clarity:
 

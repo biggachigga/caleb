@@ -39,6 +39,7 @@ export default function PestDetection() {
       formData.append('image', file);
       formData.append('userId', 'demo-user');
       formData.append('isPremium', 'false'); // Add premium status
+      formData.append('farmType', localStorage.getItem('sproutos_farm_type') || 'general'); // Add farm type context
 
       console.log('Sending FormData to /api/pest-detection');
 

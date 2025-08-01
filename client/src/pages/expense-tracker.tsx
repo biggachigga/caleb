@@ -78,7 +78,10 @@ export default function ExpenseTracker() {
   // Generate insights mutation
   const insightsMutation = useMutation({
     mutationFn: async (expenseData: Array<{category: string, amount: number}>) => {
-      const response = await apiRequest("POST", "/api/budget-insights", { expenses: expenseData });
+      const response = await apiRequest("POST", "/api/budget-insights", { 
+        expenses: expenseData,
+        farmType: localStorage.getItem('sproutos_farm_type') || 'general'
+      });
       return response.json();
     },
   });
