@@ -159,8 +159,8 @@ function App() {
   const handleModeSelect = (mode: 'commercial' | 'home') => {
     setUserMode(mode);
     setShowModeSelection(false);
-    localStorage.setItem('agroai_mode', mode);
-    localStorage.setItem('agroai_onboarding_complete', 'true');
+    localStorage.setItem('sproutos_mode', mode);
+    localStorage.setItem('sproutos_onboarding_complete', 'true');
   };
 
   return (

@@ -18,7 +18,7 @@ export function useNotifications() {
 
   // Load notifications from localStorage
   useEffect(() => {
-    const stored = localStorage.getItem('agrointel-notifications');
+    const stored = localStorage.getItem('sproutos_notifications');
     if (stored) {
       const parsedNotifications = JSON.parse(stored).map((n: any) => ({
         ...n,
@@ -31,7 +31,7 @@ export function useNotifications() {
 
   // Save notifications to localStorage
   const saveNotifications = (newNotifications: Notification[]) => {
-    localStorage.setItem('agrointel-notifications', JSON.stringify(newNotifications));
+    localStorage.setItem('sproutos_notifications', JSON.stringify(newNotifications));
     setNotifications(newNotifications);
     setUnreadCount(newNotifications.filter(n => !n.read).length);
   };

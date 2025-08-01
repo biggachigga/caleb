@@ -284,8 +284,8 @@ export function useUserPreferences() {
     setCurrentUser(null);
     localStorage.removeItem('sproutos_current_user');
     localStorage.removeItem('sproutos_logged_in');
-    localStorage.removeItem('agroai_mode');
-    localStorage.removeItem('agroai_onboarding_complete');
+    localStorage.removeItem('sproutos_mode');
+    localStorage.removeItem('sproutos_onboarding_complete');
     // Force page reload to restart onboarding flow
     window.location.reload();
   }, []);

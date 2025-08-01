@@ -154,9 +154,9 @@ export function useAppUpdates() {
     try {
       // Clear old cache data
       const keysToClean = [
-        'agrointel-temp-data',
-        'agrointel-cache',
-        'agrointel-old-logs'
+        'sproutos_temp_data',
+        'sproutos_cache',
+        'sproutos_old_logs'
       ];
       
       keysToClean.forEach(key => {
@@ -164,10 +164,10 @@ export function useAppUpdates() {
       });
 
       // Clean up old notifications (keep only last 50)
-      const notifications = JSON.parse(localStorage.getItem('agrointel-notifications') || '[]');
+      const notifications = JSON.parse(localStorage.getItem('sproutos_notifications') || '[]');
       if (notifications.length > 50) {
         const trimmed = notifications.slice(0, 50);
-        localStorage.setItem('agrointel-notifications', JSON.stringify(trimmed));
+        localStorage.setItem('sproutos_notifications', JSON.stringify(trimmed));
       }
 
       // Simulate maintenance tasks

@@ -28,7 +28,7 @@ export default function HomePage() {
   const { unreadCount, generateCropReminder, generateWeatherAlert } = useNotifications();
   
   // Get farm type from localStorage 
-  const farmType = localStorage.getItem('agroai_farm_type') || 'home';
+  const farmType = localStorage.getItem('sproutos_farm_type') || 'home';
 
   const isCommercial = farmType && !['home', 'household'].includes(farmType);
 
@@ -62,17 +62,19 @@ export default function HomePage() {
       <header className="bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-xl">
         <div className="container mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
-            {/* Enhanced Logo */}
+            {/* SproutOS Logo with Sun */}
             <div className="flex items-center gap-4">
               <div className="relative">
-                <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-xl flex items-center justify-center shadow-lg transform rotate-12 hover:rotate-0 transition-transform duration-300">
-                  <Tractor className="w-7 h-7 text-white" />
+                <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg">
+                  <Sprout className="w-7 h-7 text-white" />
                 </div>
-                <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-400 rounded-full animate-pulse"></div>
+                <div className="absolute -top-1 -right-1 w-6 h-6 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
+                  <span className="text-xs">☀️</span>
+                </div>
               </div>
               <div>
                 <h1 className="text-2xl font-bold">SproutOS</h1>
-                <p className="text-green-100 text-sm">Smart Farming Assistant</p>
+                <p className="text-green-100 text-sm">Smart Growing Operating System</p>
               </div>
             </div>
             

@@ -16,7 +16,7 @@ export default function ModeSelection({ onModeSelect }: ModeSelectionProps) {
               <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z"/>
             </svg>
           </div>
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">Welcome to AgroAI</h2>
+          <h2 className="text-2xl font-bold text-gray-800 mb-2">Welcome to SproutOS</h2>
           <p className="text-gray-600">Choose your farming type to get personalized advice</p>
         </div>
         
