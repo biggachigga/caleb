@@ -106,15 +106,45 @@ Focus on farming-specific financial advice including:
       }
     ], isPremium);
 
-    // Parse the JSON response
-    const advice = JSON.parse(response);
-    
-    // Validate the response structure
-    if (!advice.budgetRecommendation || !advice.savingsStrategy || !advice.monthlyPlan) {
-      throw new Error('Invalid response structure from AI service');
+    // Parse the JSON response - handle markdown formatting
+    let parsedAdvice;
+    try {
+      // Clean up response - remove markdown code blocks if present
+      let cleanResponse = response.trim();
+      if (cleanResponse.startsWith('```json')) {
+        cleanResponse = cleanResponse.replace(/```json\s*/, '').replace(/```\s*$/, '');
+      } else if (cleanResponse.startsWith('```')) {
+        cleanResponse = cleanResponse.replace(/```\s*/, '').replace(/```\s*$/, '');
+      }
+      
+      parsedAdvice = JSON.parse(cleanResponse);
+      
+      // Validate the response structure
+      if (!parsedAdvice.budgetRecommendation || !parsedAdvice.savingsStrategy || !parsedAdvice.monthlyPlan) {
+        throw new Error('Invalid response structure from AI service');
+      }
+    } catch (parseError) {
+      console.error('JSON parsing error:', parseError);
+      console.error('Raw AI response:', response);
+      
+      // Provide structured fallback advice
+      parsedAdvice = {
+        budgetRecommendation: `Based on your ${plan.farmType} operation, focus on tracking expenses and building cash reserves. Current savings rate: ${savingsRate.toFixed(1)}%.`,
+        savingsStrategy: `Aim to save $${Math.min(surplus * 0.4, plan.monthlyBudget).toFixed(2)} monthly from your $${surplus.toFixed(2)} surplus.`,
+        investmentAdvice: `With ${plan.riskTolerance} risk tolerance, consider ${plan.riskTolerance === 'high' ? 'growth investments' : plan.riskTolerance === 'medium' ? 'balanced portfolio' : 'conservative investments'}.`,
+        riskAssessment: `${plan.farmType === 'commercial' ? 'Commercial farming faces weather and market risks' : 'Home gardening has lower financial risk but consider seasonal variations'}.`,
+        monthlyPlan: {
+          income: plan.currentIncome,
+          expenses: plan.expectedExpenses,
+          savings: Math.min(surplus * 0.4, plan.monthlyBudget),
+          emergency: Math.max(plan.expectedExpenses * 0.1, 100),
+          investment: Math.max(surplus * 0.3, 0)
+        },
+        priority: surplus < 0 ? 'high' : surplus > plan.monthlyBudget ? 'low' : 'medium'
+      };
     }
 
-    return advice;
+    return parsedAdvice;
   } catch (error) {
     console.error('Financial advice generation error:', error);
     
