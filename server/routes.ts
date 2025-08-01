@@ -550,7 +550,7 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
   });
 
   // Crop chat endpoint
-  app.post("/api/crop-chat", async (req, res) => {
+  app.post("/api/chat/crop-advice", async (req, res) => {
     try {
       const { messages, userId, userType } = req.body;
       

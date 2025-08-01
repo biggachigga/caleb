@@ -29,6 +29,7 @@ export default function CropAdvisor() {
   const { isPremiumUser } = useUserPreferences();
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const isUserPremium = isPremiumUser();
+  const userMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' || 'home';
   
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -71,11 +72,9 @@ export default function CropAdvisor() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const userMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' || 'home';
-
   const chatMutation = useMutation({
     mutationFn: async (data: CropChatRequest) => {
-      const response = await apiRequest("POST", "/api/crop-chat", data);
+      const response = await apiRequest("POST", "/api/chat/crop-advice", data);
       if (!response.ok) throw new Error('Failed to get response');
       return response.json();
     },
