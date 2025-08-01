@@ -28,6 +28,12 @@ SproutOS (formerly AgroIntel) is an AI-powered agricultural intelligence platfor
   - Speed limiting with gradual slowdown for excessive requests
   - Suspicious activity logging and monitoring
   - Admin interface for firewall management at /admin/firewall
+- **Application Fixes (January 2025)**: Fixed critical application functionality issues
+  - **Budget Tracker Fix**: Corrected API endpoint routing from `/expenses` to `/expense-tracker` with dual route support
+  - **Month Indexing Fix**: Fixed month filtering bug by converting JavaScript 0-based months to 1-based months for backend compatibility
+  - **API Verification**: Confirmed all CRUD operations work correctly for expense tracking and budget insights
+  - **Route Navigation**: Fixed navigation consistency across all AI application pages
+  - **Auto-Location Enhancement**: Improved weather analysis page with automatic location detection and text box filling
 - **Complete AI Personalization (January 2025)**: Enhanced all AI agents with comprehensive farm type awareness
   - **Universal AI Context**: All AI services now receive and utilize user's specific farm type for targeted advice
   - **Pest Detection AI**: Enhanced to provide farm-type-specific pest identification and treatment recommendations

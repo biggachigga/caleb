@@ -38,6 +38,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/pest-detection" component={PestDetection} />
+      <Route path="/expense-tracker" component={ExpenseTracker} />
       <Route path="/expenses" component={ExpenseTracker} />
       <Route path="/subscription" component={SubscriptionPage} />
       <Route path="/marketplace" component={Marketplace} />
