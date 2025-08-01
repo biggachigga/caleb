@@ -3,9 +3,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 // import { Badge } from "@/components/ui/badge";
-import { TrendingUp, TrendingDown, Minus, RefreshCw, BarChart3, DollarSign, Calendar } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus, RefreshCw, BarChart3, DollarSign, Calendar, ArrowLeft, Home } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { useLocation } from "wouter";
+import BottomNavigation from "@/components/bottom-navigation";
 
 interface CommodityPrice {
   symbol: string;
@@ -31,6 +33,7 @@ interface MarketNews {
 export default function CommodityMarkets() {
   const [selectedCategory, setSelectedCategory] = useState("grains");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [, setLocation] = useLocation();
 
   const { data: commodityData, isLoading, error, refetch } = useQuery({
     queryKey: [`/api/commodity-markets?category=${selectedCategory}`, refreshKey],
@@ -77,29 +80,60 @@ export default function CommodityMarkets() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Commodity Markets</h1>
-          <p className="text-gray-600 mt-1">Real-time agricultural commodity prices and market insights</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button 
-            onClick={handleRefresh} 
-            disabled={isLoading}
-            variant="outline" 
-            size="sm"
-            className="flex items-center gap-2"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-            Refresh
-          </Button>
-          <div className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm flex items-center gap-1">
-            <Calendar className="w-3 h-3" />
-            Live Data
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50 pb-20">
+      {/* Header with Back Navigation */}
+      <header className="bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-xl sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center gap-4">
+            <Button
+              onClick={() => setLocation('/')}
+              variant="ghost"
+              size="sm"
+              className="text-white hover:bg-white/20 p-2"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+            <div className="flex items-center gap-3">
+              <BarChart3 className="w-8 h-8" />
+              <div>
+                <h1 className="text-2xl font-bold">Commodity Markets</h1>
+                <p className="text-green-100 text-sm">Real-time agricultural pricing</p>
+              </div>
+            </div>
+            <div className="ml-auto">
+              <Button
+                onClick={() => setLocation('/')}
+                variant="ghost"
+                size="sm"
+                className="text-white hover:bg-white/20 flex items-center gap-2"
+              >
+                <Home className="w-4 h-4" />
+                Home
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="flex items-center gap-3">
+            <Button 
+              onClick={handleRefresh} 
+              disabled={isLoading}
+              variant="outline" 
+              size="sm"
+              className="flex items-center gap-2"
+            >
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+            <div className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm flex items-center gap-1">
+              <Calendar className="w-3 h-3" />
+              Live Data
+            </div>
+          </div>
+        </div>
 
       <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="w-full">
         <TabsList className="grid w-full grid-cols-2 lg:grid-cols-5 h-auto">
@@ -248,6 +282,10 @@ export default function CommodityMarkets() {
           )}
         </CardContent>
       </Card>
+      </div>
+      
+      {/* Bottom Navigation */}
+      <BottomNavigation />
     </div>
   );
 }
