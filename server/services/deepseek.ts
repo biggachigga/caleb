@@ -26,6 +26,7 @@ export interface CropAdvisoryRequest {
   fieldSize?: number;
   gardenSize?: string;
   userType: 'commercial' | 'home';
+  farmType?: string; // Specific farm type (grain-crop, vegetable-crop, etc.)
   location?: string;
   isPremium?: boolean;
 }
@@ -46,10 +47,35 @@ export interface BudgetInsight {
 
 export async function getCropAdvice(request: CropAdvisoryRequest): Promise<string> {
   try {
-    const prompt = request.userType === 'commercial' 
-      ? `You're chatting with a fellow farmer who runs a ${request.fieldSize}-acre operation and wants to grow ${request.cropType} on their ${request.soilType} soil. They're looking for real-world advice from someone who's been there.
+    // Get farm type specific context
+    const getFarmTypeContext = (farmType: string) => {
+      const contexts = {
+        'grain-crop': 'grain crop farming (corn, wheat, soybeans, rice)',
+        'vegetable-crop': 'vegetable farming (tomatoes, lettuce, peppers, carrots)',
+        'fruit-crop': 'fruit crop farming (berries, melons, orchard fruits)',
+        'specialty-crop': 'specialty crop farming (herbs, flowers, medicinal plants)',
+        'livestock': 'livestock farming operations',
+        'dairy': 'dairy farming operations',
+        'orchard': 'orchard management and tree fruit production',
+        'vineyard': 'vineyard management and grape production',
+        'aquaculture': 'aquaculture and fish farming operations',
+        'greenhouse': 'greenhouse operations and controlled environment agriculture',
+        'ranch': 'ranch management and cattle operations',
+        'mixed': 'mixed farming operations combining crops and livestock',
+        'organic': 'organic farming practices and certification',
+        'permaculture': 'permaculture design and sustainable agriculture',
+        'home': 'home gardening and small-scale growing',
+        'household': 'household plant care and indoor growing'
+      };
+      return contexts[farmType as keyof typeof contexts] || 'general farming';
+    };
 
-Write like you're having a friendly conversation over coffee. Use simple language, short paragraphs, and share your personal experience. Include:
+    const farmTypeContext = getFarmTypeContext(request.farmType || 'general');
+    
+    const prompt = request.userType === 'commercial' 
+      ? `You're chatting with a fellow farmer who specializes in ${farmTypeContext} and runs a ${request.fieldSize}-acre operation. They want to grow ${request.cropType} on their ${request.soilType} soil. They're looking for real-world advice from someone who understands their specific type of farming operation.
+
+Write like you're having a friendly conversation over coffee. Use simple language, short paragraphs, and share your personal experience with ${farmTypeContext}. Include:
 
 🌱 **What You'd Recommend**: Your top crop variety picks for their setup
 ⏰ **Best Timing**: When to plant, tend, and harvest based on what works
@@ -59,18 +85,18 @@ Write like you're having a friendly conversation over coffee. Use simple languag
 💰 **Profit Pointers**: How to maximize their return on investment
 
 Keep it warm, encouraging, and practical. Think "experienced neighbor sharing wisdom" not "textbook explanation."`
-      : `You're helping a friend who wants to grow ${request.cropType} in their ${request.gardenSize} home garden. They're excited but maybe a little nervous about getting started.
+      : `You're helping a fellow gardener who's passionate about ${farmTypeContext} and wants to grow ${request.cropType} in their ${request.gardenSize} space. They're looking for friendly advice from someone who understands their specific gardening setup.
 
-Write like you're giving advice to a good friend. Use encouraging language, keep things simple, and share what really works. Include:
+Write like you're chatting with a neighbor over the fence. Use simple language, short paragraphs, and share your personal gardening experience with ${farmTypeContext}. Include:
 
-🌱 **Perfect for You**: Why ${request.cropType} is a great choice for home growing
-⏰ **When to Start**: Simple timing that takes the guesswork out
-🌿 **Easy First Steps**: Exactly how to prepare and plant, step by step
-💡 **Secret Success Tips**: Little tricks that make a big difference
-⚠️ **Don't Worry About**: Common concerns and how to handle them
-🏡 **Home Garden Magic**: How to make the most of your space
+🌱 **What You'd Recommend**: Your top crop variety picks for their setup
+⏰ **Best Timing**: When to plant, tend, and harvest based on what works
+🌿 **Getting Started Right**: Step-by-step soil prep and planting advice  
+💡 **Your Best Tips**: Insider tricks you've learned over the years
+⚠️ **Watch Out For**: Common mistakes and how to avoid them
+💰 **Profit Pointers**: How to maximize their return on investment
 
-Be warm, encouraging, and make them feel confident they can do this!`;
+Keep it warm, encouraging, and practical. Think "experienced neighbor sharing wisdom" not "textbook explanation."`;
 
     // Use premium DeepSeek R1 model for much faster responses if user has premium
     const client = request.isPremium ? premiumDeepseek : deepseek;

@@ -262,6 +262,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           fieldSize: validatedData.fieldSize || undefined,
           gardenSize: validatedData.gardenSize || undefined,
           userType: validatedData.fieldSize !== undefined ? 'commercial' : 'home', // Detect user type from field presence
+          farmType: req.body.farmType || 'general', // Include specific farm type
           location: typeof validatedData.conditions === 'object' && validatedData.conditions ? (validatedData.conditions as any).location : undefined,
           isPremium: isPremium
         });

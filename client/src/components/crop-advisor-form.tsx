@@ -50,13 +50,22 @@ export default function CropAdvisoryForm({ userMode }: CropAdvisoryFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
+    // Get the selected farm type from localStorage
+    const selectedFarmType = localStorage.getItem('sproutos_farm_type') || 'general';
+    const currentUser = JSON.parse(localStorage.getItem('sproutos_current_user') || '{}');
+    
     const payload = {
       cropType: formData.cropType === 'other' ? formData.customCropType : formData.cropType,
       soilType: userMode === 'commercial' ? (formData.soilType === 'other' ? formData.customSoilType : formData.soilType) : null,
       fieldSize: userMode === 'commercial' ? parseFloat(formData.fieldSize) : null,
       gardenSize: userMode === 'home' ? (formData.gardenSize === 'other' ? formData.customGardenSize : formData.gardenSize) : null,
-      userId: `demo-user-${Date.now()}`, // Generate unique demo user ID
-      conditions: { userMode }
+      userId: currentUser?.id || `demo-user-${Date.now()}`,
+      farmType: selectedFarmType, // Include the specific farm type
+      conditions: { 
+        userMode,
+        farmType: selectedFarmType,
+        timestamp: new Date().toISOString()
+      }
     };
 
     advisoryMutation.mutate(payload);
