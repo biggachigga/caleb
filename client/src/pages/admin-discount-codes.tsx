@@ -123,25 +123,9 @@ export default function AdminDiscountCodes() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 bg-green-50 rounded-lg border border-green-200">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="font-bold text-green-800">SAVE20</span>
-                    <p className="text-sm text-green-600">20% off premium subscription</p>
-                  </div>
-                  <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-sm">Active</span>
-                </div>
-              </div>
-              <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="font-bold text-blue-800">FARM30</span>
-                    <p className="text-sm text-blue-600">30% off for farmers</p>
-                  </div>
-                  <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-sm">Active</span>
-                </div>
-              </div>
+            <div className="text-center py-8 text-gray-500">
+              <p>No active discount codes</p>
+              <p className="text-sm mt-2">Create your first discount code below</p>
             </div>
           </CardContent>
         </Card>

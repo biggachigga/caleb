@@ -51,8 +51,7 @@ curl -X POST http://localhost:5000/api/discount-codes \
 ```
 
 ## Current Active Codes
-- **SAVE20**: 20% off premium subscription
-- **FARM30**: 30% off for farmers
+- No active codes - create your own using the methods above!
 
 ## Code Requirements
 - **Code**: 3-20 characters, automatically converted to uppercase

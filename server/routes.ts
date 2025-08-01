@@ -467,25 +467,6 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
       // Try to get from storage first, then fallback to hardcoded codes
       // Note: Storage disabled due to Firestore permissions, using fallback codes
 
-      // Direct fallback codes - bypass storage entirely due to Firestore permission issues
-      if (upperCode === 'SAVE20') {
-        return res.json({
-          code: 'SAVE20',
-          discountPercent: 20,
-          description: '20% off premium subscription',
-          valid: true
-        });
-      }
-      
-      if (upperCode === 'FARM30') {
-        return res.json({
-          code: 'FARM30',
-          discountPercent: 30,
-          description: '30% off for farmers',
-          valid: true
-        });
-      }
-
       // === ADD YOUR CUSTOM CODES HERE ===
       // Example:
       // if (upperCode === 'YOURCODE25') {

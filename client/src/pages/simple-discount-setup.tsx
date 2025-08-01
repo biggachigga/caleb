@@ -74,15 +74,9 @@ if (upperCode === '${newCode.code.toUpperCase()}') {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 bg-green-50 rounded border">
-                <span className="font-bold text-green-800">SAVE20</span>
-                <p className="text-sm text-green-600">20% off</p>
-              </div>
-              <div className="p-3 bg-blue-50 rounded border">
-                <span className="font-bold text-blue-800">FARM30</span>
-                <p className="text-sm text-blue-600">30% off</p>
-              </div>
+            <div className="text-center py-4 text-gray-500">
+              <p>No active discount codes</p>
+              <p className="text-sm">Create your first one below!</p>
             </div>
           </CardContent>
         </Card>

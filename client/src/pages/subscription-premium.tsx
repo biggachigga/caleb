@@ -429,7 +429,7 @@ export default function SubscriptionPage() {
                       </div>
                       <div className="flex gap-2">
                         <Input
-                          placeholder="Enter code (SAVE20 or FARM30)"
+                          placeholder="Enter discount code"
                           value={discountCode}
                           onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
                           className="flex-1 text-sm border-orange-200 focus:border-orange-400 smooth-input"
@@ -447,24 +447,6 @@ export default function SubscriptionPage() {
                         >
                           <Percent className="w-3 h-3 mr-1" />
                           Apply
-                        </Button>
-                      </div>
-                      <div className="flex gap-1 mt-2">
-                        <Button 
-                          onClick={() => { setDiscountCode('SAVE20'); applyDiscountCode(); }}
-                          variant="ghost"
-                          size="sm"
-                          className="text-xs text-orange-600 hover:bg-orange-50 p-1 h-6"
-                        >
-                          Try SAVE20
-                        </Button>
-                        <Button 
-                          onClick={() => { setDiscountCode('FARM30'); setTimeout(applyDiscountCode, 100); }}
-                          variant="ghost"
-                          size="sm"
-                          className="text-xs text-orange-600 hover:bg-orange-50 p-1 h-6"
-                        >
-                          Try FARM30
                         </Button>
                       </div>
                       {discountError && (
