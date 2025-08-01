@@ -24,6 +24,22 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
+  // Health check endpoint  
+  app.get("/api/health", (req, res) => {
+    console.log('Health check endpoint hit');
+    res.setHeader('Content-Type', 'application/json');
+    res.json({ 
+      status: "ok", 
+      timestamp: new Date().toISOString(),
+      services: {
+        deepseek: !!process.env.DEEPSEEK_API_KEY,
+        stripe: !!process.env.STRIPE_SECRET_KEY,
+        database: !!process.env.DATABASE_URL
+      },
+      routes: "API routes are working"
+    });
+  });
+  
   // Crop Advisory endpoint
   app.post("/api/crop-advisory", async (req, res) => {
     try {
@@ -359,7 +375,7 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
             items: [{
               price: priceId,
             }],
-            coupon: subscriptionOptions.coupon,
+            discounts: subscriptionOptions.coupon ? [{ coupon: subscriptionOptions.coupon }] : undefined,
           });
 
           console.log('Free subscription with coupon created:', freeSubscription.id);
