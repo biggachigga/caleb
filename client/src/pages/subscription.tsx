@@ -76,6 +76,9 @@ export default function SubscriptionPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { currentUser, subscribeToPremium } = useUserPreferences();
+  
+  // Check if user already has premium
+  const hasPremium = currentUser?.subscription?.isPremium || false;
 
   // Check for success parameter in URL
   useState(() => {
@@ -296,12 +299,22 @@ export default function SubscriptionPage() {
                   </li>
                 ))}
               </ul>
-              <Button 
-                onClick={handleTestSubscribe}
-                className="w-full premium-button text-white"
-              >
-                Upgrade to Premium (Demo)
-              </Button>
+              {hasPremium ? (
+                <div className="w-full bg-green-100 border border-green-300 rounded-lg p-3 text-center">
+                  <div className="flex items-center justify-center gap-2 text-green-700">
+                    <Check className="w-5 h-5" />
+                    <span className="font-semibold">Premium Active</span>
+                  </div>
+                  <p className="text-sm text-green-600 mt-1">You have access to all premium features</p>
+                </div>
+              ) : (
+                <Button 
+                  onClick={handleTestSubscribe}
+                  className="w-full premium-button text-white"
+                >
+                  Upgrade to Premium (Demo)
+                </Button>
+              )}
             </CardContent>
           </Card>
         </div>

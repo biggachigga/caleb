@@ -1,8 +1,9 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Crown, Zap, Star, TrendingUp, Shield, Sparkles } from "lucide-react";
+import { Crown, Zap, Star, TrendingUp, Shield, Sparkles, Check } from "lucide-react";
 import { useLocation } from "wouter";
+import { useUserPreferences } from "@/hooks/useUserPreferences";
 
 interface PremiumLockModalProps {
   isOpen: boolean;
@@ -12,11 +13,17 @@ interface PremiumLockModalProps {
 
 export default function PremiumLockModal({ isOpen, onClose, featureName }: PremiumLockModalProps) {
   const [, setLocation] = useLocation();
+  const { isPremiumUser } = useUserPreferences();
 
   const handleUpgrade = () => {
     onClose();
     setLocation('/subscription');
   };
+
+  // Don't show modal if user is already premium
+  if (isPremiumUser()) {
+    return null;
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>

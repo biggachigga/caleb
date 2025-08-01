@@ -507,13 +507,23 @@ export default function SubscriptionPage() {
                     </div>
                   )}
 
-                  <Button 
-                    onClick={handleUpgrade}
-                    className="w-full bg-gradient-to-r from-purple-600 via-blue-600 to-emerald-600 hover:from-purple-700 hover:via-blue-700 hover:to-emerald-700 text-white font-bold py-4 text-lg shadow-xl premium-button"
-                  >
-                    <Zap className="w-5 h-5 mr-2" />
-                    Upgrade to DeepSeek R1
-                  </Button>
+                  {isPremiumUser() ? (
+                    <div className="w-full bg-green-100 border border-green-300 rounded-lg p-4 text-center">
+                      <div className="flex items-center justify-center gap-2 text-green-700">
+                        <Check className="w-5 h-5" />
+                        <span className="font-semibold">Premium Active</span>
+                      </div>
+                      <p className="text-sm text-green-600 mt-1">You're already using DeepSeek R1 models</p>
+                    </div>
+                  ) : (
+                    <Button 
+                      onClick={handleUpgrade}
+                      className="w-full bg-gradient-to-r from-purple-600 via-blue-600 to-emerald-600 hover:from-purple-700 hover:via-blue-700 hover:to-emerald-700 text-white font-bold py-4 text-lg shadow-xl premium-button"
+                    >
+                      <Zap className="w-5 h-5 mr-2" />
+                      Upgrade to DeepSeek R1
+                    </Button>
+                  )}
                   
                   <p className="text-sm text-gray-500 mt-4">
                     Cancel anytime • No setup fees • 30-day money-back guarantee
@@ -637,13 +647,23 @@ export default function SubscriptionPage() {
                     </li>
                   </ul>
                   
-                  <Button 
-                    onClick={handleUpgrade}
-                    className="w-full mt-8 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-bold py-4 text-lg"
-                  >
-                    <Sparkles className="w-5 h-5 mr-2" />
-                    Start Free Trial
-                  </Button>
+                  {isPremiumUser() ? (
+                    <div className="w-full mt-8 bg-green-100 border border-green-300 rounded-lg p-3 text-center">
+                      <div className="flex items-center justify-center gap-2 text-green-700">
+                        <Check className="w-5 h-5" />
+                        <span className="font-semibold">Premium Active</span>
+                      </div>
+                      <p className="text-sm text-green-600 mt-1">You have access to all premium features</p>
+                    </div>
+                  ) : (
+                    <Button 
+                      onClick={handleUpgrade}
+                      className="w-full mt-8 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-bold py-4 text-lg"
+                    >
+                      <Sparkles className="w-5 h-5 mr-2" />
+                      Start Free Trial
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             </div>
