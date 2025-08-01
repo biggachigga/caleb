@@ -45,6 +45,12 @@ SproutOS (formerly AgroIntel) is an AI-powered agricultural intelligence platfor
   - **Frontend Integration**: All frontend components updated to pass farm type context in API calls
   - **Backend Services**: Complete DeepSeek service integration with farm type parameters across all functions
   - **Schema Fixes**: Resolved user creation issues and improved data validation throughout the system
+- **User Profile Management Enhancement (January 2025)**: Streamlined user information management
+  - **Settings-Based Profile Management**: Moved all user profile fields (full name, address, location, farm type) to settings page
+  - **Clean Dashboard Design**: Removed profile information card from dashboard to maintain clean, focused interface
+  - **Enhanced Profile Fields**: Added comprehensive profile fields including full name and detailed address
+  - **Data Persistence**: Proper saving and loading of all user profile information in settings
+  - **Schema Updates**: Extended user schema to support additional profile fields for signup and profile management
 - **Ecosystem Platform Transformation (January 2025)**: Complete transformation into comprehensive agricultural ecosystem
   - **Ecosystem Dashboard**: New integrated dashboard connecting all farming aspects with holistic analytics
   - **Farm Management**: Complete farm operations management with fields, crops, equipment, and IoT integration
