@@ -21,6 +21,7 @@ import { analyzeWeatherForCrops } from "./services/weather-analysis";
 import { requireAgroIntelMembership, isVerifiedAgroIntelUser, getUserById, registerUser } from "./auth";
 import { insertCropAdvisorySchema, insertPestDetectionSchema, insertExpenseSchema, insertMarketplaceItemSchema, insertMarketplaceInquirySchema, insertFinancialPlanSchema, insertDiscountCodeSchema, emailVerificationSchema, resendVerificationSchema, signUpSchema } from "@shared/schema";
 import { emailService } from "./email-service";
+import { registerEcosystemRoutes } from "./routes-ecosystem";
 import multer from "multer";
 import Stripe from "stripe";
 import OpenAI from "openai";
@@ -1321,6 +1322,9 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
       res.status(500).json({ error: "Failed to fetch commodity news" });
     }
   });
+
+  // Register ecosystem routes
+  registerEcosystemRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;
