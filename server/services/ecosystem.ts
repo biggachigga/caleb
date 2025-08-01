@@ -106,7 +106,7 @@ ${dataContext}
 
 Provide analysis in JSON format with sections for analysis, recommendations, network_opportunities, sustainability_score (0-100), and efficiency_score (0-100).`;
 
-    const model = request.farmType === 'home' ? 'deepseek-chat' : 'deepseek-r1-distill-llama-70b';
+    const model = 'deepseek-chat'; // Use stable model for all requests
     const maxTokens = request.analysisType === 'holistic' ? 2000 : 1200;
 
     const response = await deepseek.chat.completions.create({
