@@ -250,6 +250,36 @@ export default function EcosystemDashboard() {
     }
   };
 
+  const handleSupplyChainClick = (opportunity: any) => {
+    if (opportunity.contact_info?.website) {
+      window.open(opportunity.contact_info.website, '_blank', 'noopener,noreferrer');
+    } else if (opportunity.contact_info?.email) {
+      window.open(`mailto:${opportunity.contact_info.email}?subject=Supply Chain Opportunity: ${opportunity.title}`, '_self');
+    } else if (opportunity.contact_info?.phone) {
+      window.open(`tel:${opportunity.contact_info.phone}`, '_self');
+    } else {
+      toast({
+        title: `${opportunity.title}`,
+        description: `Learn more about this supply chain optimization: ${opportunity.description}. Contact agricultural supply chain specialists for implementation guidance.`,
+      });
+    }
+  };
+
+  const handleResourceClick = (resource: any) => {
+    if (resource.contact_info?.website) {
+      window.open(resource.contact_info.website, '_blank', 'noopener,noreferrer');
+    } else if (resource.contact_info?.email) {
+      window.open(`mailto:${resource.contact_info.email}?subject=Equipment Sharing: ${resource.name}`, '_self');
+    } else if (resource.contact_info?.phone) {
+      window.open(`tel:${resource.contact_info.phone}`, '_self');
+    } else {
+      toast({
+        title: `${resource.name}`,
+        description: `Contact the equipment owner directly to arrange sharing: ${resource.description}. Check local farming cooperatives for equipment sharing programs.`,
+      });
+    }
+  };
+
   const getPriorityColor = (priority: string) => {
     switch (priority) {
       case 'high': return 'bg-red-100 text-red-800 border-red-300';
@@ -776,11 +806,48 @@ export default function EcosystemDashboard() {
                         <h3 className="text-lg font-semibold mb-4">Optimization Opportunities</h3>
                         <div className="space-y-3">
                           {supplyChainMutation.data.opportunities.map((opp: any, index: number) => (
-                            <Card key={index} className="p-4">
+                            <Card 
+                              key={index} 
+                              className="p-4 cursor-pointer hover:shadow-lg transition-shadow duration-200 border-2 hover:border-purple-200"
+                              onClick={() => handleSupplyChainClick(opp)}
+                            >
                               <div className="flex items-start justify-between">
                                 <div className="flex-1">
-                                  <h4 className="font-semibold">{opp.title}</h4>
+                                  <div className="flex items-center gap-2">
+                                    <h4 className="font-semibold">{opp.title}</h4>
+                                    <ExternalLink className="w-4 h-4 text-muted-foreground" />
+                                  </div>
                                   <p className="text-sm text-muted-foreground mb-2">{opp.description}</p>
+                                  
+                                  {/* Contact Information for Supply Chain Opportunities */}
+                                  {opp.contact_info && (
+                                    <div className="flex items-center gap-2 mb-2 text-xs text-muted-foreground">
+                                      {opp.contact_info.website && (
+                                        <span className="flex items-center gap-1">
+                                          <ExternalLink className="w-3 h-3" />
+                                          Website
+                                        </span>
+                                      )}
+                                      {opp.contact_info.email && (
+                                        <span className="flex items-center gap-1">
+                                          <Mail className="w-3 h-3" />
+                                          Email
+                                        </span>
+                                      )}
+                                      {opp.contact_info.phone && (
+                                        <span className="flex items-center gap-1">
+                                          <Phone className="w-3 h-3" />
+                                          Phone
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
+                                  {!opp.contact_info && (
+                                    <div className="text-xs text-muted-foreground mb-2">
+                                      <span>Click for more information</span>
+                                    </div>
+                                  )}
+                                  
                                   <Badge variant="outline" className="bg-green-50">
                                     <DollarSign className="w-3 h-3 mr-1" />
                                     {opp.potential_savings}
@@ -830,15 +897,53 @@ export default function EcosystemDashboard() {
                   ) : resourceMutation.data ? (
                     <div className="space-y-3">
                       {resourceMutation.data.resources?.slice(0, 3).map((equipment: any, index: number) => (
-                        <div key={index} className="border rounded-lg p-3">
+                        <Card 
+                          key={index} 
+                          className="p-3 cursor-pointer hover:shadow-lg transition-shadow duration-200 border-2 hover:border-orange-200"
+                          onClick={() => handleResourceClick(equipment)}
+                        >
                           <div className="flex items-center justify-between">
-                            <div>
-                              <h4 className="font-medium">{equipment.name || equipment.title}</h4>
-                              <p className="text-sm text-muted-foreground">{equipment.location || equipment.owner}</p>
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2">
+                                <h4 className="font-medium">{equipment.name}</h4>
+                                <ExternalLink className="w-3 h-3 text-muted-foreground" />
+                              </div>
+                              <p className="text-sm text-muted-foreground">{equipment.type}</p>
+                              
+                              {/* Contact Information for Resources */}
+                              {equipment.contact_info && (
+                                <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
+                                  {equipment.contact_info.website && (
+                                    <span className="flex items-center gap-1">
+                                      <ExternalLink className="w-3 h-3" />
+                                      Website
+                                    </span>
+                                  )}
+                                  {equipment.contact_info.email && (
+                                    <span className="flex items-center gap-1">
+                                      <Mail className="w-3 h-3" />
+                                      Email
+                                    </span>
+                                  )}
+                                  {equipment.contact_info.phone && (
+                                    <span className="flex items-center gap-1">
+                                      <Phone className="w-3 h-3" />
+                                      Phone
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+                              {!equipment.contact_info && (
+                                <div className="text-xs text-muted-foreground mt-1">
+                                  <span>Click for contact information</span>
+                                </div>
+                              )}
                             </div>
-                            <Badge variant="outline">{equipment.rate || equipment.price}</Badge>
+                            <div>
+                              <Badge variant="outline">{equipment.rate || equipment.price || 'Available'}</Badge>
+                            </div>
                           </div>
-                        </div>
+                        </Card>
                       ))}
                       <Button variant="outline" size="sm" onClick={() => setLocation('/marketplace')}>
                         View All Equipment

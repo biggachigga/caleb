@@ -430,14 +430,56 @@ Focus on realistic opportunities that match farm scale and market conditions. Re
           description: "Farmers market and online direct sales",
           profit_potential: "20-40% higher margins than wholesale",
           requirements: ["marketing setup", "customer service", "packaging"],
-          timeline: "2-4 months to establish"
+          timeline: "2-4 months to establish",
+          contact_info: {
+            website: "https://farmersmarketcoalition.org/vendors",
+            email: "vendor-support@farmersmarket.org"
+          }
         },
         {
           channel: "local_restaurants",
           description: "Supply to local restaurants and cafes",
           profit_potential: "15-25% premium for fresh, local produce",
           requirements: ["consistent supply", "food safety certification", "relationship building"],
-          timeline: "3-6 months to develop partnerships"
+          timeline: "3-6 months to develop partnerships",
+          contact_info: {
+            website: "https://farm-to-table-network.com",
+            email: "partnerships@localproduce.net",
+            phone: "+1-555-FARM-2-TABLE"
+          }
+        }
+      ],
+      opportunities: [
+        {
+          title: "Direct-to-Consumer Sales",
+          category: "Marketing",
+          description: "Farmers market and online direct sales",
+          potential_savings: "20-40% higher margins",
+          contact_info: {
+            website: "https://farmersmarketcoalition.org/vendors",
+            email: "vendor-support@farmersmarket.org"
+          }
+        },
+        {
+          title: "Restaurant Partnerships",
+          category: "Distribution", 
+          description: "Supply to local restaurants and cafes",
+          potential_savings: "15-25% premium pricing",
+          contact_info: {
+            website: "https://farm-to-table-network.com",
+            email: "partnerships@localproduce.net",
+            phone: "+1-555-FARM-2-TABLE"
+          }
+        },
+        {
+          title: "Value-Added Processing",
+          category: "Processing",
+          description: "On-farm processing to increase product value",
+          potential_savings: "40-60% value increase",
+          contact_info: {
+            website: "https://food-processing-coop.org",
+            email: "support@processingcoop.org"
+          }
         }
       ],
       traceability_recommendations: [

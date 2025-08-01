@@ -109,6 +109,11 @@ export interface EcosystemResource {
   reviewCount: number;
   specifications?: Record<string, any>;
   status: 'available' | 'booked' | 'maintenance';
+  contact_info?: {
+    website?: string;
+    email?: string;
+    phone?: string;
+  };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -335,11 +340,78 @@ export class EcosystemStorage {
         compatible_seeds: ["corn", "soybeans", "wheat"]
       },
       status: "available",
+      contact_info: {
+        website: "https://smithfamilyfarm.com/equipment-rental",
+        email: "rentals@smithfamilyfarm.com",
+        phone: "+1-555-FARM-123"
+      },
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+
+    // Additional sample resources with contact info
+    const resource2: EcosystemResource = {
+      id: "resource-2",
+      ownerId: "local-coop",
+      ownerName: "Green Valley Equipment Co-op",
+      resourceType: "labor",
+      title: "Harvest Crew Available",
+      description: "Experienced harvest crew for corn and soybean operations",
+      availability: {
+        startDate: "2025-09-01",
+        endDate: "2025-10-31"
+      },
+      pricing: {
+        rate: 25,
+        unit: "hour",
+        minimumHours: 8
+      },
+      location: { lat: 40.7400, lng: -74.0200 },
+      distanceKm: 12.3,
+      rating: 4.6,
+      reviewCount: 8,
+      status: "available",
+      contact_info: {
+        email: "crew@greenvalleycoop.org",
+        phone: "+1-555-HARVEST-1"
+      },
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+
+    const resource3: EcosystemResource = {
+      id: "resource-3",
+      ownerId: "tech-farm",
+      ownerName: "TechFarm Solutions",
+      resourceType: "consulting",
+      title: "Precision Agriculture Consultation",
+      description: "Expert consultation on GPS guidance and variable rate application",
+      availability: {
+        startDate: "2025-02-01",
+        endDate: "2025-11-30"
+      },
+      pricing: {
+        rate: 125,
+        unit: "hour",
+        minimumHours: 2
+      },
+      location: { lat: 40.7300, lng: -74.0050 },
+      distanceKm: 5.8,
+      rating: 4.9,
+      reviewCount: 22,
+      status: "available",
+      contact_info: {
+        website: "https://techfarmsolutions.com/consulting",
+        email: "consultants@techfarmsolutions.com",
+        phone: "+1-555-TECH-AGR"
+      },
       createdAt: new Date(),
       updatedAt: new Date()
     };
 
     this.resources.set("resource-1", resource1);
+    this.resources.set("resource-2", resource2);
+    this.resources.set("resource-3", resource3);
 
     // Sample knowledge
     const knowledge1: EcosystemKnowledge = {
@@ -563,7 +635,7 @@ export class EcosystemStorage {
     }
     
     if (filters?.farmType) {
-      articles = articles.filter(a => a.farmTypes.includes(filters.farmType));
+      articles = articles.filter(a => a.farmTypes.includes(filters.farmType!));
     }
     
     if (filters?.tags && filters.tags.length > 0) {
