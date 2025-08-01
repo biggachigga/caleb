@@ -57,7 +57,13 @@ export function useUserPreferences() {
   }, []);
 
   const updateUserPreferences = useCallback((updates: any) => {
-    if (!currentUser) return Promise.resolve();
+    console.log('updateUserPreferences called with updates:', updates);
+    console.log('currentUser in updateUserPreferences:', currentUser);
+    
+    if (!currentUser) {
+      console.log('No currentUser, cannot update preferences');
+      return Promise.resolve();
+    }
 
     // Handle both preference updates and profile updates
     const updatedUser = {
@@ -77,8 +83,11 @@ export function useUserPreferences() {
       }
     };
 
+    console.log('Updated user object:', updatedUser);
+    
     setCurrentUser(updatedUser);
     localStorage.setItem('sproutos_current_user', JSON.stringify(updatedUser));
+    console.log('User data saved to localStorage');
     
     // Also update the users array
     try {
@@ -87,6 +96,9 @@ export function useUserPreferences() {
       if (userIndex !== -1) {
         savedUsers[userIndex] = updatedUser;
         localStorage.setItem('sproutos_users', JSON.stringify(savedUsers));
+        console.log('Users array updated');
+      } else {
+        console.log('User not found in users array, index:', userIndex);
       }
     } catch (error) {
       console.error('Error updating users array:', error);

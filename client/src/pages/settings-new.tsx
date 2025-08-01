@@ -83,15 +83,20 @@ export default function SettingsPage() {
   }, [currentUser]);
 
   const handleSaveChanges = async () => {
+    console.log('handleSaveChanges called with formData:', formData);
+    console.log('currentUser before update:', currentUser);
+    
     setIsLoading(true);
     try {
-      await updateUserPreferences(formData);
+      const result = await updateUserPreferences(formData);
+      console.log('updateUserPreferences result:', result);
       
       toast({
         title: "Settings Updated",
         description: "Your profile information has been saved successfully.",
       });
     } catch (error) {
+      console.error('Settings save error:', error);
       toast({
         title: "Update Failed",
         description: "Unable to save changes. Please try again.",
@@ -188,7 +193,7 @@ export default function SettingsPage() {
             <div className="text-center">
               <h3 className="text-lg font-semibold mb-4">Profile Picture</h3>
               <ProfilePictureUpload 
-                currentImage={profileImage}
+                currentImage={profileImage || undefined}
                 onImageChange={setProfileImage}
                 size="lg"
               />
