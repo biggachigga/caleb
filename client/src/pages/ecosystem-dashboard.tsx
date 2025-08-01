@@ -234,6 +234,22 @@ export default function EcosystemDashboard() {
     }
   };
 
+  const handleCollaborationClick = (opportunity: any) => {
+    if (opportunity.contact_info?.website) {
+      window.open(opportunity.contact_info.website, '_blank', 'noopener,noreferrer');
+    } else if (opportunity.contact_info?.email) {
+      window.open(`mailto:${opportunity.contact_info.email}?subject=Interest in ${opportunity.title}`, '_self');
+    } else if (opportunity.contact_info?.phone) {
+      window.open(`tel:${opportunity.contact_info.phone}`, '_self');
+    } else {
+      // Show action info in toast for opportunities without direct contact
+      toast({
+        title: `Join ${opportunity.title}`,
+        description: `Contact your local agricultural extension office or farming cooperatives to participate in this opportunity: ${opportunity.description}`,
+      });
+    }
+  };
+
   const getPriorityColor = (priority: string) => {
     switch (priority) {
       case 'high': return 'bg-red-100 text-red-800 border-red-300';
@@ -625,11 +641,51 @@ export default function EcosystemDashboard() {
                         <h3 className="text-lg font-semibold mb-4">Collaboration Opportunities</h3>
                         <div className="space-y-3">
                           {networkMutation.data.collaboration_opportunities.map((opp: any, index: number) => (
-                            <Card key={index} className="p-4">
+                            <Card 
+                              key={index} 
+                              className="p-4 cursor-pointer hover:shadow-lg transition-shadow duration-200 border-2 hover:border-blue-200"
+                              onClick={() => handleCollaborationClick(opp)}
+                            >
                               <div className="flex items-start justify-between">
                                 <div className="flex-1">
-                                  <h4 className="font-semibold">{opp.title}</h4>
+                                  <div className="flex items-center gap-2">
+                                    <h4 className="font-semibold">{opp.title}</h4>
+                                    <ExternalLink className="w-4 h-4 text-muted-foreground" />
+                                  </div>
                                   <p className="text-sm text-muted-foreground mb-2">{opp.description}</p>
+                                  
+                                  {/* Contact Information for Opportunities */}
+                                  {opp.contact_info && (
+                                    <div className="flex items-center gap-2 mb-2 text-xs text-muted-foreground">
+                                      {opp.contact_info.website && (
+                                        <span className="flex items-center gap-1">
+                                          <ExternalLink className="w-3 h-3" />
+                                          Website
+                                        </span>
+                                      )}
+                                      {opp.contact_info.email && (
+                                        <span className="flex items-center gap-1">
+                                          <Mail className="w-3 h-3" />
+                                          Email
+                                        </span>
+                                      )}
+                                      {opp.contact_info.phone && (
+                                        <span className="flex items-center gap-1">
+                                          <Phone className="w-3 h-3" />
+                                          Phone
+                                        </span>
+                                      )}
+                                      {!opp.contact_info?.website && !opp.contact_info?.email && !opp.contact_info?.phone && (
+                                        <span className="text-xs">Click for more info</span>
+                                      )}
+                                    </div>
+                                  )}
+                                  {!opp.contact_info && (
+                                    <div className="text-xs text-muted-foreground mb-2">
+                                      <span>Click for more information</span>
+                                    </div>
+                                  )}
+                                  
                                   <Badge variant="outline" className="bg-green-50">
                                     <DollarSign className="w-3 h-3 mr-1" />
                                     {opp.estimated_savings}
