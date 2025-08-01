@@ -4,6 +4,7 @@ import {
   PestDetection, 
   Expense,
   MarketplaceItem,
+  MarketplaceInquiry,
   FinancialPlan,
   DiscountCode,
   InsertUser,
@@ -35,9 +36,26 @@ export interface IStorage {
   getExpensesByUser(userId: string): Promise<Expense[]>;
   getExpensesByUserAndMonth(userId: string, month: number, year: number): Promise<Expense[]>;
   
-  // Marketplace methods
+  // Marketplace methods - Real user-generated content
   getMarketplaceItems(): Promise<MarketplaceItem[]>;
-  createMarketplaceItem(item: InsertMarketplaceItem & { seller?: string }): Promise<MarketplaceItem>;
+  createMarketplaceItem(item: InsertMarketplaceItem): Promise<MarketplaceItem>;
+  getMarketplaceItemById(id: string): Promise<MarketplaceItem | undefined>;
+  updateMarketplaceItemViews(id: string): Promise<void>;
+  getMarketplaceItemsByUser(userId: string): Promise<MarketplaceItem[]>;
+  updateMarketplaceItem(id: string, updates: Partial<MarketplaceItem>): Promise<MarketplaceItem | undefined>;
+  deleteMarketplaceItem(id: string): Promise<boolean>;
+  
+  // Marketplace inquiry methods
+  createMarketplaceInquiry(inquiry: {
+    itemId: string;
+    buyerUserId: string;
+    buyerName: string;
+    buyerEmail: string;
+    buyerPhone?: string;
+    message: string;
+  }): Promise<MarketplaceInquiry>;
+  getMarketplaceInquiriesByItem(itemId: string): Promise<MarketplaceInquiry[]>;
+  getMarketplaceInquiriesByUser(userId: string): Promise<MarketplaceInquiry[]>;
   
   // Financial planning methods
   createFinancialPlan(plan: InsertFinancialPlan & { advice: string }): Promise<FinancialPlan>;
@@ -50,5 +68,7 @@ export interface IStorage {
   getAllDiscountCodes(): Promise<DiscountCode[]>;
 }
 
-// Use in-memory storage due to Firebase permission issues
-export const storage: IStorage = new MemStorage();
+import { RealMarketplaceStorage } from "./storage-real-marketplace";
+
+// Use real marketplace storage for user-generated content
+export const storage: IStorage = new RealMarketplaceStorage();

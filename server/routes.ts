@@ -12,7 +12,7 @@ import { getFinancialAdvice } from "./services/financial-advisor";
 import { analyzeWeatherForCrops } from "./services/weather-analysis";
 // import { getCropChatResponse } from "./services/crop-chat";
 import { requireAgroIntelMembership, isVerifiedAgroIntelUser, getUserById, registerUser } from "./auth";
-import { insertCropAdvisorySchema, insertPestDetectionSchema, insertExpenseSchema, insertMarketplaceItemSchema, insertFinancialPlanSchema, insertDiscountCodeSchema } from "@shared/schema";
+import { insertCropAdvisorySchema, insertPestDetectionSchema, insertExpenseSchema, insertMarketplaceItemSchema, insertMarketplaceInquirySchema, insertFinancialPlanSchema, insertDiscountCodeSchema } from "@shared/schema";
 import multer from "multer";
 import Stripe from "stripe";
 
@@ -500,67 +500,88 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
     }
   });
 
-  // Marketplace endpoints - EXCLUSIVE to AgroIntel app users  
-  app.get("/api/marketplace", async (req, res) => {
+  // REAL MARKETPLACE - User-generated listings only
+  app.get("/api/marketplace/items", async (req, res) => {
     try {
       const items = await storage.getMarketplaceItems();
-      // Add seller info to items that may be missing it
-      const itemsWithSellers = items.map(item => ({
-        ...item,
-        seller: item.seller || getUserById(item.userId)?.username || 'Demo User'
-      }));
-      res.json(itemsWithSellers);
+      res.json(items);
     } catch (error: any) {
-      console.error("Get marketplace items error:", error);
-      res.status(500).json({ message: "Error fetching marketplace items: " + error.message });
+      console.error("Error fetching marketplace items:", error);
+      res.status(500).json({ message: "Failed to fetch marketplace items" });
     }
   });
 
-  app.post("/api/marketplace", upload.fields([
-    { name: 'image_0', maxCount: 1 },
-    { name: 'image_1', maxCount: 1 },
-    { name: 'image_2', maxCount: 1 }
-  ]), async (req, res) => {
+  // Create new marketplace listing (real users only)
+  app.post("/api/marketplace/items", async (req, res) => {
     try {
-      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
-      const imageUrls: string[] = [];
+      const validatedData = insertMarketplaceItemSchema.parse(req.body);
+      const item = await storage.createMarketplaceItem(validatedData);
       
-      // Convert uploaded images to base64 URLs for demo storage
-      if (files) {
-        Object.keys(files).sort().forEach(key => {
-          const file = files[key][0];
-          if (file) {
-            const base64 = file.buffer.toString('base64');
-            const mimeType = file.mimetype;
-            imageUrls.push(`data:${mimeType};base64,${base64}`);
-          }
-        });
+      res.status(201).json(item);
+    } catch (error: any) {
+      console.error("Error creating marketplace item:", error);
+      if (error.name === 'ZodError') {
+        res.status(400).json({ message: "Invalid input data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create marketplace item" });
       }
-      
-      const validatedData = insertMarketplaceItemSchema.parse({
-        ...req.body,
-        price: parseFloat(req.body.price) || 0,
-        images: imageUrls
-      });
-      
-      // Ensure userId is from authenticated user
-      const userId = req.body.userId || 'demo-user';
-      const user = getUserById(userId);
-      
-      if (!user) {
-        return res.status(403).json({ message: "User not found in AgroIntel system" });
-      }
+    }
+  });
 
-      const item = await storage.createMarketplaceItem({
-        ...validatedData,
-        userId: userId,
-        seller: user?.username || 'Demo User'
-      });
+  // Get single marketplace item with view tracking
+  app.get("/api/marketplace/items/:id", async (req, res) => {
+    try {
+      const item = await storage.getMarketplaceItemById(req.params.id);
+      if (!item) {
+        return res.status(404).json({ message: "Item not found" });
+      }
+      
+      // Track view
+      await storage.updateMarketplaceItemViews(req.params.id);
       
       res.json(item);
     } catch (error: any) {
-      console.error("Create marketplace item error:", error);
-      res.status(500).json({ message: "Error creating marketplace item: " + error.message });
+      console.error("Error fetching marketplace item:", error);
+      res.status(500).json({ message: "Failed to fetch marketplace item" });
+    }
+  });
+
+  // Get user's marketplace listings
+  app.get("/api/marketplace/my-items/:userId", async (req, res) => {
+    try {
+      const items = await storage.getMarketplaceItemsByUser(req.params.userId);
+      res.json(items);
+    } catch (error: any) {
+      console.error("Error fetching user's marketplace items:", error);
+      res.status(500).json({ message: "Failed to fetch your listings" });
+    }
+  });
+
+  // Create marketplace inquiry (real buyer interest)
+  app.post("/api/marketplace/inquiries", async (req, res) => {
+    try {
+      const validatedData = insertMarketplaceInquirySchema.parse(req.body);
+      const inquiry = await storage.createMarketplaceInquiry(validatedData);
+      
+      res.status(201).json(inquiry);
+    } catch (error: any) {
+      console.error("Error creating marketplace inquiry:", error);
+      if (error.name === 'ZodError') {
+        res.status(400).json({ message: "Invalid input data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to send inquiry" });
+      }
+    }
+  });
+
+  // Legacy marketplace endpoint for backward compatibility
+  app.get("/api/marketplace", async (req, res) => {
+    try {
+      const items = await storage.getMarketplaceItems();
+      res.json(items);
+    } catch (error: any) {
+      console.error("Error fetching marketplace items:", error);
+      res.status(500).json({ message: "Failed to fetch marketplace items" });
     }
   });
 

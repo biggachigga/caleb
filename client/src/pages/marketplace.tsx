@@ -54,9 +54,9 @@ export default function Marketplace() {
     }
   }, []);
 
-  // Fetch marketplace items
+  // Fetch marketplace items - Now shows real user-generated listings only
   const { data: items = [], error, isLoading } = useQuery<MarketplaceItem[]>({
-    queryKey: ['/api/marketplace'],
+    queryKey: ['/api/marketplace/items'],
     retry: false,
   });
 

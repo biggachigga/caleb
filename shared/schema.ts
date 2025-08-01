@@ -55,18 +55,33 @@ export interface Expense {
 export interface MarketplaceItem {
   id: string;
   userId: string;
+  sellerName: string;
+  sellerEmail: string;
+  sellerPhone?: string;
   title: string;
   description: string;
   category: string;
   condition: 'new' | 'like-new' | 'good' | 'fair' | 'poor';
   price: number;
-  type?: 'sell' | 'trade';
   location: string;
-  seller: string;
-  contactInfo?: string;
-  images?: string[];
+  imageUrls: string[];
+  views: number;
+  featured: boolean;
+  isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface MarketplaceInquiry {
+  id: string;
+  itemId: string;
+  buyerUserId: string;
+  buyerName: string;
+  buyerEmail: string;
+  buyerPhone?: string;
+  message: string;
+  status: 'pending' | 'responded' | 'closed';
+  createdAt: Date;
 }
 
 export interface FinancialPlan {
@@ -146,15 +161,25 @@ export const insertExpenseSchema = z.object({
 
 export const insertMarketplaceItemSchema = z.object({
   userId: z.string().min(1),
+  sellerName: z.string().min(1),
+  sellerEmail: z.string().email(),
+  sellerPhone: z.string().optional(),
   title: z.string().min(1),
-  description: z.string().optional(),
+  description: z.string().min(10, "Description must be at least 10 characters"),
   category: z.string().min(1),
   condition: z.enum(['new', 'like-new', 'good', 'fair', 'poor']),
-  price: z.number(),
-  type: z.enum(['sell', 'trade']),
+  price: z.number().min(1, "Price must be greater than $0"),
   location: z.string().min(1),
-  seller: z.string().optional(),
-  images: z.array(z.string()).optional(),
+  imageUrls: z.array(z.string()).optional().default([]),
+});
+
+export const insertMarketplaceInquirySchema = z.object({
+  itemId: z.string().min(1),
+  buyerUserId: z.string().min(1),
+  buyerName: z.string().min(1),
+  buyerEmail: z.string().email(),
+  buyerPhone: z.string().optional(),
+  message: z.string().min(10, "Message must be at least 10 characters"),
 });
 
 export const insertDiscountCodeSchema = z.object({

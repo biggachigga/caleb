@@ -4,6 +4,7 @@ import {
   PestDetection, 
   Expense,
   MarketplaceItem,
+  MarketplaceInquiry,
   FinancialPlan,
   DiscountCode,
   InsertUser,
@@ -22,6 +23,7 @@ export class MemStorage implements IStorage {
   private pestDetections = new Map<string, PestDetection>();
   private expenses = new Map<string, Expense>();
   private marketplaceItems = new Map<string, MarketplaceItem>();
+  private marketplaceInquiries = new Map<string, MarketplaceInquiry>();
   private financialPlans = new Map<string, FinancialPlan>();
   private discountCodes = new Map<string, DiscountCode>();
 
@@ -31,18 +33,9 @@ export class MemStorage implements IStorage {
   }
 
   private seedData() {
-    // Add demo marketplace items
-    const demoItems: MarketplaceItem[] = [
-      {
-        id: "1",
-        title: "John Deere X350 Lawn Tractor",
-        description: "42-inch cutting deck, automatic transmission, excellent condition",
-        price: 2500,
-        location: "Iowa, USA",
-        condition: "good",
-        seller: "John Farm",
-        images: [],
-        category: "Tractors",
+    // Start with empty marketplace - real users will create listings
+    console.log("Initialized real marketplace system - users can now post their own listings");
+  }
         userId: "demo-seller-1",
         createdAt: new Date(),
         updatedAt: new Date()
