@@ -55,6 +55,7 @@ function Router() {
       <Route path="/admin/simple-discount" component={SimpleDiscountSetup} />
       <Route path="/admin/firewall" component={AdminFirewall} />
       <Route path="/ecosystem" component={EcosystemDashboard} />
+      <Route path="/ecosystem/dashboard" component={EcosystemDashboard} />
       <Route path="/ecosystem/manager" component={EcosystemManager} />
       <Route path="/email-verification">
         {() => <EmailVerification mode="verify" email="" />}
