@@ -14,6 +14,10 @@ export const signUpSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters"),
   email: z.string().email("Valid email is required"),
   password: z.string().min(6, "Password must be at least 6 characters"),
+  fullName: z.string().min(2, "Full name is required").optional(),
+  address: z.string().min(5, "Address is required").optional(),
+  location: z.string().min(2, "Location is required").optional(),
+  farmType: z.string().optional(),
   wantsPromotionalEmails: z.boolean().default(false),
 });
 
@@ -23,6 +27,8 @@ export interface User {
   username: string;
   email?: string;
   passwordHash: string;
+  fullName?: string;
+  address?: string;
   farmType?: string;
   location?: string;
   userType?: 'commercial' | 'home';

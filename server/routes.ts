@@ -227,6 +227,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         username,
         email,
         password,
+        fullName: req.body.fullName,
+        address: req.body.address,
+        location: req.body.location,
+        farmType: req.body.farmType,
         userType: 'home', // Default to home user
         isEmailVerified: false,
         emailVerificationCode: verificationCode,

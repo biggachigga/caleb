@@ -21,8 +21,11 @@ interface CurrentUser {
   id: string;
   firstName: string;
   lastName: string;
+  fullName?: string;
   email: string;
   location: string;
+  address?: string;
+  farmType?: string;
   profilePicture?: string;
   preferences: UserPreferences;
   learningProfile: UserPreferences['learningProfile'];
@@ -46,6 +49,44 @@ export function useUserPreferences() {
         if (userData) {
           const user = JSON.parse(userData);
           setCurrentUser(user);
+        } else {
+          // Demo user with sample data for testing
+          const demoUser: CurrentUser = {
+            id: 'demo-user',
+            firstName: 'John',
+            lastName: 'Smith',
+            fullName: 'John Smith',
+            email: 'john.smith@example.com',
+            location: 'California, USA',
+            address: '123 Farm Road, Fresno, CA 93727',
+            farmType: localStorage.getItem('sproutos_farm_type') || 'vegetable-crop',
+            preferences: {
+              farmType: localStorage.getItem('sproutos_farm_type') || 'vegetable-crop',
+              experience: 'intermediate',
+              interests: ['organic farming', 'sustainable agriculture'],
+              goals: 'increase crop yield',
+              learningProfile: {
+                topicsViewed: [],
+                featuresUsed: [],
+                preferences: []
+              },
+              activityHistory: []
+            },
+            learningProfile: {
+              topicsViewed: [],
+              featuresUsed: [],
+              preferences: []
+            },
+            activityHistory: [],
+            subscription: {
+              isPremium: true,
+              plan: 'premium',
+              startDate: '2024-01-01',
+              expiryDate: '2025-01-01'
+            }
+          };
+          setCurrentUser(demoUser);
+          localStorage.setItem('sproutos_current_user', JSON.stringify(demoUser));
         }
       } catch (error) {
         console.error('Error loading user preferences:', error);
