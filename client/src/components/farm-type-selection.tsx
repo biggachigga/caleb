@@ -116,47 +116,67 @@ export default function FarmTypeSelection({ onSelect }: FarmTypeSelectionProps) 
   ];
 
   const handleSelect = (type: FarmType) => {
-    setSelectedType(type);
-    localStorage.setItem('sproutos_farm_type', type);
+    console.log('Farm type selected:', type);
     
-    // Update AI memory and user preferences immediately
-    const currentUser = JSON.parse(localStorage.getItem('sproutos_current_user') || '{}');
-    if (currentUser.id) {
-      // Update user preferences with new farm type
-      const userPrefs = JSON.parse(localStorage.getItem('sproutos-user-preferences') || '{}');
-      userPrefs.farmType = type;
-      userPrefs.lastUpdated = new Date().toISOString();
-      localStorage.setItem('sproutos-user-preferences', JSON.stringify(userPrefs));
+    try {
+      setSelectedType(type);
+      localStorage.setItem('sproutos_farm_type', type);
+      console.log('Farm type saved to localStorage');
       
-      // Update AI learning profile
-      const aiProfile = JSON.parse(localStorage.getItem(`sproutos-ai-profile-${currentUser.id}`) || '{}');
-      if (aiProfile) {
-        aiProfile.farmType = type;
-        aiProfile.lastUpdated = new Date().toISOString();
-        localStorage.setItem(`sproutos-ai-profile-${currentUser.id}`, JSON.stringify(aiProfile));
+      // Update AI memory and user preferences immediately
+      const currentUser = JSON.parse(localStorage.getItem('sproutos_current_user') || '{}');
+      if (currentUser.id) {
+        // Update user preferences with new farm type
+        const userPrefs = JSON.parse(localStorage.getItem('sproutos-user-preferences') || '{}');
+        userPrefs.farmType = type;
+        userPrefs.lastUpdated = new Date().toISOString();
+        localStorage.setItem('sproutos-user-preferences', JSON.stringify(userPrefs));
+        
+        // Update AI learning profile
+        const aiProfile = JSON.parse(localStorage.getItem(`sproutos-ai-profile-${currentUser.id}`) || '{}');
+        if (aiProfile) {
+          aiProfile.farmType = type;
+          aiProfile.lastUpdated = new Date().toISOString();
+          localStorage.setItem(`sproutos-ai-profile-${currentUser.id}`, JSON.stringify(aiProfile));
+        }
+        
+        // Notify all AI agents about the farm type change
+        const aiNotification = {
+          type: 'farm_type_update',
+          farmType: type,
+          userId: currentUser.id,
+          timestamp: new Date().toISOString(),
+          message: `User selected ${type} as their farm type`
+        };
+        
+        // Store notification for AI agents
+        const aiNotifications = JSON.parse(localStorage.getItem('sproutos-ai-notifications') || '[]');
+        aiNotifications.push(aiNotification);
+        localStorage.setItem('sproutos-ai-notifications', JSON.stringify(aiNotifications));
+        console.log('AI agents notified');
       }
       
-      // Notify all AI agents about the farm type change
-      const aiNotification = {
-        type: 'farm_type_update',
-        farmType: type,
-        userId: currentUser.id,
-        timestamp: new Date().toISOString(),
-        message: `User selected ${type} as their farm type`
-      };
+      if (onSelect) {
+        onSelect(type);
+      }
       
-      // Store notification for AI agents
-      const aiNotifications = JSON.parse(localStorage.getItem('sproutos-ai-notifications') || '[]');
-      aiNotifications.push(aiNotification);
-      localStorage.setItem('sproutos-ai-notifications', JSON.stringify(aiNotifications));
+      console.log('Navigating to home page...');
+      
+      // Try multiple navigation approaches to ensure it works
+      setLocation('/');
+      
+      // Also use window.location as backup
+      setTimeout(() => {
+        if (window.location.pathname !== '/') {
+          window.location.href = '/';
+        }
+      }, 100);
+      
+      console.log('Navigation called');
+      
+    } catch (error) {
+      console.error('Error in handleSelect:', error);
     }
-    
-    if (onSelect) {
-      onSelect(type);
-    }
-    
-    // Immediately navigate back to home page
-    setLocation('/');
   };
 
   useEffect(() => {
@@ -174,6 +194,26 @@ export default function FarmTypeSelection({ onSelect }: FarmTypeSelectionProps) 
           <p className="text-xl text-gray-600">
             Select your farming operation to get personalized AI recommendations
           </p>
+          
+          {/* Temporary skip button for debugging */}
+          <div className="mt-4">
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                console.log('Skip button clicked');
+                localStorage.setItem('sproutos_farm_type', 'home');
+                setLocation('/');
+                setTimeout(() => {
+                  if (window.location.pathname !== '/') {
+                    window.location.href = '/';
+                  }
+                }, 100);
+              }}
+              className="bg-gray-100 hover:bg-gray-200"
+            >
+              Skip for Now (Go to Dashboard)
+            </Button>
+          </div>
         </div>
 
         {/* Commercial Farms */}
