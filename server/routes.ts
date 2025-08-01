@@ -562,6 +562,16 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
   });
 
   // Expense tracking endpoints
+  // Expense endpoints - GET all expenses (for default user)
+  app.get("/api/expenses", async (req, res) => {
+    try {
+      const expenses = await storage.getExpensesByUser("demo-user");
+      res.json(expenses);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch expenses" });
+    }
+  });
+
   app.post("/api/expenses", async (req, res) => {
     try {
       const validatedData = insertExpenseSchema.parse(req.body);
@@ -593,6 +603,15 @@ Based on your ${req.body.gardenSize ? 'garden' : 'field'} setup, here are key re
   });
 
   // Expense tracker endpoints (dual routes for compatibility)
+  app.get("/api/expense-tracker", async (req, res) => {
+    try {
+      const expenses = await storage.getExpensesByUser("demo-user");
+      res.json(expenses);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch expenses" });
+    }
+  });
+
   app.post("/api/expense-tracker", async (req, res) => {
     try {
       const validatedData = insertExpenseSchema.parse(req.body);
