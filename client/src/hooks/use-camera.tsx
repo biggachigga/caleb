@@ -5,7 +5,46 @@ export function useCamera() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isActive, setIsActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hasPermission, setHasPermission] = useState(false);
   const streamRef = useRef<MediaStream | null>(null);
+
+  const requestPermission = async () => {
+    try {
+      setError(null);
+      
+      // Check if camera permissions are supported
+      if ('permissions' in navigator) {
+        const permission = await navigator.permissions.query({ name: 'camera' as PermissionName });
+        
+        if (permission.state === 'denied') {
+          setError('Camera access denied. Please enable camera permissions in your browser settings.');
+          setHasPermission(false);
+          return;
+        }
+      }
+
+      // Request camera access to check permissions
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: { facingMode: 'environment' } 
+      });
+      
+      // Stop the stream immediately - we're just checking permissions
+      stream.getTracks().forEach(track => track.stop());
+      setHasPermission(true);
+      
+    } catch (err: any) {
+      let errorMessage = 'Unable to access camera. Please check permissions.';
+      
+      if (err.name === 'NotAllowedError') {
+        errorMessage = 'Camera access denied. Please enable camera permissions to use this feature.';
+      } else if (err.name === 'NotFoundError') {
+        errorMessage = 'No camera found. Please ensure your device has a camera.';
+      }
+      
+      setError(errorMessage);
+      setHasPermission(false);
+    }
+  };
 
   const startCamera = async () => {
     try {
@@ -66,6 +105,7 @@ export function useCamera() {
       }
       
       setError(errorMessage);
+      setHasPermission(false);
       throw new Error(errorMessage);
     }
   };
@@ -102,7 +142,9 @@ export function useCamera() {
     startCamera,
     stopCamera,
     captureImage,
+    requestPermission,
     isActive,
-    error
+    error,
+    hasPermission
   };
 }

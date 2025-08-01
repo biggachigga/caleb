@@ -5,11 +5,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { CloudRain, Sun, Thermometer, Droplets, AlertTriangle, CheckCircle, Clock, MapPin, Loader2 } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { CloudRain, Sun, Thermometer, Droplets, AlertTriangle, CheckCircle, Clock, MapPin, Loader2, Navigation } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useGeolocation } from "@/hooks/useGeolocation";
 
 interface WeatherAnalysis {
   summary: string;
@@ -38,6 +40,14 @@ export default function WeatherAnalysis() {
   });
   const [analysis, setAnalysis] = useState<WeatherAnalysis | null>(null);
   const { toast } = useToast();
+  const { 
+    location, 
+    isLoading: locationLoading, 
+    error: locationError, 
+    requestLocation, 
+    getLocationString,
+    hasPermission: hasLocationPermission 
+  } = useGeolocation();
 
   useEffect(() => {
     const savedMode = localStorage.getItem('agroai_mode') as 'commercial' | 'home' | null;
@@ -187,11 +197,60 @@ export default function WeatherAnalysis() {
                 
                 <div className="space-y-2">
                   <Label htmlFor="location">Location (Optional)</Label>
-                  <Input
-                    placeholder="e.g., Des Moines, IA"
-                    value={formData.location}
-                    onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="e.g., Des Moines, IA"
+                      value={formData.location}
+                      onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={async () => {
+                        try {
+                          await requestLocation();
+                          if (location) {
+                            const locationStr = getLocationString();
+                            setFormData(prev => ({ ...prev, location: locationStr }));
+                            toast({
+                              title: "Location Detected",
+                              description: `Using your current location: ${locationStr}`,
+                            });
+                          }
+                        } catch (error) {
+                          toast({
+                            title: "Location Access",
+                            description: "Please enable location permissions to auto-detect your location.",
+                            variant: "destructive",
+                          });
+                        }
+                      }}
+                      disabled={locationLoading}
+                      className="px-3"
+                    >
+                      {locationLoading ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Navigation className="w-4 h-4" />
+                      )}
+                    </Button>
+                  </div>
+                  {locationError && (
+                    <Alert className="mt-2">
+                      <AlertTriangle className="h-4 w-4" />
+                      <AlertDescription className="text-sm">
+                        {locationError}
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  {location && getLocationString() && (
+                    <div className="text-sm text-green-600 flex items-center gap-1">
+                      <CheckCircle className="w-4 h-4" />
+                      Current location: {getLocationString()}
+                    </div>
+                  )}
                 </div>
               </div>
 

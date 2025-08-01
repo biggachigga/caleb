@@ -14,7 +14,7 @@ export default function CameraCapture({ onImageCapture, onClose }: CameraCapture
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { videoRef, canvasRef, startCamera, stopCamera, captureImage, isActive, error } = useCamera();
+  const { videoRef, canvasRef, startCamera, stopCamera, captureImage, requestPermission, isActive, error, hasPermission } = useCamera();
 
   const handleCapture = () => {
     const imageDataUrl = captureImage();
@@ -75,10 +75,17 @@ export default function CameraCapture({ onImageCapture, onClose }: CameraCapture
   const handleStartCamera = async () => {
     try {
       setCameraError(null);
+      
+      // First request permission if not granted
+      if (!hasPermission) {
+        await requestPermission();
+      }
+      
+      // Then start camera
       await startCamera();
     } catch (error: any) {
       console.error("Camera access error:", error);
-      setCameraError(error.message || "Unable to access camera");
+      setCameraError(error.message || "Unable to access camera. Please enable camera permissions in your browser settings.");
     }
   };
 
