@@ -96,7 +96,7 @@ export default function HomePage() {
               {/* Combined Farm Type and Change Button */}
               <Button 
                 onClick={() => setShowFarmTypeSelection(true)}
-                className="bg-amber-500/90 hover:bg-amber-600/90 text-white px-4 py-2 text-sm flex items-center shadow-lg transition-all duration-200"
+                className="bg-amber-500/90 hover:bg-amber-600/90 text-white px-4 py-2 text-sm flex items-center shadow-lg smooth-button"
               >
                 {isCommercial ? <Tractor className="w-4 h-4 mr-2" /> : <Home className="w-4 h-4 mr-2" />}
                 <span className="font-medium mr-2">
@@ -124,7 +124,7 @@ export default function HomePage() {
               {currentUser && (
                 <Button 
                   onClick={() => setLocation('/settings')}
-                  className="bg-white/20 hover:bg-white/30 text-white border border-white/30 px-3 py-2 text-sm flex items-center gap-2"
+                  className="bg-white/20 hover:bg-white/30 text-white border border-white/30 px-3 py-2 text-sm flex items-center gap-2 smooth-button"
                 >
                   <User className="w-4 h-4" />
                   <span className="font-medium">{currentUser.firstName} {currentUser.lastName}</span>
@@ -149,10 +149,16 @@ export default function HomePage() {
           </div>
           
           {/* Weather with AI Insights */}
-          <Card className="mb-6 overflow-hidden border-2 border-blue-200 shadow-lg">
+          <Card 
+            className="mb-6 overflow-hidden border-2 border-blue-200 shadow-lg interactive-card cursor-pointer"
+            onClick={() => {
+              trackActivity('view_weather', { farmType });
+              setLocation('/weather-analysis');
+            }}
+          >
             <CardHeader className="bg-gradient-to-r from-blue-600 to-sky-600 text-white">
               <CardTitle className="flex items-center gap-2">
-                <CloudRain className="w-6 h-6" />
+                <CloudRain className="w-6 h-6 floating-element" />
                 Weather & AI Analysis
               </CardTitle>
             </CardHeader>
@@ -162,14 +168,14 @@ export default function HomePage() {
                   🌤️ Current: Partly cloudy, 72°F, light winds from SW
                 </p>
                 <div className="flex items-center gap-2 text-sm text-gray-600">
-                  <span>Today: High 78°F, Low 65°F</span>
+                  <span className="transform hover:scale-105 transition-transform">Today: High 78°F, Low 65°F</span>
                   <span>•</span>
-                  <span>Humidity: 65%</span>
+                  <span className="transform hover:scale-105 transition-transform">Humidity: 65%</span>
                   <span>•</span>
-                  <span>Chance of rain: 20%</span>
+                  <span className="transform hover:scale-105 transition-transform">Chance of rain: 20%</span>
                 </div>
               </div>
-              <div className="bg-blue-50 p-3 rounded-md border-l-4 border-blue-400">
+              <div className="bg-blue-50 p-3 rounded-md border-l-4 border-blue-400 transform hover:scale-[1.01] transition-transform">
                 <p className="text-sm text-blue-800 font-medium">
                   <span className="font-semibold">🤖 AI Insight:</span> Perfect conditions for planting today. 
                   Soil moisture optimal after yesterday's rain. Next 7 days show stable weather - ideal for outdoor work.
@@ -180,26 +186,32 @@ export default function HomePage() {
 
           {/* Quick Stats */}
           <div className="grid grid-cols-2 gap-4 mb-6">
-            <Card className="border-2 border-green-200 shadow-lg">
+            <Card className="border-2 border-green-200 shadow-lg interactive-card">
               <CardContent className="p-6">
                 <div className="flex items-center">
-                  <div className="bg-green-100 p-4 rounded-xl mr-4">
+                  <div className="bg-green-100 p-4 rounded-xl mr-4 floating-element">
                     <Sprout className="w-7 h-7 text-green-700" />
                   </div>
                   <div>
                     <p className="text-sm text-gray-600 font-medium">
                       {isCommercial ? 'Active Crops' : 'Plants Growing'}
                     </p>
-                    <p className="text-3xl font-bold text-green-800">--</p>
+                    <p className="text-3xl font-bold text-green-800 loading-pulse">--</p>
                   </div>
                 </div>
               </CardContent>
             </Card>
             
-            <Card className="border-2 border-amber-200 shadow-lg">
+            <Card 
+              className="border-2 border-amber-200 shadow-lg interactive-card cursor-pointer"
+              onClick={() => {
+                trackActivity('view_expenses', { farmType });
+                setLocation('/expense-tracker');
+              }}
+            >
               <CardContent className="p-6">
                 <div className="flex items-center">
-                  <div className="bg-amber-100 p-4 rounded-xl mr-4">
+                  <div className="bg-amber-100 p-4 rounded-xl mr-4 floating-element">
                     <DollarSign className="w-7 h-7 text-amber-700" />
                   </div>
                   <div>
@@ -251,7 +263,7 @@ export default function HomePage() {
           {/* Quick Action Cards */}
           <div className="grid grid-cols-1 gap-4">
             <Card 
-              className="cursor-pointer hover:shadow-xl transition-all border-2 border-green-300 hover:border-green-400"
+              className="cursor-pointer interactive-card border-2 border-green-300 hover:border-green-400"
               onClick={() => {
                 trackActivity('use_crop_advisor', { farmType });
                 setLocation('/crop-advisor');
@@ -259,7 +271,7 @@ export default function HomePage() {
             >
               <CardHeader className="bg-gradient-to-r from-green-600 to-green-700 text-white">
                 <CardTitle className="flex items-center gap-3">
-                  <div className="bg-white/20 p-2 rounded-lg">
+                  <div className="bg-white/20 p-2 rounded-lg floating-element">
                     <Sprout className="w-5 h-5" />
                   </div>
                   Chat with AI Expert
@@ -269,13 +281,13 @@ export default function HomePage() {
                 <p className="text-gray-700 mb-4 font-medium">
                   💬 Have detailed conversations about your crops and growing challenges
                 </p>
-                <Button className="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-3">
+                <Button className="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-3 smooth-button">
                   Start Conversation
                 </Button>
               </CardContent>
             </Card>
             <Card 
-              className="cursor-pointer hover:shadow-xl transition-all border-2 border-red-300 hover:border-red-400"
+              className="cursor-pointer interactive-card border-2 border-red-300 hover:border-red-400"
               onClick={() => {
                 trackActivity('use_pest_detection', { farmType });
                 setLocation('/pest-detection');
@@ -283,7 +295,7 @@ export default function HomePage() {
             >
               <CardHeader className="bg-gradient-to-r from-red-600 to-red-700 text-white">
                 <CardTitle className="flex items-center gap-3">
-                  <div className="bg-white/20 p-2 rounded-lg">
+                  <div className="bg-white/20 p-2 rounded-lg floating-element">
                     <AlertTriangle className="w-5 h-5" />
                   </div>
                   Plant Health Scanner
@@ -293,14 +305,14 @@ export default function HomePage() {
                 <p className="text-gray-700 mb-4 font-medium">
                   📸 AI-powered detection of pests, diseases, and plant problems
                 </p>
-                <Button className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-3">
+                <Button className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-3 smooth-button">
                   Scan Plant
                 </Button>
               </CardContent>
             </Card>
 
             <Card 
-              className="cursor-pointer hover:shadow-xl transition-all border-2 border-amber-300 hover:border-amber-400"
+              className="cursor-pointer interactive-card border-2 border-amber-300 hover:border-amber-400"
               onClick={() => {
                 trackActivity('use_expense_tracker', { farmType, category: 'budget' });
                 setLocation('/expenses');
@@ -308,7 +320,7 @@ export default function HomePage() {
             >
               <CardHeader className="bg-gradient-to-r from-amber-600 to-amber-700 text-white">
                 <CardTitle className="flex items-center gap-3">
-                  <div className="bg-white/20 p-2 rounded-lg">
+                  <div className="bg-white/20 p-2 rounded-lg floating-element">
                     <DollarSign className="w-5 h-5" />
                   </div>
                   Budget Tracker
@@ -318,14 +330,14 @@ export default function HomePage() {
                 <p className="text-gray-700 mb-4 font-medium">
                   💰 Track expenses and get smart financial insights
                 </p>
-                <Button className="w-full bg-amber-600 hover:bg-amber-700 text-white font-medium py-3">
+                <Button className="w-full bg-amber-600 hover:bg-amber-700 text-white font-medium py-3 smooth-button">
                   Manage Budget
                 </Button>
               </CardContent>
             </Card>
 
             <Card 
-              className="cursor-pointer hover:shadow-xl transition-all border-2 border-blue-300 hover:border-blue-400"
+              className="cursor-pointer interactive-card border-2 border-blue-300 hover:border-blue-400"
               onClick={() => {
                 trackActivity('use_financial_advisor', { farmType, category: 'finance' });
                 setLocation('/financial-advisor');
@@ -333,7 +345,7 @@ export default function HomePage() {
             >
               <CardHeader className="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
                 <CardTitle className="flex items-center gap-3">
-                  <div className="bg-white/20 p-2 rounded-lg">
+                  <div className="bg-white/20 p-2 rounded-lg floating-element">
                     <TrendingUp className="w-5 h-5" />
                   </div>
                   Financial Advisor
@@ -343,7 +355,7 @@ export default function HomePage() {
                 <p className="text-gray-700 mb-4 font-medium">
                   📈 Personalized financial planning and investment strategies
                 </p>
-                <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3">
+                <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 smooth-button">
                   Plan Finances
                 </Button>
               </CardContent>
@@ -352,7 +364,7 @@ export default function HomePage() {
 
 
             <Card 
-              className="cursor-pointer hover:shadow-xl transition-all border-2 border-emerald-300 hover:border-emerald-400"
+              className="cursor-pointer interactive-card border-2 border-emerald-300 hover:border-emerald-400"
               onClick={() => {
                 trackActivity('use_marketplace', { farmType, category: 'equipment' });
                 setLocation('/marketplace');
@@ -360,7 +372,7 @@ export default function HomePage() {
             >
               <CardHeader className="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white">
                 <CardTitle className="flex items-center gap-3">
-                  <div className="bg-white/20 p-2 rounded-lg">
+                  <div className="bg-white/20 p-2 rounded-lg floating-element">
                     <Tractor className="w-5 h-5" />
                   </div>
                   Equipment Marketplace
@@ -370,7 +382,7 @@ export default function HomePage() {
                 <p className="text-gray-700 mb-4 font-medium">
                   🚜 Buy, sell & trade farming equipment with other farmers
                 </p>
-                <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3">
+                <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 smooth-button">
                   Browse Equipment
                 </Button>
               </CardContent>
@@ -381,7 +393,7 @@ export default function HomePage() {
 
       {/* Floating Action Button */}
       <Button
-        className="fixed bottom-20 right-4 w-14 h-14 rounded-full bg-primary hover:bg-secondary shadow-lg z-30"
+        className="fixed bottom-20 right-4 w-14 h-14 rounded-full bg-primary hover:bg-secondary shadow-lg z-30 smooth-button floating-element"
         onClick={() => setLocation('/pest-detection')}
       >
         <Plus className="w-6 h-6" />

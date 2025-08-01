@@ -380,7 +380,7 @@ export default function SubscriptionPage() {
             
             {/* Pricing Card */}
             <div className="max-w-md mx-auto mb-12">
-              <Card className="border-4 border-emerald-300 shadow-2xl transform hover:scale-105 transition-all duration-300">
+              <Card className="border-4 border-emerald-300 shadow-2xl interactive-card">
                 <CardContent className="p-8 text-center bg-gradient-to-br from-white to-emerald-50">
                   <div className="mb-6">
                     <div className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-green-500 text-white px-4 py-2 rounded-full text-sm font-bold mb-4">
@@ -404,13 +404,13 @@ export default function SubscriptionPage() {
                           placeholder="Enter code"
                           value={discountCode}
                           onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
-                          className="flex-1 text-sm border-orange-200 focus:border-orange-400"
+                          className="flex-1 text-sm border-orange-200 focus:border-orange-400 smooth-input"
                         />
                         <Button 
                           onClick={applyDiscountCode}
                           variant="outline"
                           size="sm"
-                          className="border-orange-300 text-orange-700 hover:bg-orange-100"
+                          className="border-orange-300 text-orange-700 hover:bg-orange-100 smooth-button"
                         >
                           <Percent className="w-3 h-3 mr-1" />
                           Apply
@@ -448,7 +448,7 @@ export default function SubscriptionPage() {
 
                   <Button 
                     onClick={handleUpgrade}
-                    className="w-full bg-gradient-to-r from-purple-600 via-blue-600 to-emerald-600 hover:from-purple-700 hover:via-blue-700 hover:to-emerald-700 text-white font-bold py-4 text-lg shadow-xl transform hover:scale-105 transition-all duration-300"
+                    className="w-full bg-gradient-to-r from-purple-600 via-blue-600 to-emerald-600 hover:from-purple-700 hover:via-blue-700 hover:to-emerald-700 text-white font-bold py-4 text-lg shadow-xl premium-button"
                   >
                     <Zap className="w-5 h-5 mr-2" />
                     Upgrade to DeepSeek R1
@@ -476,7 +476,7 @@ export default function SubscriptionPage() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
             {premiumFeatures.map((feature, index) => (
-              <Card key={index} className="border-2 border-gray-200 hover:border-emerald-300 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
+              <Card key={index} className="border-2 border-gray-200 hover:border-emerald-300 shadow-lg interactive-card">
                 <CardContent className="p-8">
                   <div className="flex items-center justify-between mb-4">
                     <div className="bg-gradient-to-r from-emerald-500 to-green-500 p-3 rounded-xl text-white">

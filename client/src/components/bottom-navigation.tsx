@@ -28,11 +28,11 @@ export default function BottomNavigation() {
             <button
               key={item.path}
               onClick={() => setLocation(item.path)}
-              className={`flex flex-col items-center py-2 px-4 transition-colors flex-1 ${
+              className={`flex flex-col items-center py-2 px-4 smooth-button transform hover:scale-110 flex-1 ${
                 isActive ? "text-primary" : "text-gray-500 hover:text-primary"
               }`}
             >
-              <Icon className="w-5 h-5 mb-1" />
+              <Icon className={`w-5 h-5 mb-1 ${isActive ? 'floating-element' : ''}`} />
               <span className="text-xs font-medium">{item.label}</span>
             </button>
           );
